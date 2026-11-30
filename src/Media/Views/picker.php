@@ -2,7 +2,7 @@
 /**
  * The body of a file or image field's picker, which htmx swaps into the field's dialog: the folders, a search, an
  * upload form for those who can upload, and the files to pick. Picking calls the field's Alpine `pick()`. Its links
- * and forms swap into the element that sets their hx-target, the field's picker.
+ * and forms swap into the element that sets their hx-target:inherited, the field's picker.
  *
  * @var list<Bonfire\Media\Entities\Media> $files
  * @var CodeIgniter\Pager\Pager            $pager

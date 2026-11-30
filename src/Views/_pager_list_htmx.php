@@ -4,7 +4,7 @@ use CodeIgniter\Pager\PagerRenderer;
 
 /**
  * A list footer: "Showing X of Y" with Previous / Next, loaded through htmx.
- * Put hx-target (and any hx-include) on an ancestor.
+ * Put hx-target:inherited (and any hx-include:inherited) on an ancestor.
  *
  * @var PagerRenderer $pager
  */

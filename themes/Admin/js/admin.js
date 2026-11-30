@@ -197,6 +197,8 @@ document.addEventListener('alpine:init', () => {
             document.addEventListener('htmx:confirm', (event) => {
                 event.preventDefault();
                 this.ask({ confirm: event.detail.ctx.confirm }, 1, () => event.detail.issueRequest());
+                // htmx holds the element's requests until this one is issued or dropped. Accepting issues it first.
+                this.$root.addEventListener('close', () => event.detail.dropRequest(), { once: true });
             });
         },
 
