@@ -4,6 +4,25 @@ This holds the change history for Bonfire as we lead up to a 1.0 release. It's n
 
 **IMPORTANT!** *Breaking changes* are marked with words `breaking change` in parentheses right after the date.
 
+## 1 December 2026 (breaking change)
+
+**Admin theme: htmx 4.** The admin layout (`master.php`) loads htmx 4 instead of htmx 2, so an app that uses htmx 4
+no longer runs two versions. If your app publishes its own copy of the Admin theme, change its htmx `<script>` tag
+and add the `htmx-config` meta tag from Bonfire's `themes/Admin/master.php`. Bonfire's own admin views are updated. If
+you wrote your own htmx admin views, check them against
+[What's new in htmx 4](https://four.htmx.org/docs/whats-new-in-htmx-4/). The changes most admin views need:
+
+- htmx 4 passes an attribute down to the elements inside only when it says so. On a wrapper whose links and forms
+  share its target, write `hx-target:inherited="#content-list"` (and `hx-include:inherited`, `hx-swap:inherited`,
+  `hx-boost:inherited`) instead of `hx-target="#content-list"`. The `bonfire_list_hx` pager needs this on the element
+  that wraps the list. See [the tutorial](../building_admin_modules/tutorial_first_module.md).
+- Events are renamed, such as `htmx:afterSettle` to `htmx:after:settle` and `htmx:configRequest` to
+  `htmx:config:request`.
+- `hx-params` is removed.
+
+As before, a 4xx or 5xx response changes nothing on the admin page: the layout sets htmx 4's `noSwap` to keep htmx 2's
+behaviour.
+
 ## 18 November 2026
 
 **Media: file and image fields.** Blueprints, resource forms and action inputs can pick a file from the media library with

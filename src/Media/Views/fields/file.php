@@ -53,7 +53,7 @@ $canPick   = ! $disabled && auth()->user()?->can('media.access');
                     <button type="button" class="btn-close" aria-label="<?= esc(lang('Media.close'), 'attr') ?>" @click="$refs.dialog.close()"></button>
                 </div>
                 <?php // The picker's links and forms inherit the target, so each of them swaps the picker in here. ?>
-                <div hx-target="this" hx-swap="innerHTML" x-ref="picker"></div>
+                <div hx-target:inherited="this" hx-swap:inherited="innerHTML" x-ref="picker"></div>
             </dialog>
         </template>
     <?php endif ?>

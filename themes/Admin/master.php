@@ -3,6 +3,8 @@
 
 <head>
     <?= $viewMeta->render('meta') ?>
+    <?php // As in htmx 2, a 4xx or 5xx response changes nothing on the page. ?>
+    <meta name="htmx-config" content='{"noSwap": [204, 304, "4xx", "5xx"]}'>
 
     <?= $viewMeta->render('title') ?>
 
@@ -77,7 +79,7 @@
     <?php // Before Alpine, so its alpine:init listeners are in place when Alpine starts. ?>
     <?= asset_link('admin/js/admin.js', 'js') ?>
     <script src="https://unpkg.com/alpinejs@3.16.1/dist/cdn.min.js" integrity="sha384-75oSay1c6HzSZ8dPUa3pKH8KLR9R2yAq9zTvyhTrR3gy1qI9w3AExggq3/RE57uR" crossorigin="anonymous"></script>
-    <script src="https://unpkg.com/htmx.org@2.0.10/dist/htmx.min.js" integrity="sha384-H5SrcfygHmAuTDZphMHqBJLc3FhssKjG7w/CeCpFReSfwBWDTKpkzPP8c+cLsK+V" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/htmx.org@4.0.2/dist/htmx.min.js" integrity="sha384-6NzMyCdh08UZ4b4M17SJJKQLdDijx4z2IqqKLKD0Q/PzCFQLpFuk3konY0WgqbTy" crossorigin="anonymous"></script>
     <?= $this->renderSection('scripts') ?>
     <?= $viewMeta->render('script') ?>
     <?= $viewMeta->render('rawScripts') ?>

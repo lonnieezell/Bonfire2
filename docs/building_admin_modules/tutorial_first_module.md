@@ -401,7 +401,7 @@ Then include it from `list.php`, and show the total beside the title with the pa
 <x-page-head title="Posts" count="<?= $total ?>" />
 
 <x-admin-box>
-    <div id="content-list" hx-target="#content-list">
+    <div id="content-list" hx-target:inherited="#content-list">
         <?= $this->include('App\Modules\Blog\Views\_table') ?>
     </div>
 </x-admin-box>
@@ -409,7 +409,8 @@ Then include it from `list.php`, and show the total beside the title with the pa
 ```
 
 The pager's Previous / Next links load the next page with [htmx](https://htmx.org/) and swap it into the element
-named by the nearest `hx-target`, here `#content-list`.
+named by the nearest `hx-target:inherited`, here `#content-list`. htmx 4 passes an attribute down to the elements
+inside only when it ends in `:inherited`.
 
 **Check it:** the page lists six posts with green "Published" and grey "Draft" labels, and a count of 6
 beside the title. "A post nobody needs" is missing because it is deleted. The footer reads "Showing 6 of 6".
@@ -492,7 +493,7 @@ Finally, add the toolbar and filter panel to `list.php`:
 <x-page-head title="Posts" count="<?= $total ?>" />
 
 <x-admin-box>
-    <div x-data="{filtered: false}" hx-target="#content-list" hx-include=".bf-toolbar-form, .filters .filter-check">
+    <div x-data="{filtered: false}" hx-target:inherited="#content-list" hx-include:inherited=".bf-toolbar-form, .filters .filter-check">
         <div class="bf-toolbar">
             <form class="bf-toolbar-form" action="<?= current_url() ?>" method="get"
                 hx-get="<?= current_url() ?>"
@@ -527,9 +528,10 @@ Here is what each part does:
 - The search form sends a request 300 ms after you stop typing, with `hx-get` and `hx-trigger`.
 - The `Filters::renderList` view cell draws the checkboxes from `PostFilter::$filters`, and sends a request whenever one
   changes.
-- `hx-include` on the wrapper sends the search box and the checked filters with every request, so the search, the
+- `hx-include:inherited` on the wrapper sends the search box and the checked filters with every request, so the search, the
   filters and the pager all keep each other's values.
-- `hx-target` puts each response into `#content-list`.
+- `hx-target:inherited` puts each response into `#content-list`. The `:inherited` suffix passes both attributes on to
+  the search form, the filters and the pager inside the wrapper.
 
 **Check it:** type `team` in the search box. Without a page reload, the list narrows to "Meet the team" and the footer
 reads "Showing 1 of 1". Clear the search, open the filters, and tick **Draft**: two drafts remain. Tick **Published**

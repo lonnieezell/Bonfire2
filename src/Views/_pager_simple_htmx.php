@@ -9,7 +9,7 @@ $pager->setSurroundCount(0);
 
 if ($pager->getPageCount() > 1) : ?>
 <nav>
-    <ul class="pager" hx-target="#content-list">
+    <ul class="pager" hx-target:inherited="#content-list">
         <li class="page-item <?= $pager->hasPrevious() ? '' : 'disabled' ?>">
             <a href="<?= $pager->getPrevious() ?? '#' ?>" hx-get="<?= $pager->getPrevious() ?? '#' ?>" aria-label="<?= lang('Pager.previous') ?>" class="page-link">
                 <span aria-hidden="true"><?= lang('Pager.newer') ?></span>

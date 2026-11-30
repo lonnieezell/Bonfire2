@@ -13,24 +13,11 @@ function toggleSelectAll(checkbox) {
     }
 }
 
-// Function to attach the event listener
-function attachSelectAllListener() {
-    const selectAllElement = document.querySelector('.select-all');
-
-    // Attach the event listener only if the element exists
-    if (selectAllElement) {
-        selectAllElement.addEventListener('click', function (e) {
-            toggleSelectAll(e.target);
-        });
+// One listener on the document, so it also covers tables that htmx swaps in later.
+document.addEventListener('click', function (e) {
+    if (e.target.matches('.select-all')) {
+        toggleSelectAll(e.target);
     }
-}
-
-// Initial attachment
-attachSelectAllListener();
-
-// Re-attach the event listener after each htmx request
-document.body.addEventListener('htmx:afterSettle', function () {
-    attachSelectAllListener();
 });
 
 // Color mode, remembered per viewer. master.php applies it before first paint.
@@ -195,11 +182,10 @@ document.addEventListener('alpine:init', () => {
             });
 
             document.addEventListener('htmx:confirm', (event) => {
-                if (! event.detail.question) {
-                    return;
-                }
                 event.preventDefault();
-                this.ask({ confirm: event.detail.question }, 1, () => event.detail.issueRequest(true));
+                this.ask({ confirm: event.detail.ctx.confirm }, 1, () => event.detail.issueRequest());
+                // htmx holds the element's requests until this one is issued or dropped. Accepting issues it first.
+                this.$root.addEventListener('close', () => event.detail.dropRequest(), { once: true });
             });
         },
 

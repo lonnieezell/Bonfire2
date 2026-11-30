@@ -441,7 +441,7 @@ package's `_table.php` shows the checkboxes, the bulk bar and the row menus with
 
 <?php $this->section('main') ?>
 <h1><?= esc($resource->title()) ?></h1>
-<div id="content-list" hx-target="#content-list">
+<div id="content-list" hx-target:inherited="#content-list">
     <?= $this->include('Bonfire\Resources\Views\_table') ?>
 </div>
 <?php $this->endSection() ?>
