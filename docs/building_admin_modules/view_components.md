@@ -242,7 +242,7 @@ The panel that holds a resource list's filters, shown while `filtered` is true. 
 the filters, usually the `Filters::renderList` cell.
 
 ```php
-<div x-data="{filtered: false}" hx-target="#content-list">
+<div x-data="{filtered: false}" hx-target:inherited="#content-list">
     <x-filter-link />
 
     <div class="row">
@@ -272,14 +272,14 @@ you render the links:
 | `bonfire_full_hx`   | The same links, loaded through htmx.                         | `#content-list`      |
 | `bonfire_simple`    | Newer and Older links.                                      | None (full page loads) |
 | `bonfire_simple_hx` | Newer and Older links, loaded through htmx.                  | `#content-list`      |
-| `bonfire_list_hx`   | The admin list footer: "Showing X of Y" with Previous and Next buttons, loaded through htmx. | The nearest `hx-target` ancestor |
+| `bonfire_list_hx`   | The admin list footer: "Showing X of Y" with Previous and Next buttons, loaded through htmx. | The nearest `hx-target:inherited` ancestor |
 | `bonfire_head`      | `<link rel="prev">`, `<link rel="canonical">` and `<link rel="next">` tags. | —                    |
 
 The page-link templates render nothing when there is only one page; `bonfire_list_hx` still shows its "Showing" line.
 
 `bonfire_full_hx` and `bonfire_simple_hx` swap the response into `#content-list`, so give the element that holds your
-list that `id`. `bonfire_list_hx` sets no target of its own: put `hx-target` (and any `hx-include`) on an element
-that wraps the list, as in the [Filters](filters.md#the-view) example.
+list that `id`. `bonfire_list_hx` sets no target of its own: put `hx-target:inherited` (and any `hx-include:inherited`) on an
+element that wraps the list, as in the [Filters](filters.md#the-view) example.
 
 `bonfire_head` belongs in the page's `<head>`, so search engines can follow the pages:
 
