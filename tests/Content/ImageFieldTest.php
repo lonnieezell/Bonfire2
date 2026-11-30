@@ -65,6 +65,8 @@ final class ImageFieldTest extends ContentTestCase
             $this->query($edit, '//*[@data-field="photo"]//*[@data-picker]/@data-picker'),
             'the picker opens on images in the field\'s folder',
         );
+        // htmx 4 passes an attribute on to the picker's links and forms only when it says so.
+        $this->assertStringContainsString('<div hx-target:inherited="this" hx-swap:inherited="innerHTML" x-ref="picker">', $edit->getBody());
     }
 
     public function testAFieldWhoseFileWasDeletedShowsItIsMissingAndWontSave(): void

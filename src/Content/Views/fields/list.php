@@ -52,7 +52,7 @@ $errorsOf  = BlocksField::errorsByPosition($errors);
             hx-swap="beforeend"
             hx-sync="closest form:queue"
             hx-headers='{"X-Requested-With": "XMLHttpRequest"}'
-            hx-params="<?= esc(csrf_token(), 'attr') ?>,field,name,id,count"
+            hx-on:htmx:config:request="const keep = ['<?= esc(esc(csrf_token(), 'js'), 'attr') ?>', 'field', 'name', 'id', 'count']; for (const key of [...ctx.request.body.keys()]) { if (! keep.includes(key)) ctx.request.body.delete(key); }"
             hx-vals="js:{field: '<?= esc($token, 'js') ?>', name: '<?= esc($name, 'js') ?>', id: '<?= esc($id, 'js') ?>', count: document.getElementById('<?= esc($list, 'js') ?>').children.length}"
         ><?= lang('Content.listAdd') ?></button>
     <?php endif ?>

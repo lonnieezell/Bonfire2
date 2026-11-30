@@ -160,7 +160,8 @@ final class ModuleGeneratorTest extends TestCase
         $this->bootGeneratedModule();
         $admin = $this->createAdmin();
 
-        $this->actingAs($admin)->get(ADMIN_AREA . '/articles')->assertOK();
+        $this->actingAs($admin)->get(ADMIN_AREA . '/articles')
+            ->assertSee('hx-target:inherited="#content-list" hx-include:inherited=".bf-toolbar-form"');
         $this->actingAs($admin)->get(ADMIN_AREA . '/articles/new')->assertOK();
 
         $this->actingAs($admin)

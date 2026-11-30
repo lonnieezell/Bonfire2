@@ -33,7 +33,7 @@ $this->extend('master') ?>
 </x-page-head>
 
 <x-admin-box>
-    <div x-data="{filtered: false}" hx-target="#content-list" hx-include=".bf-toolbar-form, .filters .filter-check">
+    <div x-data="{filtered: false}" hx-target:inherited="#content-list" hx-include:inherited=".bf-toolbar-form, .filters .filter-check">
         <?php if ($hasSearch || $hasFilters) : ?>
             <div class="bf-toolbar">
                 <?php if ($hasSearch) : ?>

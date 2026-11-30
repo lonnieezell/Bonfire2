@@ -37,6 +37,8 @@ final class MediaPickerTest extends MediaAdminTestCase
         $response = $this->actingAs($this->admin)->get(route_to('media-picker') . '?type=image&folder=pets&q=cat');
 
         $this->assertSame([$cat->id], $this->pickable($response));
+        // htmx 4 boosts the pager's links, in place, only when the wrapper passes that on.
+        $response->assertSee('<div class="mt-2" hx-boost:inherited="true" hx-push-url:inherited="false">');
     }
 
     public function testThePickerRefusesUsersWithoutMediaAccess(): void

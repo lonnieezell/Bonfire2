@@ -59,6 +59,11 @@ final class UserListTest extends TestCase
         $this->assertMatchesRegularExpression('#bf-status-danger"><span class="bf-dot" aria-hidden="true"></span>Banned#', $html);
     }
 
+    public function testTheSearchAndFiltersRefreshTheListWithThemselvesIncluded(): void
+    {
+        $this->assertStringContainsString('hx-target:inherited="#content-list" hx-include:inherited=".bf-toolbar-form, .filters .filter-check"', $this->list());
+    }
+
     public function testSearchFiltersByNameEmailOrUsername(): void
     {
         $this->createUser(['first_name' => 'Grace', 'username' => 'grace', 'active' => 1]);

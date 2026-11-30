@@ -137,7 +137,7 @@ final class ResourceListTest extends TestCase
 
         // The list marks where htmx puts what it loads.
         $this->assertStringContainsString('id="content-list"', $page);
-        $this->assertStringContainsString('hx-target="#content-list"', $page);
+        $this->assertStringContainsString('hx-target:inherited="#content-list"', $page);
 
         $sorted = $this->visit($this->sortLink($page), htmx: true);
 
@@ -300,7 +300,7 @@ final class ResourceListTest extends TestCase
         // The search box and the filter panel are outside the table that htmx replaces, and htmx sends them along
         $full = $this->visit('admin/categories');
 
-        $this->assertMatchesRegularExpression('#hx-include="[^"]*\.bf-toolbar-form[^"]*\.filter-check"#', $full);
+        $this->assertMatchesRegularExpression('#hx-include:inherited="[^"]*\.bf-toolbar-form[^"]*\.filter-check"#', $full);
         $this->assertStringContainsString('hx-trigger="input delay:300ms from:[name=search]"', $full);
 
         $page = $this->visit('admin/categories?search=a&filters[status][draft]=draft&sort=name&dir=desc');

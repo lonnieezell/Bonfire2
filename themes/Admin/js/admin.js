@@ -29,7 +29,7 @@ function attachSelectAllListener() {
 attachSelectAllListener();
 
 // Re-attach the event listener after each htmx request
-document.body.addEventListener('htmx:afterSettle', function () {
+document.body.addEventListener('htmx:after:settle', function () {
     attachSelectAllListener();
 });
 
@@ -195,11 +195,8 @@ document.addEventListener('alpine:init', () => {
             });
 
             document.addEventListener('htmx:confirm', (event) => {
-                if (! event.detail.question) {
-                    return;
-                }
                 event.preventDefault();
-                this.ask({ confirm: event.detail.question }, 1, () => event.detail.issueRequest(true));
+                this.ask({ confirm: event.detail.ctx.confirm }, 1, () => event.detail.issueRequest());
             });
         },
 

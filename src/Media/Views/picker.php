@@ -81,7 +81,7 @@ $csrfName  = csrf_token();
         <?php endforeach ?>
     </div>
 
-    <div class="mt-2" hx-boost="true" hx-push-url="false">
+    <div class="mt-2" hx-boost:inherited="true" hx-push-url:inherited="false">
         <?= $pager->links('default', 'bonfire_full') ?>
     </div>
 <?php endif ?>

@@ -10,7 +10,7 @@ $pager->setSurroundCount(2);
 
 <?php if ($pager->getPageCount() > 1) : ?>
 <nav aria-label="<?= lang('Pager.pageNavigation') ?>" class="d-flex justify-content-center">
-    <ul class="pagination" hx-target="#content-list">
+    <ul class="pagination" hx-target:inherited="#content-list">
         <?php if ($pager->hasPrevious()) : ?>
             <li class="page-item">
                 <a href="<?= $pager->getFirst() ?>" hx-get="<?= $pager->getFirst() ?>" aria-label="<?= lang('Pager.first') ?>" class="page-link">

@@ -8,7 +8,7 @@
 </x-page-head>
 
 <x-admin-box>
-	<div x-data="{filtered: false}" hx-target="#content-list" hx-include=".bf-toolbar-form, .filters .filter-check">
+	<div x-data="{filtered: false}" hx-target:inherited="#content-list" hx-include:inherited=".bf-toolbar-form, .filters .filter-check">
 		<div class="bf-toolbar">
 			<form class="bf-toolbar-form" action="<?= current_url() ?>" method="get"
 				hx-get="<?= current_url() ?>"

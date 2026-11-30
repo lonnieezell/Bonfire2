@@ -8,7 +8,7 @@
 </x-page-head>
 
 <x-admin-box>
-    <div hx-target="#content-list" hx-include=".bf-toolbar-form">
+    <div hx-target:inherited="#content-list" hx-include:inherited=".bf-toolbar-form">
         <div class="bf-toolbar">
             <form class="bf-toolbar-form" action="<@= current_url() ?>" method="get"
                 hx-get="<@= current_url() ?>"
