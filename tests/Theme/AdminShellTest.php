@@ -83,7 +83,7 @@ final class AdminShellTest extends TestCase
 
     public function testLoadsHtmx4AndLeavesErrorResponsesUnswapped(): void
     {
-        $body = $this->actingAs($this->admin)->get(ADMIN_AREA . '/settings/general')->response()->getBody();
+        $body = (string) $this->actingAs($this->admin)->get(ADMIN_AREA . '/settings/general')->response()->getBody();
 
         $this->assertMatchesRegularExpression('#<script src="https://unpkg\.com/htmx\.org@4\.[^"]*/dist/htmx\.min\.js" integrity="sha384-[^"]+"#', $body);
         // As in htmx 2: an endpoint answers 4xx or 5xx to change nothing on the page.

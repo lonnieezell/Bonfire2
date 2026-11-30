@@ -285,17 +285,7 @@ final class AdminComponentsTest extends TestCase
         $this->assertStringContainsString('x-on:click="filtered = ! filtered"', $this->render('<x-filter-link />'));
     }
 
-    /**
-     * @return iterable<string, array{string}>
-     */
-    public static function htmxPagers(): iterable
-    {
-        yield 'full' => ['bonfire_full_hx'];
-
-        yield 'simple' => ['bonfire_simple_hx'];
-    }
-
-    #[DataProvider('htmxPagers')]
+    #[DataProvider('provideAnHtmxPagerSendsItsLinksPagesToTheContentList')]
     public function testAnHtmxPagerSendsItsLinksPagesToTheContentList(string $template): void
     {
         $html = Services::pager()->makeLinks(2, 1, 3, $template);
@@ -303,6 +293,16 @@ final class AdminComponentsTest extends TestCase
         // htmx 4 passes the target on to the links only when it says so.
         $this->assertStringContainsString('hx-target:inherited="#content-list"', $html);
         $this->assertStringNotContainsString('hx-target="', $html);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideAnHtmxPagerSendsItsLinksPagesToTheContentList(): iterable
+    {
+        yield 'full' => ['bonfire_full_hx'];
+
+        yield 'simple' => ['bonfire_simple_hx'];
     }
 
     private function assertLinkTitle(string $title, string $href, string $html): void
