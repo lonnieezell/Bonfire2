@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -3370,7 +3370,7 @@ an Alpine <code>filtered</code> variable, so put it inside an element with <code
 <p><strong>&lt;x-filter-list&gt;</strong></p>
 <p>The panel that holds a resource list's filters, shown while <code>filtered</code> is true. It takes no attributes; the slot is
 the filters, usually the <code>Filters::renderList</code> cell.</p>
-<div class="highlight"><pre><span></span><code><span class="o">&lt;</span><span class="nx">div</span> <span class="nx">x</span><span class="o">-</span><span class="nx">data</span><span class="o">=</span><span class="s2">"{filtered: false}"</span> <span class="nx">hx</span><span class="o">-</span><span class="nx">target</span><span class="o">=</span><span class="s2">"#content-list"</span><span class="o">&gt;</span>
+<div class="highlight"><pre><span></span><code><span class="o">&lt;</span><span class="nx">div</span> <span class="nx">x</span><span class="o">-</span><span class="nx">data</span><span class="o">=</span><span class="s2">"{filtered: false}"</span> <span class="nx">hx</span><span class="o">-</span><span class="nx">target</span><span class="o">:</span><span class="nx">inherited</span><span class="o">=</span><span class="s2">"#content-list"</span><span class="o">&gt;</span>
     <span class="o">&lt;</span><span class="nx">x</span><span class="o">-</span><span class="nx">filter</span><span class="o">-</span><span class="nb">link</span> <span class="o">/&gt;</span>
 
     <span class="o">&lt;</span><span class="nx">div</span> <span class="nx">class</span><span class="o">=</span><span class="s2">"row"</span><span class="o">&gt;</span>
@@ -3421,7 +3421,7 @@ you render the links:</p>
 <tr>
 <td><code>bonfire_list_hx</code></td>
 <td>The admin list footer: "Showing X of Y" with Previous and Next buttons, loaded through htmx.</td>
-<td>The nearest <code>hx-target</code> ancestor</td>
+<td>The nearest <code>hx-target:inherited</code> ancestor</td>
 </tr>
 <tr>
 <td><code>bonfire_head</code></td>
@@ -3432,8 +3432,8 @@ you render the links:</p>
 </table>
 <p>The page-link templates render nothing when there is only one page; <code>bonfire_list_hx</code> still shows its "Showing" line.</p>
 <p><code>bonfire_full_hx</code> and <code>bonfire_simple_hx</code> swap the response into <code>#content-list</code>, so give the element that holds your
-list that <code>id</code>. <code>bonfire_list_hx</code> sets no target of its own: put <code>hx-target</code> (and any <code>hx-include</code>) on an element
-that wraps the list, as in the <a href="../filters/#the-view">Filters</a> example.</p>
+list that <code>id</code>. <code>bonfire_list_hx</code> sets no target of its own: put <code>hx-target:inherited</code> (and any <code>hx-include:inherited</code>) on an
+element that wraps the list, as in the <a href="../filters/#the-view">Filters</a> example.</p>
 <p><code>bonfire_head</code> belongs in the page's <code>&lt;head&gt;</code>, so search engines can follow the pages:</p>
 <div class="highlight"><pre><span></span><code><span class="o">&lt;?=</span> <span class="nv">$pager</span><span class="o">-&gt;</span><span class="na">links</span><span class="p">(</span><span class="s1">'default'</span><span class="p">,</span> <span class="s1">'bonfire_head'</span><span class="p">)</span> <span class="cp">?&gt;</span>
 </code></pre></div>

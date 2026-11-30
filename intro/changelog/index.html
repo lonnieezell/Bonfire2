@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -617,6 +617,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-december-2026-breaking-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 December 2026 (breaking change)
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#18-november-2026" class="md-nav__link">
@@ -3344,6 +3355,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#1-december-2026-breaking-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 December 2026 (breaking change)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#18-november-2026" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3760,6 +3782,23 @@
 <h1 id="change-log">Change Log</h1>
 <p>This holds the change history for Bonfire as we lead up to a 1.0 release. It's not exhaustive, but should give you a good idea of the changes that have been made and how it might impact you.</p>
 <p><strong>IMPORTANT!</strong> <em>Breaking changes</em> are marked with words <code>breaking change</code> in parentheses right after the date.</p>
+<h2 id="1-december-2026-breaking-change">1 December 2026 (breaking change)</h2>
+<p><strong>Admin theme: htmx 4.</strong> The admin layout (<code>master.php</code>) loads htmx 4 instead of htmx 2, so an app that uses htmx 4
+no longer runs two versions. If your app publishes its own copy of the Admin theme, change its htmx <code>&lt;script&gt;</code> tag
+and add the <code>htmx-config</code> meta tag from Bonfire's <code>themes/Admin/master.php</code>. Bonfire's own admin views are updated. If
+you wrote your own htmx admin views, check them against
+<a href="https://four.htmx.org/docs/whats-new-in-htmx-4/">What's new in htmx 4</a>. The changes most admin views need:</p>
+<ul>
+<li>htmx 4 passes an attribute down to the elements inside only when it says so. On a wrapper whose links and forms
+  share its target, write <code>hx-target:inherited="#content-list"</code> (and <code>hx-include:inherited</code>, <code>hx-swap:inherited</code>,
+  <code>hx-boost:inherited</code>) instead of <code>hx-target="#content-list"</code>. The <code>bonfire_list_hx</code> pager needs this on the element
+  that wraps the list. See <a href="../../building_admin_modules/tutorial_first_module/">the tutorial</a>.</li>
+<li>Events are renamed, such as <code>htmx:afterSettle</code> to <code>htmx:after:settle</code> and <code>htmx:configRequest</code> to
+  <code>htmx:config:request</code>.</li>
+<li><code>hx-params</code> is removed.</li>
+</ul>
+<p>As before, a 4xx or 5xx response changes nothing on the admin page: the layout sets htmx 4's <code>noSwap</code> to keep htmx 2's
+behaviour.</p>
 <h2 id="18-november-2026">18 November 2026</h2>
 <p><strong>Media: file and image fields.</strong> Blueprints, resource forms and action inputs can pick a file from the media library with
 the new <code>file</code> and <code>image</code> field types. <strong>Choose</strong> opens the library in a dialog, where the editor can search, open a

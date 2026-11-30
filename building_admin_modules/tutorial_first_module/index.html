@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -3668,14 +3668,15 @@ this part of the page. It uses three more components and helpers:</p>
 <span class="x">&lt;x-page-head title="Posts" count="</span><span class="cp">&lt;?</span><span class="o">=</span> <span class="nv">$total</span> <span class="cp">?&gt;</span><span class="x">" /&gt;</span>
 
 <span class="x">&lt;x-admin-box&gt;</span>
-<span class="x">    &lt;div id="content-list" hx-target="#content-list"&gt;</span>
+<span class="x">    &lt;div id="content-list" hx-target:inherited="#content-list"&gt;</span>
 <span class="x">        </span><span class="cp">&lt;?</span><span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">include</span><span class="p">(</span><span class="s1">'App\Modules\Blog\Views\_table'</span><span class="p">)</span> <span class="cp">?&gt;</span>
 <span class="x">    &lt;/div&gt;</span>
 <span class="x">&lt;/x-admin-box&gt;</span>
 <span class="cp">&lt;?php</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">endSection</span><span class="p">()</span> <span class="cp">?&gt;</span>
 </code></pre></div>
 <p>The pager's Previous / Next links load the next page with <a href="https://htmx.org/">htmx</a> and swap it into the element
-named by the nearest <code>hx-target</code>, here <code>#content-list</code>.</p>
+named by the nearest <code>hx-target:inherited</code>, here <code>#content-list</code>. htmx 4 passes an attribute down to the elements
+inside only when it ends in <code>:inherited</code>.</p>
 <p><strong>Check it:</strong> the page lists six posts with green "Published" and grey "Draft" labels, and a count of 6
 beside the title. "A post nobody needs" is missing because it is deleted. The footer reads "Showing 6 of 6".</p>
 <h2 id="step-7-add-search-and-filters">Step 7: Add search and filters</h2>
@@ -3746,7 +3747,7 @@ by a method.</p>
 <span class="x">&lt;x-page-head title="Posts" count="</span><span class="cp">&lt;?</span><span class="o">=</span> <span class="nv">$total</span> <span class="cp">?&gt;</span><span class="x">" /&gt;</span>
 
 <span class="x">&lt;x-admin-box&gt;</span>
-<span class="x">    &lt;div x-data="{filtered: false}" hx-target="#content-list" hx-include=".bf-toolbar-form, .filters .filter-check"&gt;</span>
+<span class="x">    &lt;div x-data="{filtered: false}" hx-target:inherited="#content-list" hx-include:inherited=".bf-toolbar-form, .filters .filter-check"&gt;</span>
 <span class="x">        &lt;div class="bf-toolbar"&gt;</span>
 <span class="x">            &lt;form class="bf-toolbar-form" action="</span><span class="cp">&lt;?</span><span class="o">=</span> <span class="nx">current_url</span><span class="p">()</span> <span class="cp">?&gt;</span><span class="x">" method="get"</span>
 <span class="x">                hx-get="</span><span class="cp">&lt;?</span><span class="o">=</span> <span class="nx">current_url</span><span class="p">()</span> <span class="cp">?&gt;</span><span class="x">"</span>
@@ -3780,9 +3781,10 @@ by a method.</p>
 <li>The search form sends a request 300 ms after you stop typing, with <code>hx-get</code> and <code>hx-trigger</code>.</li>
 <li>The <code>Filters::renderList</code> view cell draws the checkboxes from <code>PostFilter::$filters</code>, and sends a request whenever one
   changes.</li>
-<li><code>hx-include</code> on the wrapper sends the search box and the checked filters with every request, so the search, the
+<li><code>hx-include:inherited</code> on the wrapper sends the search box and the checked filters with every request, so the search, the
   filters and the pager all keep each other's values.</li>
-<li><code>hx-target</code> puts each response into <code>#content-list</code>.</li>
+<li><code>hx-target:inherited</code> puts each response into <code>#content-list</code>. The <code>:inherited</code> suffix passes both attributes on to
+  the search form, the filters and the pager inside the wrapper.</li>
 </ul>
 <p><strong>Check it:</strong> type <code>team</code> in the search box. Without a page reload, the list narrows to "Meet the team" and the footer
 reads "Showing 1 of 1". Clear the search, open the filters, and tick <strong>Draft</strong>: two drafts remain. Tick <strong>Published</strong>
