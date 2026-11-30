@@ -126,7 +126,7 @@ final class ListEditorTest extends ContentTestCase
         $button = $this->page()->query('//button[@data-add-row]')->item(0);
 
         $this->assertSame(url_to('content-list-row'), $button->getAttribute('hx-post'));
-        $this->assertStringContainsString("const keep = ['" . csrf_token() . "', 'field', 'name', 'id', 'count']", (string) $button->getAttribute('hx-on:htmx:config:request'), 'only what the row needs, not the whole form');
+        $this->assertStringContainsString("const keep = ['" . csrf_token() . "', ...Object.keys(ctx.vals)]", (string) $button->getAttribute('hx-on:htmx:config:request'), 'only what the row needs, not the whole form');
         $this->assertSame('#field-features-list', $button->getAttribute('hx-target'));
         $this->assertSame('beforeend', $button->getAttribute('hx-swap'));
         $this->assertSame('closest form:queue', $button->getAttribute('hx-sync'), 'one post at a time, as each rotates the CSRF token');
