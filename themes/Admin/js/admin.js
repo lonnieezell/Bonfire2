@@ -13,24 +13,11 @@ function toggleSelectAll(checkbox) {
     }
 }
 
-// Function to attach the event listener
-function attachSelectAllListener() {
-    const selectAllElement = document.querySelector('.select-all');
-
-    // Attach the event listener only if the element exists
-    if (selectAllElement) {
-        selectAllElement.addEventListener('click', function (e) {
-            toggleSelectAll(e.target);
-        });
+// One listener on the document, so it also covers tables that htmx swaps in later.
+document.addEventListener('click', function (e) {
+    if (e.target.matches('.select-all')) {
+        toggleSelectAll(e.target);
     }
-}
-
-// Initial attachment
-attachSelectAllListener();
-
-// Re-attach the event listener after each htmx request
-document.body.addEventListener('htmx:after:settle', function () {
-    attachSelectAllListener();
 });
 
 // Color mode, remembered per viewer. master.php applies it before first paint.
