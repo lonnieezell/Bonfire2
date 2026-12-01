@@ -4,6 +4,7 @@ namespace Tests\Users;
 
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Shield\Models\LoginModel;
 use Tests\Support\TestCase;
 
@@ -169,12 +170,12 @@ final class UserEditTest extends TestCase
     public function testWithPasswordsUnmanagedSecurityHasNoPasswordFormButKeepsLogins(): void
     {
         model(LoginModel::class)->recordLoginAttempt('email_password', $this->admin->email, true, '10.0.0.1', 'Firefox', $this->admin->id);
-        setting('Users.managePasswords', false);
+        config('Users')->managePasswords = false;
 
         try {
             $html = $this->page($this->admin, 'security');
         } finally {
-            setting()->forget('Users.managePasswords');
+            Factories::reset('config');
         }
 
         $this->assertStringNotContainsString('/changePassword"', $html);
