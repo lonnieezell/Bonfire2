@@ -6,6 +6,7 @@ use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
 use CodeIgniter\Database\Query;
 use CodeIgniter\Events\Events;
+use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\Shield\Authentication\Actions\EmailActivator;
 use Config\Services;
 use Tests\Support\Actions\TouchUsers;
@@ -156,6 +157,31 @@ final class UserListTest extends TestCase
         $response->assertSessionHas('message', lang('Bonfire.resourcesDeleted', [lang('Users.usersAccusative')]) . ' Skipped 1.');
         $this->assertNull(model(UserModel::class)->find($grace->id));
         $this->assertNotNull(model(UserModel::class)->find($this->admin->id));
+    }
+
+    public function testWithDeletingTurnedOffThereIsNoDeleteActionButEraseStays(): void
+    {
+        $grace = $this->createUser(['username' => 'grace', 'active' => 1]);
+        setting('Users.allowDelete', false);
+        Services::resetSingle('actions');
+
+        try {
+            $html = $this->list();
+            $this->assertStringNotContainsString('delete-users', $html);
+            $this->assertStringContainsString('erase-users', $html);
+
+            $this->actingAs($this->admin)->post(route_to('action', 'users', 'delete-users'), [
+                csrf_token() => csrf_hash(),
+                'selects'    => [$grace->id],
+                'confirmed'  => '1',
+            ]);
+            $this->fail('Deleting users should 404 when turned off.');
+        } catch (PageNotFoundException) {
+            $this->assertNotNull(model(UserModel::class)->find($grace->id));
+        } finally {
+            setting()->forget('Users.allowDelete');
+            Services::resetSingle('actions');
+        }
     }
 
     public function testTheOldDeleteRoutesAreGone(): void

@@ -53,10 +53,14 @@ class Module extends BaseModule
             'username', 'first_name', 'last_name', 'email',
         ]);
 
-        service('actions')->for('users')
-            ->records(new ModelSource(UserModel::class))
-            ->add(new DeleteUsers())
-            ->add(new EraseUsers());
+        $allowDelete = setting('Users.allowDelete') ?? true;
+
+        $actions = service('actions')->for('users')->records(new ModelSource(UserModel::class));
+
+        if ($allowDelete) {
+            $actions->add(new DeleteUsers());
+        }
+        $actions->add(new EraseUsers());
 
         service('personalData')->register('users', new UserPersonalData());
 
