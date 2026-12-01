@@ -110,8 +110,11 @@ final readonly class EntryStore
             $tree = $this->treeOf($collection);
 
             if ($tree !== null && $parentId !== null) {
-                $tree   = $this->underParent($collection, $tree, strtolower($parentId), (string) $record['id']);
-                $record = array_replace($record, $tree->place($collection, self::liveSlugs($this->rowsOf($collection)) + [$record['id'] => $record['slug']])[$record['id']]);
+                $rows   = $this->rowsOf($collection);
+                $parent = strtolower($parentId);
+                $tree   = $this->checkedParent($collection, $tree, $rows, $parent)->withChild($parent, (string) $record['id']);
+                $slugs  = self::liveSlugs($rows) + [$record['id'] => $record['slug']];
+                $record = array_replace($record, $tree->place($collection, $slugs)[$record['id']]);
 
                 Collection::assertUriFits($record['uri']);
             }
@@ -429,14 +432,14 @@ final readonly class EntryStore
     }
 
     /**
-     * The tree with a new entry last under this parent.
+     * The tree holding every entry, once a new entry may go under this parent.
+     *
+     * @param array<string, array<string, mixed>> $rows the collection's rows
      *
      * @throws ContentException when the parent isn't a live entry of the collection, or the entry would be deeper than `max_depth`
      */
-    private function underParent(Collection $collection, Structure $tree, string $parentId, string $id): Structure
+    private function checkedParent(Collection $collection, Structure $tree, array $rows, string $parentId): Structure
     {
-        $rows = $this->rowsOf($collection);
-
         if (! isset($rows[$parentId])) {
             throw new ContentException('The parent is not an entry of this collection.');
         }
@@ -458,7 +461,7 @@ final readonly class EntryStore
             throw new ContentException("Under this parent the entry would be deeper than the collection's max_depth of {$collection->maxDepth}.");
         }
 
-        return $tree->withChild($parentId, $id);
+        return $tree;
     }
 
     /**
