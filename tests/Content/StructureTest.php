@@ -491,15 +491,7 @@ final class StructureTest extends ContentTestCase
         $this->assertSame(url_to('content-edit', 'pages', self::JOBS), $xpath->query("{$root}//li[@data-id='" . self::JOBS . "']/div/a")->item(0)?->getAttribute('href'));
     }
 
-    /**
-     * @return array<string, array{string}>
-     */
-    public static function flatScreens(): array
-    {
-        return ['list' => ['content-list'], 'new entry' => ['content-new']];
-    }
-
-    #[DataProvider('flatScreens')]
+    #[DataProvider('provideThePanelListsACollectionWithoutAStructureFlatInItsSortOrder')]
     public function testThePanelListsACollectionWithoutAStructureFlatInItsSortOrder(string $route): void
     {
         $xpath = $this->xpath($this->actingAs($this->admin)->get(route_to($route, 'blog'))->getBody());
@@ -515,6 +507,17 @@ final class StructureTest extends ContentTestCase
         $this->assertSame(0, $xpath->query("{$root}//ul")->length);
         $this->assertSame([], $this->ids($xpath, "{$root}//li[@data-current]"));
         $this->assertSame(['33333333-3333-4333-8333-333333333333'], $this->ids($xpath, "{$root}/li[@data-status='draft']"));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideThePanelListsACollectionWithoutAStructureFlatInItsSortOrder(): iterable
+    {
+        return [
+            'list' => ['content-list'],
+            'new entry' => ['content-new'],
+        ];
     }
 
     public function testThePanelKeepsTrashedPagesInTheTreeButHidesThemUntilAsked(): void
