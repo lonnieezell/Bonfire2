@@ -118,13 +118,13 @@ class Users extends BaseConfig
             ],
         ],
         'username' => [
-            'label' => 'Username', 'rules' => 'required|string|is_unique[users.username,id,{id}]',
+            'label' => 'Users.username', 'rules' => 'required|string|is_unique[users.username,id,{id}]',
         ],
         'first_name' => [
-            'label' => 'First Name', 'rules' => 'permit_empty|string|min_length[3]',
+            'label' => 'Users.firstName', 'rules' => 'permit_empty|string|min_length[3]',
         ],
         'last_name' => [
-            'label' => 'Last Name', 'rules' => 'permit_empty|string|min_length[3]',
+            'label' => 'Users.lastName', 'rules' => 'permit_empty|string|min_length[3]',
         ],
         'groups.*' => [
             'label' => 'Groups',
