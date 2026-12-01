@@ -3803,6 +3803,16 @@ you wrote your own htmx admin views, check them against
 </ul>
 <p>As before, a 4xx or 5xx response changes nothing on the admin page: the layout sets htmx 4's <code>noSwap</code> to keep htmx 2's
 behaviour.</p>
+<p><strong>Admin: CSRF protection on every admin route.</strong> Bonfire now puts CodeIgniter's <code>csrf</code> filter on everything under the
+admin area, whether or not your app turns it on globally. Pages still load, since the filter checks only POST, PUT,
+PATCH and DELETE. <strong>A form in your own admin views that posts without <code>&lt;?= csrf_field() ?&gt;</code> is now refused</strong>, so add it.
+htmx posts in the admin send the token for you, and pick up the new one when <code>Config\Security::$regenerate</code> changes it
+after each post. If your app publishes its own copy of the Admin theme, copy the <code>csrf-token</code> meta tag from Bonfire's
+<code>themes/Admin/master.php</code> and the <code>bfCsrf</code> block from <code>themes/Admin/js/admin.js</code>. Deleting a user's avatar is now a POST
+to the <code>user-avatar-delete</code> route instead of a GET. With <code>$regenerate</code> on (CodeIgniter's default), each admin post
+changes the token, so a form left open in another tab is refused when it's saved, and so is the second of two posts
+sent at the same time from different parts of a page. Set <code>$regenerate = false</code> in <code>app/Config/Security.php</code> if your
+admins work in several tabs.</p>
 <h2 id="18-november-2026">18 November 2026</h2>
 <p><strong>Media: file and image fields.</strong> Blueprints, resource forms and action inputs can pick a file from the media library with
 the new <code>file</code> and <code>image</code> field types. <strong>Choose</strong> opens the library in a dialog, where the editor can search, open a
