@@ -13,6 +13,7 @@ namespace Bonfire\Users\Libraries;
 
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
+use CodeIgniter\Events\Events;
 use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\Shield\Models\UserIdentityModel;
 use ReflectionException;
@@ -90,6 +91,10 @@ final readonly class SaveUser
         }
 
         $user->syncMeta($post['meta'] ?? []);
+
+        if ($isNew) {
+            Events::trigger('user.created', $user);
+        }
 
         return $user;
     }
