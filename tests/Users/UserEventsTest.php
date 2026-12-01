@@ -5,6 +5,7 @@ namespace Tests\Users;
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
 use CodeIgniter\Events\Events;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\TestCase;
 
 /**
@@ -79,5 +80,26 @@ final class UserEventsTest extends TestCase
         $this->assertSame($target->id, $user->id);
         $this->assertSame(['user'], $previousGroups);
         $this->assertSame(['beta'], array_values(array_diff($user->getGroups(), $previousGroups)));
+    }
+
+    #[DataProvider('provideAFailedValidationFiresNoEvent')]
+    public function testAFailedValidationFiresNoEvent(bool $existing): void
+    {
+        $url = $existing ? '/admin/users/' . $this->createUser()->id . '/save' : '/admin/users/save';
+
+        $this->actingAs($this->admin)->post($url, ['email' => 'not-an-email', 'username' => 'someone', 'groups' => ['user']]);
+
+        $this->assertArrayHasKey('email', session('errors'));
+        $this->assertSame([], $this->fired);
+    }
+
+    /**
+     * @return iterable<string, array{bool}>
+     */
+    public static function provideAFailedValidationFiresNoEvent(): iterable
+    {
+        yield 'create' => [false];
+
+        yield 'update' => [true];
     }
 }
