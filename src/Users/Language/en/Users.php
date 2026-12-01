@@ -53,6 +53,7 @@ return [
     'groupPermissions'     => '{0, plural, =1{# permission} other{# permissions}}',
     'email'                => 'Email Address',
     'username'             => 'Username',
+    'name'                 => 'Name',
     'firstName'            => 'First Name',
     'lastName'             => 'Last Name',
     'activated'            => 'User is activated',
