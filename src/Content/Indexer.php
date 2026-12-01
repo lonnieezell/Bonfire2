@@ -40,6 +40,13 @@ final class Indexer
     private array $stamped = [];
 
     /**
+     * The ids of the live entries in the index, by path, so that a file that loses its id gets the same one back.
+     *
+     * @var array<string, string>
+     */
+    private array $indexed = [];
+
+    /**
      * @param bool|null $production whether a file with no id is reported instead of given one; the environment decides by default
      */
     public function __construct(string $contentRoot, ?bool $production = null)
@@ -58,17 +65,18 @@ final class Indexer
             return new ReindexResult(failure: "{$this->root} has no collections folder, so the index was left alone.");
         }
 
-        $this->stamped = [];
-
-        [$terms, $termErrors]             = $this->readTerms();
-        [$records, $errors, $collections] = $this->readFiles();
-        $errors += $termErrors;
-
         $entries = new ContentEntryModel();
         $db      = $entries->db;
 
         // A rebuild empties the index, so what the entries had is read first, for the redirects.
         $had = array_column($entries->withDeleted()->findAll(), null, 'id');
+
+        $this->stamped = [];
+        $this->indexed = array_column(array_filter($had, static fn (array $row): bool => $row['deleted_at'] === null), 'id', 'path');
+
+        [$terms, $termErrors]             = $this->readTerms();
+        [$records, $errors, $collections] = $this->readFiles();
+        $errors += $termErrors;
 
         $db->transStart();
 
@@ -397,7 +405,7 @@ final class Indexer
         }
 
         $raw = $live
-            ? $this->readWithId($path, $collection->handle, ContentFiles::withId(...))
+            ? $this->readWithId($path, $collection->handle, fn (string $raw): ?string => ContentFiles::withId($raw, $this->indexed[$path] ?? null))
             : (string) file_get_contents($this->root . $path);
 
         $record = EntryParser::parse($collection, $raw, basename($path));

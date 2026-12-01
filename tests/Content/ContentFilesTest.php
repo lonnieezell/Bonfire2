@@ -45,7 +45,23 @@ final class ContentFilesTest extends TestCase
 
         yield 'adds front matter to a plain Markdown file' => [false, "# Hello\n\nJust Markdown.\n", "---\nid: {id}\n---\n# Hello\n\nJust Markdown.\n"];
 
+        yield 'adds front matter with Windows line endings' => [false, "# Hello\r\n", "---\r\nid: {id}\r\n---\r\n# Hello\r\n"];
+
+        yield 'adds an id to empty front matter' => [false, "---\n---\nBody\n", "---\nid: {id}\n---\nBody\n"];
+
+        yield 'adds an id to front matter of only comments' => [false, "---\n# A note\n---\nBody\n", "---\nid: {id}\n# A note\n---\nBody\n"];
+
         yield 'adds an id to a term file' => [true, "# A tag\ntitle: PHP\n", "id: {id}\n# A tag\ntitle: PHP\n"];
+
+        yield 'adds an id to a term with Windows line endings' => [true, "title: PHP\r\n", "id: {id}\r\ntitle: PHP\r\n"];
+
+        yield 'adds an id to an empty term file' => [true, '', "id: {id}\n"];
+    }
+
+    public function testUsesTheIdItIsGiven(): void
+    {
+        $this->assertSame("---\nid: " . self::ID . "\ntitle: Hello\n---\n", ContentFiles::withId("---\ntitle: Hello\n---\n", self::ID));
+        $this->assertSame('id: ' . self::ID . "\ntitle: PHP\n", ContentFiles::withTermId("title: PHP\n", self::ID));
     }
 
     #[DataProvider('provideLeavesAFileItCantStampAlone')]
@@ -70,6 +86,20 @@ final class ContentFilesTest extends TestCase
         yield 'leaves unclosed front matter alone' => [false, "---\ntitle: Hello\nNo closing line\n"];
 
         yield 'leaves a file that is not UTF-8 alone' => [false, "Just \xFF Markdown.\n"];
+
+        yield 'leaves front matter after a byte order mark alone' => [false, "\u{FEFF}---\nid: " . self::ID . "\n---\nBody\n"];
+
+        yield 'leaves front matter after a blank line alone' => [false, "\n---\ntitle: Hello\n---\nBody\n"];
+
+        yield 'leaves a merge conflict alone' => [false, "<<<<<<< HEAD\n---\nid: " . self::ID . "\n---\n"];
+
+        yield 'leaves flow-style front matter alone' => [false, "---\n{title: Hello}\n---\nBody\n"];
+
+        yield 'leaves a term after a byte order mark alone' => [true, "\u{FEFF}id: " . self::ID . "\n"];
+
+        yield 'leaves a term that starts a YAML document alone' => [true, "---\ntitle: PHP\n"];
+
+        yield 'leaves a flow-style term alone' => [true, "{title: PHP}\n"];
 
         yield 'leaves a term with an id alone' => [true, 'id: ' . self::ID . "\ntitle: PHP\n"];
 

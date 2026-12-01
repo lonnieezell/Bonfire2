@@ -58,6 +58,20 @@ final class IndexerIdsTest extends ContentTestCase
         $this->assertSame([0, 0, 0, 5], [$result->added, $result->updated, $result->removed, $result->unchanged]);
     }
 
+    public function testAnIndexedEntryThatLosesItsIdGetsTheSameIdBack(): void
+    {
+        $path = 'collections/blog/2026-01-10.first-post.md';
+        $id   = '11111111-1111-4111-8111-111111111111';
+        $this->reindex();
+        $this->writeFile($path, str_replace("id: {$id}\n", '', (string) file_get_contents($this->site . $path)));
+
+        $result = $this->reindex();
+
+        $this->assertSame([$path], $result->stamped);
+        $this->assertStringStartsWith("---\nid: {$id}\n", (string) file_get_contents($this->site . $path));
+        $this->assertSame([0, 0], [$result->added, $result->removed]);
+    }
+
     public function testGivesATermWithNoIdAUuid(): void
     {
         $this->useTags();

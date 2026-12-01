@@ -58,37 +58,51 @@ final readonly class ContentFiles
     }
 
     /**
-     * An entry file's text with a new id as the first line of its front matter, or front matter holding only an id
+     * An entry file's text with an id as the first line of its front matter, or front matter holding only an id
      * when it has none. The rest of the text is left as it was, comments included. Null when there's nothing to add
-     * or the file is broken in a way the parser reports: it has an `id`, or its front matter is unclosed or isn't a mapping.
+     * or the file is broken in a way the parser reports: it has an `id`, its front matter is unclosed or isn't a mapping,
+     * or something comes before it (a byte order mark, a blank line, a merge conflict).
+     *
+     * @param string|null $id the id to add; a new one by default
      */
-    public static function withId(string $raw): ?string
+    public static function withId(string $raw, ?string $id = null): ?string
     {
-        if (! mb_check_encoding($raw, 'UTF-8')) {
+        if (! self::canStamp($raw)) {
             return null;
         }
 
-        if (! str_starts_with($raw, '---')) {
-            return "---\nid: " . self::uuid() . "\n---\n" . $raw;
+        $id ??= self::uuid();
+        $eol = self::eol($raw);
+
+        // Anything that might be front matter that didn't come first is the parser's to report.
+        if (preg_match('/\A\s*(?:---|<{7})/', $raw) !== 1) {
+            return "---{$eol}id: {$id}{$eol}---{$eol}{$raw}";
         }
 
         if (preg_match(EntryParser::FRONT_MATTER, $raw, $matches, PREG_OFFSET_CAPTURE) !== 1 || ! self::lacksId($matches[1][0])) {
             return null;
         }
 
-        // After the opening line, with that line's own line ending.
-        $at  = $matches[1][1];
-        $eol = substr($raw, $at - 2, 2) === "\r\n" ? "\r\n" : "\n";
+        $stamped = substr_replace($raw, "id: {$id}{$eol}", $matches[1][1], 0);
 
-        return substr_replace($raw, 'id: ' . self::uuid() . $eol, $at, 0);
+        return preg_match(EntryParser::FRONT_MATTER, $stamped, $matches) === 1 && self::idOf($matches[1]) === $id ? $stamped : null;
     }
 
     /**
-     * A term file's text with a new id as its first line, or null when it has an `id` or isn't a YAML mapping.
+     * A term file's text with an id as its first line, or null when it has an `id` or isn't a YAML mapping.
+     *
+     * @param string|null $id the id to add; a new one by default
      */
-    public static function withTermId(string $raw): ?string
+    public static function withTermId(string $raw, ?string $id = null): ?string
     {
-        return mb_check_encoding($raw, 'UTF-8') && self::lacksId($raw) ? 'id: ' . self::uuid() . "\n" . $raw : null;
+        if (! self::canStamp($raw) || ! self::lacksId($raw)) {
+            return null;
+        }
+
+        $id ??= self::uuid();
+        $stamped = "id: {$id}" . self::eol($raw) . $raw;
+
+        return self::idOf($stamped) === $id ? $stamped : null;
     }
 
     /**
@@ -217,6 +231,22 @@ final readonly class ContentFiles
     }
 
     /**
+     * UTF-8 with no byte order mark, which the parser reports.
+     */
+    private static function canStamp(string $raw): bool
+    {
+        return mb_check_encoding($raw, 'UTF-8') && ! str_starts_with($raw, "\u{FEFF}");
+    }
+
+    /**
+     * The file's line ending, so the id's line matches the rest.
+     */
+    private static function eol(string $raw): string
+    {
+        return str_contains($raw, "\r\n") ? "\r\n" : "\n";
+    }
+
+    /**
      * Whether the YAML is a mapping with no `id` key.
      */
     private static function lacksId(string $yaml): bool
@@ -226,13 +256,30 @@ final readonly class ContentFiles
             return false;
         }
 
+        $data = self::mapping($yaml);
+
+        return $data !== null && ! array_key_exists('id', $data);
+    }
+
+    private static function idOf(string $yaml): mixed
+    {
+        return self::mapping($yaml)['id'] ?? null;
+    }
+
+    /**
+     * The YAML as a mapping, where nothing (blank, or only comments) is an empty one. Null when it's anything else.
+     *
+     * @return array<array-key, mixed>|null
+     */
+    private static function mapping(string $yaml): ?array
+    {
         try {
-            $data = Yaml::parse($yaml);
+            $data = Yaml::parse($yaml) ?? [];
         } catch (ParseException) {
-            return false;
+            return null;
         }
 
-        return is_array($data) && ! array_is_list($data) && ! array_key_exists('id', $data);
+        return is_array($data) && ($data === [] || ! array_is_list($data)) ? $data : null;
     }
 
     /**
