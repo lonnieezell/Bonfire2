@@ -24,7 +24,7 @@
         <?php if ($trashed > 0) : ?>
             <button type="button" class="btn btn-sm btn-outline-secondary mb-2" data-toggle-trashed @click="showTrashed = ! showTrashed" :aria-pressed="showTrashed"><?= lang('Content.showTrashed', [$trashed]) ?></button>
         <?php endif ?>
-        <nav class="overflow-auto" style="max-height: calc(100vh - 10rem)" aria-label="<?= esc($collection->title, 'attr') ?>">
+        <nav class="overflow-auto" style="max-height: calc(100vh - 76px - 7rem)" aria-label="<?= esc($collection->title, 'attr') ?>">
             <?php if ($nodes === []) : ?>
                 <p class="text-muted small mb-0"><?= lang('Content.panelEmpty') ?></p>
             <?php else : ?>

@@ -37,11 +37,12 @@ The list, the new-entry form and the edit form all have a panel beside them with
 entry is one click away:
 
 - A [structured collection](structure.md) shows its tree, nested as the tree editor has it. Pages in the trash keep their
-  place but stay hidden until you click **Show trashed**.
+  place but stay hidden until you click **Show trashed**. A live page under a hidden one still shows, moved out to the
+  hidden page's level.
 - Any other collection shows its entries in the collection's sort order, one per line. Trashed entries are left out.
 
 Each row shows the entry's title and a **Draft** marker if it isn't published. The entry you're editing is highlighted.
-Type in the filter box at the top to narrow the rows by title. In a tree, the pages above a match stay in view.
+Type in the filter box at the top to narrow the rows by title. In a tree, the pages above a match stay in view, apart from trashed ones while they're hidden.
 
 The panel scrolls on its own, apart from the page. On a narrow screen it folds into a button above the page; tap it to
 open the panel. Anyone with `content.access` sees it. The titles link to the edit forms only for users with
