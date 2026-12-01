@@ -3805,6 +3805,10 @@
 <p>This holds the change history for Bonfire as we lead up to a 1.0 release. It's not exhaustive, but should give you a good idea of the changes that have been made and how it might impact you.</p>
 <p><strong>IMPORTANT!</strong> <em>Breaking changes</em> are marked with words <code>breaking change</code> in parentheses right after the date.</p>
 <h2 id="1-december-2026">1 December 2026</h2>
+<p><strong>Content: create a page under a chosen parent.</strong> Open the new-entry form of a structured collection with
+<code>?parent=&lt;id&gt;</code>, such as <code>/admin/content/pages/new?parent=&lt;id of About&gt;</code>, and the new entry goes last among that
+entry's children, with the URI that follows from it. A parent from another collection, in the trash, or too deep for
+the collection's <code>max_depth</code> is refused on the form. See <a href="../../content/structure/#new-entries">New entries</a>.</p>
 <p><strong>Users: events when an admin adds or saves a user.</strong> Saving the user form fires <code>user.created</code> with the new user, or
 <code>user.saved</code> with the user and the groups it had before, so an app can send an invite or welcome email from its
 <code>Config/Events.php</code> without overriding the controller. See

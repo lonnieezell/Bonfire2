@@ -3368,6 +3368,15 @@ know yet.</p>
 <h3 id="new-entries">New entries</h3>
 <p>A new entry made in the admin goes last at the root. The tree file is rewritten to include it, along with any entries it
 didn't name yet. Open the editor to put it elsewhere. Editing an entry keeps its place.</p>
+<p>To create it under another entry instead, open the new-entry form with <code>?parent=</code> and that entry's id, such as
+<code>/admin/content/pages/new?parent=&lt;id of About&gt;</code>. The new entry goes last among the parent's children, and its URI
+follows from them, such as <code>/about/team</code>. The form refuses a parent that:</p>
+<ul>
+<li>isn't an entry of this collection,</li>
+<li>is in the trash,</li>
+<li>would put the new entry deeper than the collection's <code>max_depth</code>.</li>
+</ul>
+<p>A collection without a structure ignores <code>parent</code>.</p>
 <h2 id="deleting-and-restoring-pages">Deleting and restoring pages</h2>
 <p><a href="../admin/#deleting-and-restoring">Deleting</a> works on whole branches, because a live page's ancestors are always live. No
 page ever gets a temporary URI.</p>
