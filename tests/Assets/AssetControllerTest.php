@@ -111,34 +111,37 @@ final class AssetControllerTest extends TestCase
     }
 
     #[DataProvider('provideIssue886VendorServesOnlyFontAwesome')]
-    public function testIssue886VendorServesOnlyFontAwesome(string $urlPath, ?string $file): void
+    public function testIssue886VendorServesOnlyFontAwesome(string $vendorPath, bool $served): void
     {
-        if ($file === null) {
+        if (! $served) {
             $this->expectException(PageNotFoundException::class);
-            $this->get($urlPath);
-
-            return;
         }
 
-        $this->assertServes(VENDORPATH . $file, $urlPath);
+        $this->assertServes(VENDORPATH . $vendorPath, '/assets/other/' . $vendorPath);
     }
 
     /**
-     * @return iterable<string, array{string, string|null}>
+     * @return iterable<string, array{string, bool}>
      */
     public static function provideIssue886VendorServesOnlyFontAwesome(): iterable
     {
-        yield 'font awesome css' => ['/assets/other/components/font-awesome/css/all.css', 'components/font-awesome/css/all.css'];
+        yield 'font awesome css' => ['components/font-awesome/css/all.css', true];
 
-        yield 'font awesome webfont' => ['/assets/other/components/font-awesome/webfonts/fa-brands-400.woff2', 'components/font-awesome/webfonts/fa-brands-400.woff2'];
+        yield 'font awesome webfont' => ['components/font-awesome/webfonts/fa-brands-400.woff2', true];
 
-        yield 'composer metadata' => ['/assets/other/composer/installed.json', null];
+        yield 'composer metadata' => ['composer/installed.json', false];
 
-        yield 'php source' => ['/assets/other/codeigniter4/framework/system/CodeIgniter.php', null];
+        yield 'php source' => ['codeigniter4/framework/system/CodeIgniter.php', false];
 
-        yield 'font awesome outside css and webfonts' => ['/assets/other/components/font-awesome/composer.json', null];
+        yield 'font awesome outside css and webfonts' => ['components/font-awesome/composer.json', false];
 
-        yield 'climbing out of font awesome' => ['/assets/other/components/font-awesome/css/../../../composer/installed.json', null];
+        // The router resolves the `..`, so this lands on composer/installed.json.
+        yield 'climbing out of font awesome' => ['components/font-awesome/css/../../../composer/installed.json', false];
+    }
+
+    public function testIssue886AssetUrlForADisallowedVendorFileIsMissing(): void
+    {
+        $this->assertStringContainsString('asset-is-missing', asset('other/composer/installed.json', 'js'));
     }
 
     public function testDefaultSeparatorIsUsedWhenNoneIsConfigured(): void

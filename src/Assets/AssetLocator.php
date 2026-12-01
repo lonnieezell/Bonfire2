@@ -92,32 +92,7 @@ final readonly class AssetLocator
         $filename = count($parts) === 2 ? $parts[0] . '.' . pathinfo($requested, PATHINFO_EXTENSION) : $requested;
         $path     = $this->path($segments, $filename);
 
-        return $path !== null && $this->isAllowed($segments, $filename) && is_file($path) ? $path : null;
-    }
-
-    /**
-     * Whether the folder's allowed paths, if it has any, include the file.
-     *
-     * @param list<string> $segments Folder name, then any sub-directories
-     */
-    private function isAllowed(array $segments, string $filename): bool
-    {
-        $folder  = array_shift($segments);
-        $allowed = $this->config->allowedPaths[$folder] ?? null;
-
-        if ($allowed === null) {
-            return true;
-        }
-
-        $relative = implode('/', [...$segments, $filename]);
-
-        foreach ($allowed as $prefix) {
-            if (str_starts_with($relative, $prefix)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $path !== null && is_file($path) ? $path : null;
     }
 
     /**
@@ -131,7 +106,7 @@ final readonly class AssetLocator
 
     /**
      * Where the asset lives on disk, or null when the first segment
-     * is not a configured folder.
+     * is not a configured folder or the folder's allowed paths leave it out.
      *
      * @param list<string> $segments Folder name, then any sub-directories
      */
@@ -144,7 +119,14 @@ final readonly class AssetLocator
             return null;
         }
 
-        return rtrim($base, ' /') . '/' . implode('/', [...$segments, $filename]);
+        $relative = implode('/', [...$segments, $filename]);
+        $allowed  = $this->config->allowedPaths[$folder] ?? null;
+
+        if ($allowed !== null && array_filter($allowed, static fn (string $prefix): bool => str_starts_with($relative, $prefix)) === []) {
+            return null;
+        }
+
+        return rtrim($base, ' /') . '/' . $relative;
     }
 
     private function fingerprint(?string $path, string $type, string $location): string
