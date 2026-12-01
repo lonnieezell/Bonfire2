@@ -5,6 +5,7 @@ namespace Tests\Users;
 use Bonfire\Users\Libraries\AvatarStorage;
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
+use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\Files\UploadedFile;
 use Tests\Support\TestCase;
 
@@ -136,5 +137,28 @@ final class AvatarStorageTest extends TestCase
         model(UserModel::class)->delete($user->id);
 
         $this->assertFileExists($this->dir . '/kept.jpg');
+    }
+
+    public function testIssue887AGetLeavesTheAvatarAndAPostDeletesIt(): void
+    {
+        $admin = $this->createUser();
+        $admin->addGroup('superadmin');
+        $user = $this->createUser();
+        $this->avatarFor($user, 'mine.jpg');
+        $url = ADMIN_AREA . "/users/{$user->id}/deleteAvatar";
+
+        try {
+            $this->actingAs($admin)->get($url);
+        } catch (PageNotFoundException) {
+            // No GET route is the point.
+        }
+
+        $this->assertFileExists($this->dir . '/mine.jpg');
+        $this->seeInDatabase('users', ['id' => $user->id, 'avatar' => 'mine.jpg']);
+
+        $this->actingAs($admin)->post($url)->assertOK();
+
+        $this->assertFileDoesNotExist($this->dir . '/mine.jpg');
+        $this->seeInDatabase('users', ['id' => $user->id, 'avatar' => null]);
     }
 }
