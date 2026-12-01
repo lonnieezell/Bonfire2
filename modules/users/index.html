@@ -882,6 +882,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#choose-the-name-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose the name fields
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3340,6 +3351,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#choose-the-name-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose the name fields
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3555,7 +3577,8 @@ status is one of:</p>
 <p>You need the <code>users.create</code> permission.</p>
 <ol>
 <li>Click <strong>New User</strong> above the list.</li>
-<li>Fill in the email address and username. First and last name are optional.</li>
+<li>Fill in the email address and username. First and last name are optional. A developer can
+   <a href="#choose-the-name-fields">change these name fields</a>.</li>
 <li>Pick the user's groups, and upload an avatar if you like.</li>
 <li>Click <strong>Save User</strong>.</li>
 </ol>
@@ -3628,6 +3651,50 @@ and whether they succeeded.</p>
   identity, with a long random password nobody is shown, so your sign-in method can find them.</li>
 </ul>
 <p>It doesn't change Shield's own login, registration or password reset pages, or remove passwords users already have.</p>
+<h3 id="choose-the-name-fields">Choose the name fields</h3>
+<p>By default a user has a required, unique username plus an optional first and last name. If your users have a
+different kind of name, such as one display name that two people may share, set <code>$nameFields</code> and <code>$displayName</code> in
+<code>app/Config/Users.php</code>.</p>
+<p><code>$nameFields</code> lists the <code>users</code> columns that hold a user's name, in the order the user form shows them. Each one's
+label and rules come from its entry in <code>$validation</code>. It can name a column your app added with its own migration:</p>
+<div class="highlight"><pre><span></span><code><span class="k">public</span> <span class="nv">$nameFields</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'display_name'</span><span class="p">];</span>
+
+<span class="k">public</span> <span class="nv">$displayName</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'{display_name}'</span><span class="p">];</span>
+
+<span class="k">public</span> <span class="nv">$validation</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="c1">// ...the id, email and groups.* rules from Bonfire's Users config</span>
+    <span class="s1">'display_name'</span> <span class="o">=&gt;</span> <span class="p">[</span>
+        <span class="s1">'label'</span> <span class="o">=&gt;</span> <span class="s1">'Display Name'</span><span class="p">,</span>
+        <span class="s1">'rules'</span> <span class="o">=&gt;</span> <span class="s1">'required|string|max_length[255]'</span><span class="p">,</span>
+    <span class="p">],</span>
+<span class="p">];</span>
+</code></pre></div>
+<p><code>$displayName</code> is a list of templates with <code>{column}</code> placeholders. A user's name is the first one that isn't empty.
+The default, <code>['{first_name} {last_name}', '{username}']</code>, shows the full name, or the username when there's none.
+If you switch an existing site, users saved before have an empty new column, so keep the old templates as fallbacks:
+<code>['{display_name}', '{first_name} {last_name}', '{username}']</code>.
+The user list, search results, admin header, breadcrumbs, dashboard widgets, avatar initials and the sign-in code
+emails all show this name.</p>
+<p>With the example above:</p>
+<ul>
+<li>the user form asks for a display name and nothing else, and the user list has no Username column</li>
+<li>the username isn't asked for or checked, and new users are stored without one</li>
+<li>the user list's search box and the admin search match the display name and the email</li>
+<li><code>php spark bf:install --continue</code> asks for the email, the display name and then the password</li>
+<li>erasing a user blanks the display name along with their other personal data</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Shield signs people in by email. If your app lets them sign in by username, keep <code>'username'</code> in
+<code>$nameFields</code>, or new users won't have one.</p>
+</div>
+<p>Shield's password validators check that a password isn't too close to the user's personal details. Add your own name
+column to <code>$personalFields</code> in <code>app/Config/Auth.php</code> so they check it too:</p>
+<div class="highlight"><pre><span></span><code><span class="k">public</span> <span class="k">array</span> <span class="nv">$personalFields</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'display_name'</span><span class="p">];</span>
+</code></pre></div>
+<p>Bonfire doesn't create your name column: add it with a migration of your own, and make it nullable, since erasing a
+user sets it to <code>NULL</code>. The public registration page isn't affected: it still asks for a username, which isn't saved
+unless <code>'username'</code> is a name field.</p>
 <h2 id="delete-users">Delete users</h2>
 <p>You need the <code>users.delete</code> permission.</p>
 <ol>
@@ -3752,7 +3819,7 @@ length.</p>
 <tbody>
 <tr>
 <td>Initials from</td>
-<td>What avatar initials are made from when there's no image: <strong>Full Name</strong> (first and last initial, or the first two letters of the username if there's no first name) or <strong>Username</strong> (its first two letters).</td>
+<td>What avatar initials are made from when there's no image: <strong>Full Name</strong> (the first letters of the first two words of the user's <a href="#choose-the-name-fields">display name</a>, or its first two letters when it's one word) or <strong>Username</strong> (its first two letters, or the display name's initials when the user has no username).</td>
 </tr>
 <tr>
 <td>Use Gravatar</td>

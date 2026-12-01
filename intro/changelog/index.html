@@ -3805,6 +3805,14 @@
 <p>This holds the change history for Bonfire as we lead up to a 1.0 release. It's not exhaustive, but should give you a good idea of the changes that have been made and how it might impact you.</p>
 <p><strong>IMPORTANT!</strong> <em>Breaking changes</em> are marked with words <code>breaking change</code> in parentheses right after the date.</p>
 <h2 id="1-december-2026">1 December 2026</h2>
+<p><strong>Users: choose the name fields.</strong> Set the new <code>$nameFields</code> and <code>$displayName</code> in <code>app/Config/Users.php</code> to give users
+a name of your own, such as a shared display name in a column your app adds, with the username optional. The user
+form, list, search, avatars, erasure, <code>bf:install</code> and the sign-in code emails follow them. With the defaults a few
+things change slightly: <code>bf:install</code> asks for the username before the first and last name, admin search results are
+sorted by username, the dashboard greets you by your full name, the sign-in code emails show a <strong>Name</strong> row in place of
+<strong>Username</strong>, and avatar initials for a user with a one-word name are its first two letters. If you set custom name
+fields and publish your own copy of the Admin theme, drop the Username header from your <code>Search/users.php</code> the way
+Bonfire's copy does. See <a href="../../modules/users/#choose-the-name-fields">Choose the name fields</a>.</p>
 <p><strong>Users: turn off deleting users.</strong> Set the new <code>$allowDelete</code> to <code>false</code> in <code>app/Config/Users.php</code> for sites that only
 ban accounts. It removes the Delete action from the user list and keeps users out of the Recycler. Banning and erasing
 still work. See <a href="../../modules/users/#turn-off-deleting-users">Turn off deleting users</a>.</p>
