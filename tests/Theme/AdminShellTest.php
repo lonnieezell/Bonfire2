@@ -90,7 +90,7 @@ final class AdminShellTest extends TestCase
         $this->assertStringContainsString('<meta name="htmx-config" content=\'{"noSwap": [204, 304, "4xx", "5xx"]}\'>', $body);
     }
 
-    public function testIssue887ThePageGivesHtmxTheCsrfTokenToPostWith(): void
+    public function testThePageGivesHtmxTheCsrfTokenToPostWith(): void
     {
         $body = (string) $this->actingAs($this->admin)->get(ADMIN_AREA . '/settings/general')->response()->getBody();
 
@@ -100,7 +100,7 @@ final class AdminShellTest extends TestCase
         );
     }
 
-    public function testIssue887AnAdminResponseCarriesTheRotatedCsrfToken(): void
+    public function testAnAdminResponseCarriesTheRotatedCsrfToken(): void
     {
         $sent = csrf_hash();
 

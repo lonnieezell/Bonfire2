@@ -139,7 +139,7 @@ final class AvatarStorageTest extends TestCase
         $this->assertFileExists($this->dir . '/kept.jpg');
     }
 
-    public function testIssue887AGetLeavesTheAvatarAndAPostDeletesIt(): void
+    public function testAGetLeavesTheAvatarAndAPostDeletesIt(): void
     {
         $admin = $this->createUser();
         $admin->addGroup('superadmin');

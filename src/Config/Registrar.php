@@ -79,9 +79,10 @@ class Registrar
                     'before' => [ADMIN_AREA . '*'],
                     'after'  => [ADMIN_AREA . '*'],
                 ],
-                'csrf' => [
+                // Added to the app's own csrf routes, which this key would otherwise replace
+                'csrf' => array_merge_recursive($props['filters']['csrf'] ?? [], [
                     'before' => [ADMIN_AREA . '*'],
-                ],
+                ]),
                 // After 'session' and 'admin', so guests are turned away before modules boot
                 'bonfire' => [
                     'before' => ['*'],

@@ -56,9 +56,6 @@ window.bfCsrf = {
 
     // The page's forms get it too: a token in a form's body wins over a stale one anywhere else.
     set(token) {
-        if (token === this.meta.content) {
-            return;
-        }
         this.meta.content = token;
         document.querySelectorAll(`input[type="hidden"][name="${this.meta.dataset.name}"]`).forEach((input) => {
             input.value = token;
@@ -66,9 +63,15 @@ window.bfCsrf = {
     },
 };
 
-document.addEventListener('htmx:config:request', (event) => {
+// Right before fetch, after hx-sync queueing and hx-confirm, so a post that waited still sends the current token.
+document.addEventListener('htmx:before:request', (event) => {
     const { request } = event.detail.ctx;
-    if (request.method.toUpperCase() !== 'GET') {
+    if (request.method.toUpperCase() === 'GET') {
+        return;
+    }
+    request.headers[bfCsrf.meta.dataset.header] = bfCsrf.meta.content;
+    // CodeIgniter reads a token in the body before the header, so a form's own one must be current too.
+    if (request.body?.has?.(bfCsrf.meta.dataset.name)) {
         request.body.set(bfCsrf.meta.dataset.name, bfCsrf.meta.content);
     }
 });

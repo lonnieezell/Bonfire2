@@ -29,7 +29,9 @@ PATCH and DELETE. **A form in your own admin views that posts without `<?= csrf_
 htmx posts in the admin send the token for you, and keep working when `Config\Security::$regenerate` changes it after
 each post. If your app publishes its own copy of the Admin theme, copy the `csrf-token` meta tag from Bonfire's
 `themes/Admin/master.php` and the `bfCsrf` block from `themes/Admin/js/admin.js`. Deleting a user's avatar is now a POST
-to the `user-avatar-delete` route instead of a GET.
+to the `user-avatar-delete` route instead of a GET. With `$regenerate` on (CodeIgniter's default), each admin post
+changes the token, so a form left open in another tab is refused when it's saved. Set `$regenerate = false` in
+`app/Config/Security.php` if your admins work in several tabs.
 
 ## 18 November 2026
 
