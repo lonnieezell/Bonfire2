@@ -455,21 +455,6 @@ final class TrashTest extends ContentTestCase
         $this->assertSame(0, (int) $this->row(self::HISTORY)['sort'], 'it comes back at the spot it was moved to');
     }
 
-    public function testTheEditorMarksTrashedPagesAndOffersTheToggleOnlyWhenThereAreSome(): void
-    {
-        $path = $this->xpath($this->actingAs($this->admin)->get(route_to('content-structure', 'pages'))->getBody());
-
-        $this->assertSame(0, $path->query('//*[@data-toggle-trashed]')->length);
-
-        $this->trash('pages', self::TEAM, 1);
-
-        $path = $this->xpath($this->actingAs($this->admin)->get(route_to('content-structure', 'pages'))->getBody());
-
-        $this->assertSame(1, $path->query('//*[@data-toggle-trashed]')->length);
-        $this->assertSame(1, $path->query('//li[@data-id="' . self::TEAM . '"][@data-trashed]//li[@data-id="' . self::JOBS . '"][@data-trashed]')->length, 'they stay in the page, where they are in the tree');
-        $this->assertSame(0, $path->query('//li[@data-id="' . self::HOME . '"][@data-trashed]')->length);
-    }
-
     public function testTrashedRowsCountTowardMaxDepth(): void
     {
         $this->writeFile('collections/pages.yaml', "title: Pages\nstructure: true\nmax_depth: 3\nroute: /{slug}\nblueprints:\n  - page\n");

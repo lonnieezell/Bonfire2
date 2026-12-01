@@ -61,14 +61,9 @@ return [
     'panelDelete'   => 'Ištrinti „{0}“',
 
     // Structure
-    'structure'         => 'puslapių medis',
-    'editStructure'     => 'Redaguoti struktūrą',
-    'saveStructure'     => 'Išsaugoti struktūrą',
-    'structureHint'     => 'Vilkite puslapį, kad pakeistumėte eilę, arba numeskite jį ant kito puslapio, kad įdėtumėte į jį. Puslapio URL nustatomas pagal jo tėvus.',
-    'structureHandle'   => 'Vilkite, kad perkeltumėte',
-    'structureReload'   => 'Įkelti struktūrą iš naujo',
-    'structureEmpty'    => 'Kol kas nėra įrašų, kuriuos būtų galima išdėstyti.',
-    'structureConflict' => 'Medžio failas buvo pakeistas po to, kai jį atidarėte, todėl jūsų pakeitimai nebuvo išsaugoti. Įkelkite struktūrą iš naujo, kad pamatytumėte kitą pakeitimą, tada pakartokite savo pakeitimus.',
+    'structureHandle'     => 'Vilkite, kad perkeltumėte',
+    'structureMoveFailed' => 'Perkėlimo išsaugoti nepavyko. Bandykite dar kartą.',
+    'structureConflict'   => 'Puslapiai buvo pertvarkyti kitur po to, kai atidarėte šį puslapį, todėl jūsų perkėlimas neišsaugotas. Dabar puslapiai rodomi tokie, kokie yra; perkelkite dar kartą.',
 
     // Navigation
     'navigation'              => 'meniu',

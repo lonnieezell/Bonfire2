@@ -74,22 +74,16 @@ class EntryAdminController extends AdminController
             'canDelete'  => $panel['canDelete'],
             // The panel counts every live entry, and those are all the list shows.
             'below'      => $panel['below'],
-            'canArrange' => $collection->structure && auth()->user()->can('content.structure'),
             'panel'      => $panel,
         ]);
     }
 
     /**
-     * The tree editor of a structured collection.
+     * Where the tree editor was. Pages are moved in the collection panel now.
      */
-    public function structure(string $handle): string
+    public function structure(string $handle): RedirectResponse
     {
-        $this->requireStructure();
-
-        $collection             = $this->structured($handle);
-        [$tree, $hash, $notice] = $this->readTree($collection);
-
-        return $this->renderTree($collection, $tree, $hash, $notice);
+        return redirect()->route('content-list', [$handle]);
     }
 
     /**
@@ -112,8 +106,12 @@ class EntryAdminController extends AdminController
                 throw new ContentException('The position must be a whole number from 0.');
             }
 
-            $hash = $this->entryStore()->saveTree($collection, $this->panelTree($collection)->withMove($id, $parent, $position), $hash);
+            $tree = $this->readTree($collection)[0]->arrange(array_column($this->panelEntries($collection), 'slug', 'id'));
+            $hash = $this->entryStore()->saveTree($collection, $tree->withMove($id, $parent, $position), $hash);
         } catch (SaveConflictException) {
+            // The panel reloads, and shows this then.
+            session()->setFlashdata('error', lang('Content.structureConflict'));
+
             return $this->response->setStatusCode(409)->setJSON(['error' => lang('Content.structureConflict')]);
         } catch (ContentException $e) {
             return $this->response->setStatusCode(422)->setJSON(['error' => $e->getMessage()]);
@@ -454,7 +452,7 @@ class EntryAdminController extends AdminController
     }
 
     /**
-     * The tree file as it is now. One that can't be read shows as a flat list, with the reason, and saving replaces it.
+     * The tree file as it is now. One that can't be read shows as a flat list, with the reason, and a move replaces it.
      *
      * @return array{Structure, string, string|null} the tree, the hash of the file and what is wrong with it
      */
@@ -469,43 +467,34 @@ class EntryAdminController extends AdminController
         }
     }
 
-    private function renderTree(Collection $collection, Structure $tree, string $hash, ?string $notice, bool $conflict = false, int $httpStatus = 200): string
-    {
-        $entries = array_column($this->titles($collection, true)->orderBy('id')->findAll(), null, 'id');
-
-        $this->addSortableScript();
-
-        $this->response->setStatusCode($httpStatus);
-
-        return $this->render($this->viewPrefix . 'entry_tree', [
-            'collection' => $collection,
-            'nodes'      => $tree->arrange(array_column($entries, 'slug', 'id'))->nodes,
-            'entries'    => $entries,
-            'trashed'    => count(array_filter(array_column($entries, 'deleted_at'))),
-            'hash'       => $hash,
-            'notice'     => $notice,
-            'conflict'   => $conflict,
-        ]);
-    }
-
     /**
      * What the entry_panel view, beside the collection's list and forms, shows: the tree of a structured collection, with
      * its trashed pages, or else every live entry in the collection's order. Only the index columns it shows are loaded.
+     * Those who may arrange the tree drag its pages, each move saved with the hash of the tree file shown.
      *
      * @return array<string, mixed>
      */
     private function panel(Collection $collection, ?string $current): array
     {
+        $hash   = '';
+        $notice = null;
+
         if ($collection->structure) {
-            $entries = $this->panelEntries($collection);
-            $nodes   = $this->panelTree($collection, $entries)->nodes;
+            $entries                = $this->panelEntries($collection);
+            [$tree, $hash, $notice] = $this->readTree($collection);
+            $nodes                  = $tree->arrange(array_column($entries, 'slug', 'id'))->nodes;
         } else {
             $entries = array_column($this->titles($collection, false)->orderBy($collection->sortField, $collection->sortDirection)->orderBy('id')->findAll(), null, 'id');
             $nodes   = array_map(static fn (string $id): array => ['id' => $id, 'children' => []], array_keys($entries));
         }
 
-        $canDelete = auth()->user()->can('content.delete');
-        $live      = array_keys(array_filter($entries, static fn (array $entry): bool => $entry['deleted_at'] === null));
+        $canDelete  = auth()->user()->can('content.delete');
+        $canArrange = $collection->structure && auth()->user()->can('content.structure');
+        $live       = array_keys(array_filter($entries, static fn (array $entry): bool => $entry['deleted_at'] === null));
+
+        if ($canArrange) {
+            $this->addSortableScript();
+        }
 
         return [
             'collection' => $collection,
@@ -515,13 +504,16 @@ class EntryAdminController extends AdminController
             'trashed'    => count($entries) - count($live),
             'canEdit'    => auth()->user()->can('content.edit'),
             'canDelete'  => $canDelete,
+            'canArrange' => $canArrange,
+            'hash'       => $canArrange ? $hash : '',
+            'notice'     => $canArrange ? $notice : null,
             'below'      => $canDelete ? $this->entryStore()->descendantCounts($collection, $live) : [],
         ];
     }
 
     /**
      * Every entry of a structured collection, trashed ones too, in id order, so that pages the tree file doesn't name
-     * go last in the order the index gives them.
+     * go last in the order the index gives them. The panel shows them in this order, and a move counts positions in it.
      *
      * @return array<string, array<string, mixed>> by id
      */
@@ -531,19 +523,7 @@ class EntryAdminController extends AdminController
     }
 
     /**
-     * The tree as the panel shows it: every entry once, trashed ones in their place.
-     *
-     * @param array<string, array<string, mixed>>|null $entries from panelEntries(), when they are loaded already
-     */
-    private function panelTree(Collection $collection, ?array $entries = null): Structure
-    {
-        $entries ??= $this->panelEntries($collection);
-
-        return $this->readTree($collection)[0]->arrange(array_column($entries, 'slug', 'id'));
-    }
-
-    /**
-     * A query for the index columns a tree of the collection's titles shows, for the tree editor and the panel.
+     * A query for the index columns a tree of the collection's titles shows, for the panel.
      */
     private function titles(Collection $collection, bool $withTrashed): ContentEntryModel
     {

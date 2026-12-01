@@ -245,30 +245,41 @@ final class StructureTest extends ContentTestCase
         $this->actingAs($this->admin)->post(route_to('content-structure-move', 'blog'), ['id' => self::TEAM, 'parent' => '', 'position' => '0', 'hash' => '']);
     }
 
-    public function testTheEditorShowsTheEntriesNestedAsTheTreeHasThem(): void
+    public function testTheOldStructureEditorUrlRedirectsToTheList(): void
     {
-        $response = $this->actingAs($this->admin)->get(route_to('content-structure', 'pages'));
-
-        $response->assertOK();
-        $xpath = $this->xpath($response->getBody());
-
-        $this->assertSame(self::ABOUT, $xpath->query('//ul[@data-tree]/li[2]')->item(0)->getAttribute('data-id'));
-        $this->assertSame(self::TEAM, $xpath->query('//ul[@data-tree]/li[2]/ul/li[1]')->item(0)->getAttribute('data-id'));
-        $this->assertSame(self::JOBS, $xpath->query('//ul[@data-tree]/li[2]/ul/li[1]/ul/li[1]')->item(0)->getAttribute('data-id'));
-        $this->assertSame(hash('sha256', $this->treeFile()), $this->formFields($response->getBody(), url_to('content-structure', 'pages'))['hash']);
+        $this->actingAs($this->admin)->get(ADMIN_AREA . '/content/pages/structure')->assertRedirectTo(site_url(route_to('content-list', 'pages')));
     }
 
-    public function testTheListLinksToTheEditorOnlyForThoseWhoCanUseIt(): void
+    /**
+     * @param list<string> $permissions
+     */
+    #[DataProvider('provideOnlyThoseWhoMayArrangeCanDragInThePanel')]
+    public function testOnlyThoseWhoMayArrangeCanDragInThePanel(string $collection, array $permissions, bool $canDrag): void
     {
-        $list = $this->actingAs($this->admin)->get(route_to('content-list', 'pages'));
-
-        $this->assertCount(1, $this->xpath($list->getBody())->query('//a[@data-structure]'));
-
         $user = $this->createUser();
-        $user->addPermission('admin.access', 'content.access', 'content.edit');
-        $list = $this->actingAs($user)->get(route_to('content-list', 'pages'));
+        $user->addPermission('admin.access', 'content.access', ...$permissions);
 
-        $this->assertCount(0, $this->xpath($list->getBody())->query('//a[@data-structure]'));
+        $xpath = $this->xpath($this->actingAs($user)->get(route_to('content-list', $collection))->getBody());
+        $tree  = $xpath->query('//*[@data-entry-panel]//ul[@data-panel-tree]')->item(0);
+
+        $this->assertSame(0, $xpath->query('//a[@data-structure]')->length, 'the list has no editor to link to');
+        $this->assertSame($canDrag ? url_to('content-structure-move', $collection) : '', $tree->getAttribute('data-move-url'));
+        $this->assertSame($canDrag ? hash('sha256', $this->treeFile()) : '', $tree->getAttribute('data-hash'));
+        // Each page has a list to drop pages into, even with none below it yet.
+        $this->assertSame($canDrag ? 5 : 0, $xpath->query('.//*[@data-handle]', $tree)->length);
+        $this->assertSame($canDrag ? 5 : 0, $xpath->query('.//li/ul[@data-children]', $tree)->length);
+    }
+
+    /**
+     * @return iterable<string, array{string, list<string>, bool}>
+     */
+    public static function provideOnlyThoseWhoMayArrangeCanDragInThePanel(): iterable
+    {
+        yield 'content.structure' => ['pages', ['content.structure'], true];
+
+        yield 'content.edit' => ['pages', ['content.edit', 'content.delete'], false];
+
+        yield 'a collection without a structure' => ['blog', ['content.structure'], false];
     }
 
     public function testAMovePutsThePageUnderItsNewParentAtThePositionAndRecordsTheOldUris(): void
@@ -332,6 +343,8 @@ final class StructureTest extends ContentTestCase
         $this->assertSame(['error' => lang('Content.structureConflict')], json_decode($response->getJSON(), true));
         $this->assertSame($edited, $this->treeFile());
         $this->assertSame([self::ABOUT, 0, '/about/team'], $this->placement(self::TEAM));
+        // The panel reloads, and the page tells why.
+        $this->assertSame(lang('Content.structureConflict'), session('error'));
     }
 
     public function testATreeFileThatDidntExistWhenOpenedCanBeCreatedButNotOverwrittenBehindThePanelsBack(): void
@@ -609,17 +622,26 @@ final class StructureTest extends ContentTestCase
         $this->assertSame(1, $xpath->query("{$panel}//button[@data-toggle-trashed]")->length);
     }
 
-    public function testThePanelPutsPagesTheTreeDoesntNameLastInTheOrderTheTreeEditorGivesThem(): void
+    public function testThePanelPutsPagesTheTreeDoesntNameLastInIdOrder(): void
     {
         $this->writeTree([['id' => self::ABOUT]]);
         $this->reindex();
 
-        $panel  = $this->ids($this->xpath($this->actingAs($this->admin)->get(route_to('content-list', 'pages'))->getBody()), '//*[@data-entry-panel]//ul[@data-panel-tree]/li');
-        $editor = $this->ids($this->xpath($this->actingAs($this->admin)->get(route_to('content-structure', 'pages'))->getBody()), '//ul[@data-tree]/li');
+        $panel = $this->ids($this->xpath($this->actingAs($this->admin)->get(route_to('content-list', 'pages'))->getBody()), '//*[@data-entry-panel]//ul[@data-panel-tree]/li');
 
         // Not the collection's title order (History, Home, Jobs, Team).
         $this->assertSame([self::ABOUT, self::HOME, self::TEAM, self::HISTORY, self::JOBS], $panel);
-        $this->assertSame($editor, $panel);
+    }
+
+    public function testAMoveCountsPositionsAsThePanelShowsThem(): void
+    {
+        $this->writeTree([['id' => self::ABOUT]]);
+        $this->reindex();
+
+        // Second among About, Home, Team, History and Jobs as the panel lists them.
+        $this->move(self::JOBS, '', 1)->assertOK();
+
+        $this->assertSame([self::ABOUT, self::JOBS, self::HOME, self::TEAM, self::HISTORY], array_column(Yaml::parse($this->treeFile()), 'id'));
     }
 
     public function testWithoutContentEditThePanelShowsTheEntriesButLinksToNone(): void
