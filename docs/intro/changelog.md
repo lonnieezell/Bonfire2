@@ -6,6 +6,11 @@ This holds the change history for Bonfire as we lead up to a 1.0 release. It's n
 
 ## 1 December 2026 (breaking change)
 
+**Assets: vendor files are no longer public.** `/assets/other/...` used to serve any file under `vendor/`, such as
+`composer/installed.json` or PHP source. It now serves only Font Awesome's css and webfonts, and any other vendor file
+returns a 404. If your views link to another file in `vendor/` through `asset()` or `asset_link()`, add its folder to the
+new `$allowedPaths['other']` list in `app/Config/Assets.php`. See [Asset Management](../modules/assets.md#allowedpaths).
+
 **Admin theme: htmx 4.** The admin layout (`master.php`) loads htmx 4 instead of htmx 2, so an app that uses htmx 4
 no longer runs two versions. If your app publishes its own copy of the Admin theme, change its htmx `<script>` tag
 and add the `htmx-config` meta tag from Bonfire's `themes/Admin/master.php`. Bonfire's own admin views are updated. If

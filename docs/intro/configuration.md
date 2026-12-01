@@ -118,6 +118,7 @@ page describes each key in more detail.
 | `$separator` | `'~~'` | The URL-safe characters put between the file name and the cache-busting string. Must not occur in your asset file names. |
 | `$versions` | `['css' => '1.0', 'js' => '1.0']` | Versions used when `$bustingType` is `'version'`. |
 | `$folders` | `app`, `admin`, `auth` themes and `other` ⇒ `VENDORPATH` | Folders that can serve assets, keyed by the first segment of the asset URL. |
+| `$allowedPaths` | `other` ⇒ Font Awesome's `css/` and `webfonts/` | Path prefixes a folder is limited to. Other files in that folder return a 404. |
 
 ## Alerts
 

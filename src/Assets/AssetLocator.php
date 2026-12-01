@@ -92,7 +92,32 @@ final readonly class AssetLocator
         $filename = count($parts) === 2 ? $parts[0] . '.' . pathinfo($requested, PATHINFO_EXTENSION) : $requested;
         $path     = $this->path($segments, $filename);
 
-        return $path !== null && is_file($path) ? $path : null;
+        return $path !== null && $this->isAllowed($segments, $filename) && is_file($path) ? $path : null;
+    }
+
+    /**
+     * Whether the folder's allowed paths, if it has any, include the file.
+     *
+     * @param list<string> $segments Folder name, then any sub-directories
+     */
+    private function isAllowed(array $segments, string $filename): bool
+    {
+        $folder  = array_shift($segments);
+        $allowed = $this->config->allowedPaths[$folder] ?? null;
+
+        if ($allowed === null) {
+            return true;
+        }
+
+        $relative = implode('/', [...$segments, $filename]);
+
+        foreach ($allowed as $prefix) {
+            if (str_starts_with($relative, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

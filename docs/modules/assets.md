@@ -115,3 +115,18 @@ public $folders = [
     'other' => ROOTPATH.'vendor',
 ];
 ```
+
+### $allowedPaths
+
+Limits a folder to the files under the listed path prefixes. Any other file in that folder returns a 404. Folders that aren't listed serve every file in them. By default the vendor folder (`other`) serves only Font Awesome's css and webfonts, which the themes use:
+
+```php
+public $allowedPaths = [
+    'other' => [
+        'components/font-awesome/css/',
+        'components/font-awesome/webfonts/',
+    ],
+];
+```
+
+To serve another file from `vendor/`, add its folder to the `other` list.

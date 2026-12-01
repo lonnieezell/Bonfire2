@@ -110,6 +110,37 @@ final class AssetControllerTest extends TestCase
         $this->assertNull($locator->locate([]));
     }
 
+    #[DataProvider('provideIssue886VendorServesOnlyFontAwesome')]
+    public function testIssue886VendorServesOnlyFontAwesome(string $urlPath, ?string $file): void
+    {
+        if ($file === null) {
+            $this->expectException(PageNotFoundException::class);
+            $this->get($urlPath);
+
+            return;
+        }
+
+        $this->assertServes(VENDORPATH . $file, $urlPath);
+    }
+
+    /**
+     * @return iterable<string, array{string, string|null}>
+     */
+    public static function provideIssue886VendorServesOnlyFontAwesome(): iterable
+    {
+        yield 'font awesome css' => ['/assets/other/components/font-awesome/css/all.css', 'components/font-awesome/css/all.css'];
+
+        yield 'font awesome webfont' => ['/assets/other/components/font-awesome/webfonts/fa-brands-400.woff2', 'components/font-awesome/webfonts/fa-brands-400.woff2'];
+
+        yield 'composer metadata' => ['/assets/other/composer/installed.json', null];
+
+        yield 'php source' => ['/assets/other/codeigniter4/framework/system/CodeIgniter.php', null];
+
+        yield 'font awesome outside css and webfonts' => ['/assets/other/components/font-awesome/composer.json', null];
+
+        yield 'climbing out of font awesome' => ['/assets/other/components/font-awesome/css/../../../composer/installed.json', null];
+    }
+
     public function testDefaultSeparatorIsUsedWhenNoneIsConfigured(): void
     {
         $config            = config('Assets');
