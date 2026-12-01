@@ -41,7 +41,7 @@ final readonly class SaveUser
         $isNew = $user->id === null;
 
         if (! config('Users')->managePasswords) {
-            unset($post['password']);
+            unset($post['password'], $post['password_hash']);
         }
 
         $user->fill($post);

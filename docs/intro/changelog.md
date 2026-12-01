@@ -12,7 +12,7 @@ still work. See [Turn off deleting users](../modules/users.md#turn-off-deleting-
 
 **Users: turn off password management.** Set the new `$managePasswords` to `false` in `app/Config/Users.php` for apps
 that sign people in without passwords. It removes the password form from a user's Security tab and the route behind it,
-and `bf:install` no longer asks for the superadmin's password. See
+saving a user ignores any password sent with it, and `bf:install` no longer asks for the superadmin's password. See
 [Turn off password management](../modules/users.md#turn-off-password-management).
 
 **Recycler: opening it without a resource** shows the first registered one when `$defaultResource` isn't registered,

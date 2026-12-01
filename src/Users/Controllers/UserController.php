@@ -19,6 +19,7 @@ use Bonfire\Users\Libraries\UserAccess;
 use Bonfire\Users\Models\UserFilter;
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
+use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Shield\Models\LoginModel;
@@ -187,6 +188,11 @@ class UserController extends AdminController
      */
     public function changePassword(?int $userId = null)
     {
+        // Its route is off too; this covers an app's own route to it.
+        if (! config('Users')->managePasswords) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
         if (! UserAccess::forCurrentUser()->canManageSecurity($userId)) {
             return redirect()->back()->with('error', lang('Bonfire.notAuthorized'));
         }
