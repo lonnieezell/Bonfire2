@@ -23,6 +23,14 @@ you wrote your own htmx admin views, check them against
 As before, a 4xx or 5xx response changes nothing on the admin page: the layout sets htmx 4's `noSwap` to keep htmx 2's
 behaviour.
 
+**Admin: CSRF protection on every admin route.** Bonfire now puts CodeIgniter's `csrf` filter on everything under the
+admin area, whether or not your app turns it on globally. Pages still load, since the filter checks only POST, PUT,
+PATCH and DELETE. **A form in your own admin views that posts without `<?= csrf_field() ?>` is now refused**, so add it.
+htmx posts in the admin send the token for you, and keep working when `Config\Security::$regenerate` changes it after
+each post. If your app publishes its own copy of the Admin theme, copy the `csrf-token` meta tag from Bonfire's
+`themes/Admin/master.php` and the `bfCsrf` block from `themes/Admin/js/admin.js`. Deleting a user's avatar is now a POST
+to the `user-avatar-delete` route instead of a GET.
+
 ## 18 November 2026
 
 **Media: file and image fields.** Blueprints, resource forms and action inputs can pick a file from the media library with
