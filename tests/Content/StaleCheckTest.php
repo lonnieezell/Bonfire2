@@ -2,6 +2,7 @@
 
 namespace Tests\Content;
 
+use Bonfire\Content\ContentFiles;
 use Bonfire\Content\Entry;
 use Bonfire\Content\Models\ContentEntryModel;
 use Bonfire\Content\StaleCheck;
@@ -40,6 +41,23 @@ final class StaleCheckTest extends ContentTestCase
         $this->check();
 
         $this->assertInstanceOf(Entry::class, content()->find('66666666-6666-4666-8666-666666666666'));
+    }
+
+    public function testANewFileWithNoIdIsIndexedOnTheNextRequestAndKeepsItsIdAfter(): void
+    {
+        $path = 'collections/blog/2026-05-01.hello.md';
+        $this->check();
+        $this->writeFile($path, "---\ntitle: Hello\n---\nNew.\n");
+
+        $this->check();
+        $id = (string) db_connect()->table('content_entries')->where('path', $path)->get()->getRow()?->id;
+        $this->writeFile($path, str_replace('New.', 'Edited.', (string) file_get_contents($this->site . $path)));
+        $this->check();
+
+        $this->assertTrue(ContentFiles::isUuid($id));
+        $this->assertLogged('info', "Content: Gave an id to {$path}.");
+        $this->assertSame("Edited.\n", content()->find($id)->body);
+        $this->assertSame("---\nid: {$id}\ntitle: Hello\n---\nEdited.\n", file_get_contents($this->site . $path));
     }
 
     public function testADeletedFileIsRemoved(): void

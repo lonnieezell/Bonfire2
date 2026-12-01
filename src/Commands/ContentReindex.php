@@ -37,6 +37,10 @@ class ContentReindex extends BaseCommand
             CLI::error("{$path}: {$error}");
         }
 
+        foreach ($result->stamped as $path) {
+            CLI::write("Gave an id to {$path}");
+        }
+
         if ($result->failure !== null) {
             CLI::error($result->failure);
 

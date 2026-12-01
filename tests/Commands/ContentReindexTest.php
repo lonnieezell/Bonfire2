@@ -54,6 +54,16 @@ final class ContentReindexTest extends ContentTestCase
         $this->assertStringNotContainsString('added', $this->getStreamFilterBuffer());
     }
 
+    public function testNamesEachFileItGaveAnIdTo(): void
+    {
+        $this->writeFile('collections/blog/2026-05-01.hello.md', "---\ntitle: Hello\n---\n");
+
+        command('content:reindex');
+
+        $this->assertStringContainsString('Gave an id to collections/blog/2026-05-01.hello.md', $this->getStreamFilterBuffer());
+        $this->assertStringContainsString('5 added', $this->getStreamFilterBuffer());
+    }
+
     public function testReportsAFileItCantIndexWithoutStopping(): void
     {
         $this->writeFile('collections/blog/broken.md', "---\ntitle: No id\n---\n");
