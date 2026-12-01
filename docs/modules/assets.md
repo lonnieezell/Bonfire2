@@ -118,7 +118,7 @@ public $folders = [
 
 ### $allowedPaths
 
-Limits a folder to the files under the listed path prefixes. Any other file in that folder returns a 404. Folders that aren't listed serve every file in them. By default the vendor folder (`other`) serves only Font Awesome's css and webfonts, which the themes use:
+Limits a folder to the files inside the listed sub-folders. Each entry matches a whole folder, so `twbs/bootstrap` doesn't also allow `twbs/bootstrap-icons`. Any other file in that folder returns a 404. Folders that aren't listed serve every file in them. By default the vendor folder (`other`) serves only Font Awesome's css and webfonts, which the themes use:
 
 ```php
 public $allowedPaths = [

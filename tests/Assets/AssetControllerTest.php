@@ -139,9 +139,32 @@ final class AssetControllerTest extends TestCase
         yield 'climbing out of font awesome' => ['components/font-awesome/css/../../../composer/installed.json', false];
     }
 
-    public function testIssue886AssetUrlForADisallowedVendorFileIsMissing(): void
+    #[DataProvider('provideAssetUrlForADisallowedVendorFileIsMissing')]
+    public function testAssetUrlForADisallowedVendorFileIsMissing(string $location): void
     {
-        $this->assertStringContainsString('asset-is-missing', asset('other/composer/installed.json', 'js'));
+        $this->assertStringContainsString('asset-is-missing', asset($location, 'js'));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideAssetUrlForADisallowedVendorFileIsMissing(): iterable
+    {
+        yield 'outside the allowed paths' => ['other/composer/installed.json'];
+
+        yield 'climbing out of an allowed path' => ['other/components/font-awesome/css/../../../composer/installed.json'];
+    }
+
+    public function testAllowedPathsMatchWholeFolders(): void
+    {
+        $config               = config('Assets');
+        $config->allowedPaths = ['admin' => ['css', '_head']];
+        Factories::injectMock('config', 'Assets', $config);
+
+        $locator = new AssetLocator();
+
+        $this->assertNotNull($locator->locate(['admin', 'css', 'admin.css']));
+        $this->assertNull($locator->locate(['admin', '_header.php']));
     }
 
     public function testDefaultSeparatorIsUsedWhenNoneIsConfigured(): void

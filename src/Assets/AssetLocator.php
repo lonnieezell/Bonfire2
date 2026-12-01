@@ -115,14 +115,15 @@ final readonly class AssetLocator
         $folder = array_shift($segments);
         $base   = $folder === null ? null : ($this->config->folders[$folder] ?? null);
 
-        if (empty($base)) {
+        if (empty($base) || in_array('..', $segments, true)) {
             return null;
         }
 
         $relative = implode('/', [...$segments, $filename]);
         $allowed  = $this->config->allowedPaths[$folder] ?? null;
 
-        if ($allowed !== null && array_filter($allowed, static fn (string $prefix): bool => str_starts_with($relative, $prefix)) === []) {
+        // Prefixes match whole folders, so 'twbs/bootstrap' doesn't also allow 'twbs/bootstrap-icons'.
+        if ($allowed !== null && array_filter($allowed, static fn (string $prefix): bool => str_starts_with($relative, rtrim($prefix, '/') . '/')) === []) {
             return null;
         }
 
