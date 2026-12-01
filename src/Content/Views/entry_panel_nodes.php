@@ -9,6 +9,9 @@
         <?php // The line that hides has no d-flex, whose !important would beat x-show's display: none. ?>
         <div class="px-2 py-1 rounded<?= $isCurrent ? ' bg-body-secondary fw-semibold' : '' ?><?= $trashed ? ' text-muted" x-show="showTrashed" x-cloak' : '"' ?>>
             <div class="d-flex align-items-center gap-1">
+            <?php if ($canArrange) : ?>
+                <i class="fas fa-grip-vertical text-muted small" data-handle title="<?= esc(lang('Content.structureHandle'), 'attr') ?>" style="cursor: grab"></i>
+            <?php endif ?>
             <?php if ($canEdit && ! $trashed) : ?>
                 <a href="<?= url_to('content-edit', $collection->handle, $node['id']) ?>" class="text-truncate text-decoration-none" data-title<?= $isCurrent ? ' aria-current="page"' : '' ?>><?= esc($entry['title']) ?></a>
             <?php else : ?>
@@ -32,9 +35,11 @@
             <?php endif ?>
             </div>
         </div>
-        <?php if ($node['children'] !== []) : ?>
-            <ul class="list-unstyled<?= $trashed ? '" :class="{ \'ms-3\': showTrashed }"' : ' ms-3"' ?>>
-                <?= view('Bonfire\Content\Views\entry_panel_nodes', ['collection' => $collection, 'nodes' => $node['children'], 'entries' => $entries, 'current' => $current, 'canEdit' => $canEdit, 'canDelete' => $canDelete, 'below' => $below], ['saveData' => false]) ?>
+        <?php // Those who may arrange the tree get a list below every page, empty or not, to drop pages into. ?>
+        <?php // Under a hidden trashed page it hides while empty, even once its last page is dragged out, so nothing is dropped where it can't be seen. ?>
+        <?php if ($node['children'] !== [] || $canArrange) : ?>
+            <ul class="list-unstyled<?= $trashed ? '" :class="{ \'ms-3\': showTrashed }"' : ' ms-3"' ?><?= $canArrange ? ' data-children style="min-height: 0.25rem"' : '' ?><?= $canArrange && $trashed ? ' x-show="showTrashed || $el.children.length > 0"' : '' ?>>
+                <?= view('Bonfire\Content\Views\entry_panel_nodes', ['collection' => $collection, 'nodes' => $node['children'], 'entries' => $entries, 'current' => $current, 'canEdit' => $canEdit, 'canDelete' => $canDelete, 'canArrange' => $canArrange, 'below' => $below], ['saveData' => false]) ?>
             </ul>
         <?php endif ?>
     </li>

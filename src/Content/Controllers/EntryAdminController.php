@@ -21,6 +21,7 @@ use Bonfire\Content\Fields\BlocksField;
 use Bonfire\Content\Models\ContentEntryModel;
 use Bonfire\Content\PreviewLink;
 use Bonfire\Content\SaveConflictException;
+use Bonfire\Content\SavedWithErrorException;
 use Bonfire\Content\Structure;
 use Bonfire\Core\AdminController;
 use Bonfire\Fields\Types\DateField;
@@ -73,49 +74,52 @@ class EntryAdminController extends AdminController
             'canEdit'    => $panel['canEdit'],
             'canDelete'  => $panel['canDelete'],
             // The panel counts every live entry, and those are all the list shows.
-            'below'      => $panel['below'],
-            'canArrange' => $collection->structure && auth()->user()->can('content.structure'),
-            'panel'      => $panel,
+            'below' => $panel['below'],
+            'panel' => $panel,
         ]);
     }
 
     /**
-     * The tree editor of a structured collection.
+     * Where the tree editor was. Pages are moved in the collection panel now.
      */
-    public function structure(string $handle): string
+    public function structure(string $handle): RedirectResponse
     {
-        $this->requireStructure();
-
-        $collection             = $this->structured($handle);
-        [$tree, $hash, $notice] = $this->readTree($collection);
-
-        return $this->renderTree($collection, $tree, $hash, $notice);
+        return redirect()->route('content-list', [$handle]);
     }
 
     /**
-     * Saves the posted tree, unless the tree file has changed since the editor was opened.
-     *
-     * @return RedirectResponse|string
+     * Moves one page, and those below it, as the panel shows the tree, unless the tree file has changed since the
+     * panel was opened. Answers with the hash of the saved tree file, for the next move.
      */
-    public function saveStructure(string $handle)
+    public function move(string $handle): ResponseInterface
     {
         $this->requireStructure();
 
         $collection = $this->structured($handle);
         $post       = $this->request->getPost();
-        $hash       = is_string($post['hash'] ?? null) ? $post['hash'] : '';
-        $tree       = null;
+        $id         = is_string($post['id'] ?? null) ? $post['id'] : '';
+        $parent     = is_string($post['parent'] ?? null) && $post['parent'] !== '' ? $post['parent'] : null;
+        // Anything but a whole number is refused as a negative one.
+        $position = is_string($post['position'] ?? null) ? filter_var($post['position'], FILTER_VALIDATE_INT, ['options' => ['default' => -1]]) : -1;
+        $hash     = is_string($post['hash'] ?? null) ? $post['hash'] : '';
 
         try {
-            $tree = Structure::fromJson(is_string($post['tree'] ?? null) ? $post['tree'] : '');
-            $this->entryStore()->saveTree($collection, $tree, $hash);
+            $hash = $this->entryStore()->move($collection, $id, $parent, $position, $hash);
         } catch (SaveConflictException) {
-            return $this->renderTree($collection, $tree ?? $this->readTree($collection)[0], $hash, lang('Content.structureConflict'), true, 409);
+            // A panel that reloads on a conflict says so, and the page shows this then.
+            if ($this->request->getPost('reload') === '1') {
+                session()->setFlashdata('error', lang('Content.structureConflict'));
+            }
+
+            return $this->response->setStatusCode(409)->setJSON(['error' => lang('Content.structureConflict')]);
+        } catch (SavedWithErrorException $e) {
+            // The move stays, so the panel keeps the page where it was dropped and says what failed.
+            return $this->response->setJSON(['hash' => $e->hash, 'error' => $e->getMessage()]);
         } catch (ContentException $e) {
-            return $this->renderTree($collection, $tree ?? $this->readTree($collection)[0], $hash, $e->getMessage(), false, 422);
+            return $this->response->setStatusCode(422)->setJSON(['error' => $e->getMessage()]);
         }
 
-        return redirect()->to(route_to('content-structure', $collection->handle))->with('message', lang('Bonfire.resourceSaved', [lang('Content.structure')]));
+        return $this->response->setJSON(['hash' => $hash]);
     }
 
     /**
@@ -450,7 +454,7 @@ class EntryAdminController extends AdminController
     }
 
     /**
-     * The tree file as it is now. One that can't be read shows as a flat list, with the reason, and saving replaces it.
+     * The tree file as it is now. One that can't be read shows as a flat list, with the reason, and a move replaces it.
      *
      * @return array{Structure, string, string|null} the tree, the hash of the file and what is wrong with it
      */
@@ -465,44 +469,36 @@ class EntryAdminController extends AdminController
         }
     }
 
-    private function renderTree(Collection $collection, Structure $tree, string $hash, ?string $notice, bool $conflict = false, int $httpStatus = 200): string
-    {
-        $entries = array_column($this->titles($collection, true)->orderBy('id')->findAll(), null, 'id');
-
-        $this->addSortableScript();
-
-        $this->response->setStatusCode($httpStatus);
-
-        return $this->render($this->viewPrefix . 'entry_tree', [
-            'collection' => $collection,
-            'nodes'      => $tree->arrange(array_column($entries, 'slug', 'id'))->nodes,
-            'entries'    => $entries,
-            'trashed'    => count(array_filter(array_column($entries, 'deleted_at'))),
-            'hash'       => $hash,
-            'notice'     => $notice,
-            'conflict'   => $conflict,
-        ]);
-    }
-
     /**
      * What the entry_panel view, beside the collection's list and forms, shows: the tree of a structured collection, with
      * its trashed pages, or else every live entry in the collection's order. Only the index columns it shows are loaded.
+     * Those who may arrange the tree drag its pages, each move saved with the hash of the tree file shown.
      *
      * @return array<string, mixed>
      */
     private function panel(Collection $collection, ?string $current): array
     {
+        $hash   = '';
+        $notice = null;
+
         if ($collection->structure) {
-            // In id order, so that pages the tree file doesn't name go last in the order the tree editor and the index give them.
-            $entries = array_column($this->titles($collection, true)->orderBy('id')->findAll(), null, 'id');
-            $nodes   = $this->readTree($collection)[0]->arrange(array_column($entries, 'slug', 'id'))->nodes;
+            // In id order, so that pages the tree file doesn't name go last in the order the index gives them. EntryStore::move()
+            // counts positions in the same order.
+            $entries                = array_column($this->titles($collection, true)->orderBy('id')->findAll(), null, 'id');
+            [$tree, $hash, $notice] = $this->readTree($collection);
+            $nodes                  = $tree->arrange(array_column($entries, 'slug', 'id'))->nodes;
         } else {
             $entries = array_column($this->titles($collection, false)->orderBy($collection->sortField, $collection->sortDirection)->orderBy('id')->findAll(), null, 'id');
             $nodes   = array_map(static fn (string $id): array => ['id' => $id, 'children' => []], array_keys($entries));
         }
 
-        $canDelete = auth()->user()->can('content.delete');
-        $live      = array_keys(array_filter($entries, static fn (array $entry): bool => $entry['deleted_at'] === null));
+        $canDelete  = auth()->user()->can('content.delete');
+        $canArrange = $collection->structure && auth()->user()->can('content.structure');
+        $live       = array_keys(array_filter($entries, static fn (array $entry): bool => $entry['deleted_at'] === null));
+
+        if ($canArrange) {
+            $this->addSortableScript();
+        }
 
         return [
             'collection' => $collection,
@@ -512,12 +508,15 @@ class EntryAdminController extends AdminController
             'trashed'    => count($entries) - count($live),
             'canEdit'    => auth()->user()->can('content.edit'),
             'canDelete'  => $canDelete,
+            'canArrange' => $canArrange,
+            'hash'       => $hash,
+            'notice'     => $notice,
             'below'      => $canDelete ? $this->entryStore()->descendantCounts($collection, $live) : [],
         ];
     }
 
     /**
-     * A query for the index columns a tree of the collection's titles shows, for the tree editor and the panel.
+     * A query for the index columns a tree of the collection's titles shows, for the panel.
      */
     private function titles(Collection $collection, bool $withTrashed): ContentEntryModel
     {

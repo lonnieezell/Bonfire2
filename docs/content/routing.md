@@ -136,7 +136,7 @@ The collection still needs a `route`, since that's what gives its entries URIs.
 ## Redirects
 
 When an entry's URI changes, its old URI keeps working. With `$autoRoute` on, a request for the old URI gets a `301` to
-the entry's current one. A URI changes when you move a page in the [tree editor](structure.md#the-tree-editor), and when
+the entry's current one. A URI changes when you move a page in the [collection panel](structure.md#moving-pages), and when
 a reindex finds that a file was renamed, a page moved in its tree file, or a `route` changed. Moving a page covers the
 pages below it too. The admin has no way to change an entry's slug, because the slug is the file's name, so a rename is
 a rename of the file.

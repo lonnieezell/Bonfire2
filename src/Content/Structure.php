@@ -11,7 +11,6 @@
 
 namespace Bonfire\Content;
 
-use JsonException;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 
@@ -53,36 +52,6 @@ final readonly class Structure
             throw new ContentException("Invalid YAML: {$e->getMessage()}", 0, $e);
         }
 
-        return self::fromData($data);
-    }
-
-    /**
-     * A tree posted by the editor, which names each entry once.
-     *
-     * @throws ContentException when the text isn't JSON for a nested list of entry ids
-     */
-    public static function fromJson(string $json): self
-    {
-        try {
-            $tree = self::fromData(json_decode($json, true, 512, JSON_THROW_ON_ERROR));
-        } catch (JsonException) {
-            throw new ContentException('The tree is not valid JSON.');
-        }
-
-        $ids = $tree->ids();
-
-        if (count($ids) !== count(array_unique($ids))) {
-            throw new ContentException('The tree names an entry more than once.');
-        }
-
-        return $tree;
-    }
-
-    /**
-     * @throws ContentException when it isn't a nested list of entries, each `id` a UUID and optionally `children`
-     */
-    private static function fromData(mixed $data): self
-    {
         return new self(self::nodes($data));
     }
 
@@ -125,7 +94,51 @@ final readonly class Structure
      */
     public function withChild(string $parent, string $id): self
     {
-        return new self(self::appendTo($this->nodes, $parent, $id));
+        return new self(self::insertUnder($this->nodes, $parent, PHP_INT_MAX, ['id' => $id, 'children' => []]));
+    }
+
+    /**
+     * The tree with an entry, and those below it, moved under another one, or to the root when the parent is null.
+     *
+     * @param int $position where it goes among its new siblings, from 0. Past the last one, it goes last.
+     *
+     * @throws ContentException when the position is negative, the tree doesn't name the entry or the parent, or the
+     *                          parent is the entry or below it
+     */
+    public function withMove(string $id, ?string $parent, int $position): self
+    {
+        if ($position < 0) {
+            throw new ContentException('The position must be a whole number from 0.');
+        }
+
+        $node = self::locate($this->nodes, $id, null)['node'] ?? null;
+
+        if ($node === null) {
+            throw new ContentException('The page to move is not in this collection.');
+        }
+
+        if ($parent !== null) {
+            $below = [];
+            self::collectIds($node['children'], $below);
+
+            if ($parent === $id || in_array($parent, $below, true)) {
+                throw new ContentException('A page can\'t go under itself.');
+            }
+
+            if (self::locate($this->nodes, $parent, null) === null) {
+                throw new ContentException('The page to move it under is not in this collection.');
+            }
+        }
+
+        $nodes = self::without($this->nodes, $id);
+
+        if ($parent === null) {
+            array_splice($nodes, $position, 0, [$node]);
+
+            return new self($nodes);
+        }
+
+        return new self(self::insertUnder($nodes, $parent, $position, $node));
     }
 
     /**
@@ -133,13 +146,32 @@ final readonly class Structure
      *
      * @return list<array{id: string, children: list<mixed>}>
      */
-    private static function appendTo(array $nodes, string $parent, string $id): array
+    private static function without(array $nodes, string $id): array
     {
-        foreach ($nodes as $i => $node) {
-            if ($node['id'] === $parent) {
-                $nodes[$i]['children'][] = ['id' => $id, 'children' => []];
+        $kept = [];
+
+        foreach ($nodes as $node) {
+            if ($node['id'] !== $id) {
+                $kept[] = ['id' => $node['id'], 'children' => self::without($node['children'], $id)];
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * @param list<array{id: string, children: list<mixed>}> $nodes
+     * @param array{id: string, children: list<mixed>}       $node
+     *
+     * @return list<array{id: string, children: list<mixed>}>
+     */
+    private static function insertUnder(array $nodes, string $parent, int $position, array $node): array
+    {
+        foreach ($nodes as $i => $sibling) {
+            if ($sibling['id'] === $parent) {
+                array_splice($nodes[$i]['children'], $position, 0, [$node]);
             } else {
-                $nodes[$i]['children'] = self::appendTo($node['children'], $parent, $id);
+                $nodes[$i]['children'] = self::insertUnder($sibling['children'], $parent, $position, $node);
             }
         }
 

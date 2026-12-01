@@ -67,14 +67,11 @@ return [
     'panelDelete'   => 'Delete {0}',
 
     // Structure
-    'structure'         => 'structure',
-    'editStructure'     => 'Edit structure',
-    'saveStructure'     => 'Save structure',
-    'structureHint'     => 'Drag a page to reorder it, or onto another page to nest it. The URL of a page follows its parents.',
-    'structureHandle'   => 'Drag to move',
-    'structureReload'   => 'Reload the structure',
-    'structureEmpty'    => 'There are no entries to arrange yet.',
-    'structureConflict' => 'The tree file was changed after you opened it, so your changes were not saved. Reload the structure to see the other change, then make yours again.',
+    'structureHandle'       => 'Drag to move',
+    'structureMoveFailed'   => 'The move could not be saved. Try again.',
+    'structureReload'       => 'Reload the page',
+    'structureConflictForm' => 'The pages were rearranged somewhere else after you opened this page, so your move was not saved.',
+    'structureConflict'     => 'The pages were rearranged somewhere else after you opened this page, so your move was not saved. The pages now show as they are; make your move again.',
 
     // Navigation
     'navigation'              => 'menu',

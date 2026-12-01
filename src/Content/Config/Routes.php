@@ -27,7 +27,7 @@ $routes->group(ADMIN_AREA, ['namespace' => '\Bonfire\Content\Controllers'], stat
     $routes->post('content/(:segment)/new', 'EntryAdminController::store/$1');
     // Before the entry routes, which would take "structure" for an id.
     $routes->get('content/(:segment)/structure', 'EntryAdminController::structure/$1', ['as' => 'content-structure']);
-    $routes->post('content/(:segment)/structure', 'EntryAdminController::saveStructure/$1');
+    $routes->post('content/(:segment)/structure/move', 'EntryAdminController::move/$1', ['as' => 'content-structure-move']);
     $routes->get('content/(:segment)/(:segment)/preview', 'EntryAdminController::previewLink/$1/$2', ['as' => 'content-preview-link']);
     $routes->post('content/(:segment)/(:segment)/delete', 'EntryAdminController::delete/$1/$2', ['as' => 'content-delete']);
     $routes->get('content/(:segment)/(:segment)', 'EntryAdminController::edit/$1/$2', ['as' => 'content-edit']);

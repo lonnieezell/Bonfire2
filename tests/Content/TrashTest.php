@@ -428,7 +428,7 @@ final class TrashTest extends ContentTestCase
         $this->reindex();
         $this->trash('blog', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2');
 
-        $response = $this->saveTree([['id' => self::HOME], ['id' => self::TEAM, 'children' => [['id' => self::JOBS]]], ['id' => self::ABOUT, 'children' => [['id' => self::HISTORY]]]]);
+        $response = $this->move(self::TEAM, '', 1);
 
         $response->assertStatus(422);
         $this->assertSame('/about/team', content()->find(self::TEAM)->uri);
@@ -445,7 +445,7 @@ final class TrashTest extends ContentTestCase
 
         $this->assertStringContainsString(self::HISTORY, (string) file_get_contents($this->site . self::TREE_FILE));
 
-        $this->saveTree([['id' => self::HOME], ['id' => self::ABOUT, 'children' => [['id' => self::HISTORY], ['id' => self::TEAM, 'children' => [['id' => self::JOBS]]]]]])->assertRedirect();
+        $this->move(self::HISTORY, self::ABOUT, 0)->assertOK();
 
         $this->assertStringContainsString(self::HISTORY, (string) file_get_contents($this->site . self::TREE_FILE));
 
@@ -455,39 +455,13 @@ final class TrashTest extends ContentTestCase
         $this->assertSame(0, (int) $this->row(self::HISTORY)['sort'], 'it comes back at the spot it was moved to');
     }
 
-    public function testTheEditorMarksTrashedPagesAndOffersTheToggleOnlyWhenThereAreSome(): void
-    {
-        $path = $this->xpath($this->actingAs($this->admin)->get(route_to('content-structure', 'pages'))->getBody());
-
-        $this->assertSame(0, $path->query('//*[@data-toggle-trashed]')->length);
-
-        $this->trash('pages', self::TEAM, 1);
-
-        $path = $this->xpath($this->actingAs($this->admin)->get(route_to('content-structure', 'pages'))->getBody());
-
-        $this->assertSame(1, $path->query('//*[@data-toggle-trashed]')->length);
-        $this->assertSame(1, $path->query('//li[@data-id="' . self::TEAM . '"][@data-trashed]//li[@data-id="' . self::JOBS . '"][@data-trashed]')->length, 'they stay in the page, where they are in the tree');
-        $this->assertSame(0, $path->query('//li[@data-id="' . self::HOME . '"][@data-trashed]')->length);
-    }
-
-    public function testALivePageUnderATrashedOneIsRefused(): void
-    {
-        $this->trash('pages', self::HISTORY);
-        $before = file_get_contents($this->site . self::TREE_FILE);
-
-        $response = $this->saveTree([['id' => self::ABOUT, 'children' => [['id' => self::HISTORY, 'children' => [['id' => self::HOME]]], ['id' => self::TEAM, 'children' => [['id' => self::JOBS]]]]]]);
-
-        $response->assertStatus(422);
-        $this->assertSame($before, file_get_contents($this->site . self::TREE_FILE));
-    }
-
     public function testTrashedRowsCountTowardMaxDepth(): void
     {
-        $this->writeFile('collections/pages.yaml', "title: Pages\nstructure: true\nmax_depth: 2\nroute: /{slug}\nblueprints:\n  - page\n");
+        $this->writeFile('collections/pages.yaml', "title: Pages\nstructure: true\nmax_depth: 3\nroute: /{slug}\nblueprints:\n  - page\n");
         $this->trash('pages', self::JOBS);
 
-        // Deeper than two only through the trashed jobs.
-        $this->saveTree([['id' => self::HOME], ['id' => self::ABOUT, 'children' => [['id' => self::TEAM, 'children' => [['id' => self::JOBS]]], ['id' => self::HISTORY]]]])->assertStatus(422);
+        // About > History > Team > Jobs is deeper than three only through the trashed jobs.
+        $this->move(self::TEAM, self::HISTORY, 0)->assertStatus(422);
     }
 
     // Reindex: the file's location decides
@@ -692,15 +666,15 @@ final class TrashTest extends ContentTestCase
     }
 
     /**
-     * Posts a tree the way the editor does.
-     *
-     * @param list<array<string, mixed>> $tree
+     * Moves a page the way the collection panel does.
      */
-    private function saveTree(array $tree): TestResponse
+    private function move(string $id, string $parent, int $position): TestResponse
     {
-        return $this->actingAs($this->admin)->post(route_to('content-structure', 'pages'), [
-            'tree' => json_encode($tree),
-            'hash' => Structure::hash((string) file_get_contents($this->site . self::TREE_FILE)),
+        return $this->actingAs($this->admin)->post(route_to('content-structure-move', 'pages'), [
+            'id'       => $id,
+            'parent'   => $parent,
+            'position' => (string) $position,
+            'hash'     => Structure::hash((string) file_get_contents($this->site . self::TREE_FILE)),
         ]);
     }
 
