@@ -166,6 +166,23 @@ final class UserEditTest extends TestCase
         $this->assertMatchesRegularExpression('#10.0.0.2</td>.*?bf-status-danger"><span class="bf-dot" aria-hidden="true"></span>Failed#s', $html);
     }
 
+    public function testWithPasswordsUnmanagedSecurityHasNoPasswordFormButKeepsLogins(): void
+    {
+        model(LoginModel::class)->recordLoginAttempt('email_password', $this->admin->email, true, '10.0.0.1', 'Firefox', $this->admin->id);
+        setting('Users.managePasswords', false);
+
+        try {
+            $html = $this->page($this->admin, 'security');
+        } finally {
+            setting()->forget('Users.managePasswords');
+        }
+
+        $this->assertStringNotContainsString('/changePassword"', $html);
+        $this->assertStringNotContainsString('<div id="pass-meter"', $html);
+        $this->assertStringNotContainsString('auth/js/passStrength', $html);
+        $this->assertStringContainsString('10.0.0.1</td>', $html);
+    }
+
     public function testSecurityKeepsTheAuthThemeStylesheetOut(): void
     {
         // auth.css restyles <body>, which breaks the admin's dark mode

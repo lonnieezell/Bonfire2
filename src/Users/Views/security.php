@@ -25,9 +25,11 @@
 
 <?= view('Bonfire\Users\Views\_tabs', ['tab' => 'security', 'user' => $user]) ?>
 
+<?php if (setting('Users.managePasswords') !== false) : ?>
 <x-admin-box title="<?= lang('Users.changePass') ?>">
     <?= view('Bonfire\Users\Views\password_change', ['user' => $user ?? null]) ?>
 </x-admin-box>
+<?php endif ?>
 
 <x-admin-box title="<?= lang('Users.recentLogins') ?>">
     <?php if (isset($logins) && count($logins)) : ?>
@@ -68,7 +70,9 @@
 
 <?= $this->section('scripts') ?>
 
+<?php if (setting('Users.managePasswords') !== false) : ?>
   <?= asset_link('auth/js/passStrength.js', 'js') ?>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/zxcvbn/4.4.2/zxcvbn.js"></script>
+<?php endif ?>
 
 <?= $this->endSection() ?>
