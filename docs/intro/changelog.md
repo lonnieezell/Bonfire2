@@ -6,6 +6,11 @@ This holds the change history for Bonfire as we lead up to a 1.0 release. It's n
 
 ## 1 December 2026
 
+**Users: events when an admin adds or saves a user.** Saving the user form fires `user.created` with the new user, or
+`user.saved` with the user and the groups it had before, so an app can send an invite or welcome email from its
+`Config/Events.php` without overriding the controller. See
+[React when an admin adds or saves a user](../modules/users.md#react-when-an-admin-adds-or-saves-a-user).
+
 **Users: choose the name fields.** Set the new `$nameFields` and `$displayName` in `app/Config/Users.php` to give users
 a name of your own, such as a shared display name in a column your app adds, with the username optional. The user
 form, list, search, avatars, erasure, `bf:install` and the sign-in code emails follow them. With the defaults a few

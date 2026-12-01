@@ -8,6 +8,7 @@ use Bonfire\Users\Libraries\UserAccess;
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
 use CodeIgniter\Config\Factories;
+use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\Shield\Authentication\Actions\EmailActivator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\TestCase;
@@ -67,6 +68,38 @@ final class SaveUserTest extends TestCase
         $this->assertNotNull($user->id);
         $this->seeInDatabase('users', ['id' => $user->id, 'username' => 'newbie', 'active' => 1]);
         $this->seeInDatabase('auth_identities', ['user_id' => $user->id, 'type' => 'email_password', 'secret' => 'new@example.com']);
+    }
+
+    public function testTheSavedUserCarriesItsNewAvatar(): void
+    {
+        $relativeDir = 'uploads/avatars-test-' . bin2hex(random_bytes(4));
+        setting('Users.avatarDirectory', $relativeDir);
+        $target = $this->createUser();
+
+        $path = tempnam(sys_get_temp_dir(), 'bf-avatar');
+        imagejpeg(imagecreatetruecolor(10, 10), $path);
+        // The framework refuses to move anything PHP did not receive as a real HTTP upload.
+        $upload = new class ($path, 'me.jpg', 'image/jpeg', filesize($path), UPLOAD_ERR_OK) extends UploadedFile {
+            public function isValid(): bool
+            {
+                return true;
+            }
+
+            public function move(string $targetPath, ?string $name = null, bool $overwrite = false): bool
+            {
+                return rename($this->getPathname(), rtrim($targetPath, '/') . '/' . $name);
+            }
+        };
+
+        try {
+            $user = $this->saver($this->superadmin())->handle($target, ['email' => $target->email], $upload);
+        } finally {
+            helper('filesystem');
+            delete_files(FCPATH . $relativeDir, true);
+        }
+
+        $this->assertSame(model(UserModel::class)->find($target->id)->avatar, $user->avatar);
+        $this->assertNotNull($user->avatar);
     }
 
     public function testChangesTheEmailOfAnExistingUser(): void

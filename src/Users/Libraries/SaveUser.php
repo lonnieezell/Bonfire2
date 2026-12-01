@@ -13,6 +13,7 @@ namespace Bonfire\Users\Libraries;
 
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
+use CodeIgniter\Events\Events;
 use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\Shield\Models\UserIdentityModel;
 use ReflectionException;
@@ -38,7 +39,8 @@ final readonly class SaveUser
      */
     public function handle(User $user, array $post, ?UploadedFile $avatar = null): User
     {
-        $isNew = $user->id === null;
+        $isNew          = $user->id === null;
+        $previousGroups = $isNew ? [] : $user->getGroups();
 
         if (! config('Users')->managePasswords) {
             unset($post['password'], $post['password_hash']);
@@ -80,6 +82,7 @@ final readonly class SaveUser
 
             if ($filename !== null) {
                 $this->users->update($user->id, ['avatar' => $filename]);
+                $user->avatar = $filename;
             }
         }
 
@@ -91,7 +94,26 @@ final readonly class SaveUser
 
         $user->syncMeta($post['meta'] ?? []);
 
+        $this->announce($user, $isNew, $previousGroups);
+
         return $user;
+    }
+
+    /**
+     * Fires `user.created` for a new user, or `user.saved` with the
+     * groups an existing user had before this save.
+     *
+     * @param list<string> $previousGroups
+     */
+    private function announce(User $user, bool $isNew, array $previousGroups): void
+    {
+        if ($isNew) {
+            Events::trigger('user.created', $user);
+
+            return;
+        }
+
+        Events::trigger('user.saved', $user, $previousGroups);
     }
 
     private function saveEmailIdentity(User $user, ?string $email, ?string $password): void

@@ -221,6 +221,37 @@ can't be restored from the Recycler.
 
 For both, see [Handle a Data Export or Erasure Request](../building_sites/data_requests.md).
 
+## React when an admin adds or saves a user
+
+Bonfire fires an event after an admin saves the user form, once the user, avatar, email, groups and meta are stored:
+
+| Event          | When                              | Arguments                                         |
+|----------------|-----------------------------------|---------------------------------------------------|
+| `user.created` | an admin adds a user              | `Bonfire\Users\User $user`                        |
+| `user.saved`   | an admin saves an existing user   | `Bonfire\Users\User $user`, `array $previousGroups` |
+
+`$previousGroups` holds the names of the groups the user was in before the save. Neither event fires when the form
+fails validation or the admin isn't allowed to save, nor for users created outside the admin, such as by registration,
+`bf:install` or seeders.
+
+The user is already saved when the event fires. An exception your listener doesn't catch, such as a failed mail send,
+shows the admin an error page, so catch and log errors you can recover from.
+
+Listen in your app's or module's `Config/Events.php`. For example, to welcome users an admin adds to the `beta` group:
+
+```php
+use Bonfire\Users\User;
+use CodeIgniter\Events\Events;
+
+Events::on('user.saved', static function (User $user, array $previousGroups): void {
+    $added = array_diff($user->getGroups(), $previousGroups);
+
+    if (in_array('beta', $added, true)) {
+        // Send the welcome email.
+    }
+});
+```
+
 ## Settings → Users
 
 Open **Users** under **Settings** in the sidebar. You need the `users.settings` permission. Click **Save Settings**
