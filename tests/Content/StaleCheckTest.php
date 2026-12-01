@@ -105,13 +105,13 @@ final class StaleCheckTest extends ContentTestCase
 
     public function testAFileThatCantBeIndexedDoesntStopTheOthers(): void
     {
-        $this->writeFile(self::FIRST_FILE, 'no front matter');
+        $this->writeFile(self::FIRST_FILE, "---\nid: 12\n---\n");
 
         $this->check();
 
         $this->assertNull(content()->find(self::FIRST_POST));
         $this->assertInstanceOf(Entry::class, content()->find('22222222-2222-4222-8222-222222222222'));
-        $this->assertLogged('error', 'Content: ' . self::FIRST_FILE . ': The file has no front matter block.');
+        $this->assertLogged('error', 'Content: ' . self::FIRST_FILE . ': The front matter needs an `id` that is a UUID.');
     }
 
     private function check(): void

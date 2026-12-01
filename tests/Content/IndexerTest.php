@@ -156,15 +156,13 @@ final class IndexerTest extends ContentTestCase
      */
     public static function provideReportsAnEntryItCantIndexAndIndexesTheRest(): iterable
     {
-        yield 'no front matter' => ["Just Markdown.\n", 'no front matter'];
-
         yield 'unclosed front matter' => ["---\nid: " . self::NEW_ENTRY . "\nNo closing line\n", 'no front matter'];
 
         yield 'malformed YAML' => ["---\nid: [unclosed\n---\nBody\n", 'Malformed front matter'];
 
         yield 'not a mapping' => ["---\njust a string\n---\nBody\n", 'mapping'];
 
-        yield 'no id' => ["---\ntitle: No id\n---\nBody\n", '`id`'];
+        yield 'blank id' => ["---\nid:\ntitle: Blank id\n---\nBody\n", '`id`'];
 
         yield 'id is not a UUID' => ["---\nid: 12\n---\nBody\n", '`id`'];
 
@@ -186,7 +184,7 @@ final class IndexerTest extends ContentTestCase
     public function testAFileThatBreaksLosesItsRowLikeARebuildWould(): void
     {
         $this->reindex();
-        $this->writeFile(self::FIRST_FILE, "---\ntitle: Lost its id\n---\n");
+        $this->writeFile(self::FIRST_FILE, "---\nid: lost\n---\n");
 
         $result = $this->reindex();
 

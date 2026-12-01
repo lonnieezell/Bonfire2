@@ -244,7 +244,7 @@ final class TaxonomyTest extends ContentTestCase
 
     public function testATermFileThatCantBeIndexedIsReportedAndLeftOut(): void
     {
-        $this->writeFile('taxonomies/tags/broken.yaml', "title: No id\n");
+        $this->writeFile('taxonomies/tags/broken.yaml', "id: 12\ntitle: Not a UUID\n");
         $this->writeFile('taxonomies/tags/zdupe.yaml', 'id: ' . self::PHP . "\ntitle: Same id\n");
         $this->writeFile('taxonomies/tags/notes.txt', 'ignored');
 

@@ -105,7 +105,8 @@ final readonly class ContentFiles
 
         $this->makeFolder($dir);
 
-        $temp = tempnam($dir, '.entry-');
+        // Quietly, so that a folder that isn't writable ends in a ContentException rather than a PHP warning.
+        $temp = @tempnam($dir, '.entry-');
 
         if ($temp === false) {
             throw new ContentException('The file could not be written.');
@@ -114,11 +115,42 @@ final readonly class ContentFiles
         // tempnam() makes a file only its owner can read.
         chmod($temp, is_file($file) ? fileperms($file) & 0o777 : 0o666 & ~umask());
 
-        if (file_put_contents($temp, $raw) !== strlen($raw) || ! rename($temp, $file)) {
+        if (file_put_contents($temp, $raw) !== strlen($raw) || ! @rename($temp, $file)) {
             @unlink($temp);
 
             throw new ContentException('The file could not be written.');
         }
+    }
+
+    /**
+     * Writes an id into a file that has none, under the group's lock. The file is read again inside the lock,
+     * so that two requests reindexing at once can't give it two ids.
+     *
+     * @param string                    $path   from the content root
+     * @param string                    $group  the lock the stores take for the file
+     * @param callable(string): ?string $withId withId() or withTermId()
+     *
+     * @return string|null the file's new text, or null when it had an id by the time the lock was taken
+     *
+     * @throws ContentException when the id can't be written
+     */
+    public function addId(string $path, string $group, callable $withId): ?string
+    {
+        return $this->locked($group, function () use ($path, $withId): ?string {
+            $stamped = $withId((string) file_get_contents($this->root . $path));
+
+            if ($stamped === null) {
+                return null;
+            }
+
+            try {
+                $this->write($path, $stamped);
+            } catch (ContentException $e) {
+                throw new ContentException('The file has no id, and the id could not be written to it.', 0, $e);
+            }
+
+            return $stamped;
+        });
     }
 
     /**

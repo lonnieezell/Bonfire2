@@ -23,14 +23,29 @@ use Bonfire\Content\Models\ContentTermModel;
  *
  * Where the file is decides whether its entry is live or trashed. A file in `.trash/<handle>/` gives a trashed row,
  * with the path the file would have under `collections/`, and live files go first, so one can never push out the other.
+ *
+ * A live entry or term file with no `id` is given one, written into the file, outside production. In production that
+ * file is reported instead, because a deploy that replaces the files would give it a new id each time.
  */
-final readonly class Indexer
+final class Indexer
 {
-    private string $root;
+    private readonly string $root;
+    private readonly bool $production;
 
-    public function __construct(string $contentRoot)
+    /**
+     * The files given an id during this reindex.
+     *
+     * @var list<string>
+     */
+    private array $stamped = [];
+
+    /**
+     * @param bool|null $production whether a file with no id is reported instead of given one; the environment decides by default
+     */
+    public function __construct(string $contentRoot, ?bool $production = null)
     {
-        $this->root = rtrim($contentRoot, '/') . '/';
+        $this->root       = rtrim($contentRoot, '/') . '/';
+        $this->production = $production ?? ENVIRONMENT === 'production';
     }
 
     /**
@@ -42,6 +57,8 @@ final readonly class Indexer
         if (! is_dir($this->root . 'collections')) {
             return new ReindexResult(failure: "{$this->root} has no collections folder, so the index was left alone.");
         }
+
+        $this->stamped = [];
 
         [$terms, $termErrors]             = $this->readTerms();
         [$records, $errors, $collections] = $this->readFiles();
@@ -109,7 +126,7 @@ final readonly class Indexer
             // Otherwise the failure fails every later transaction on this connection.
             $db->resetTransStatus();
 
-            return new ReindexResult(errors: $errors, failure: 'The index could not be written, so nothing was changed.');
+            return new ReindexResult(errors: $errors, failure: 'The index could not be written, so nothing was changed.', stamped: $this->stamped);
         }
 
         try {
@@ -120,7 +137,7 @@ final readonly class Indexer
 
         PageCache::clear();
 
-        return new ReindexResult($added, $updated, count($stale), $unchanged, $errors);
+        return new ReindexResult($added, $updated, count($stale), $unchanged, $errors, stamped: $this->stamped);
     }
 
     /**
@@ -324,7 +341,7 @@ final readonly class Indexer
             throw new ContentException('The path is longer than 255 characters.');
         }
 
-        $record = TermParser::parse($taxonomy, (string) file_get_contents($this->root . $path), basename($path));
+        $record = TermParser::parse($taxonomy, $this->readWithId($path, "taxonomy:{$taxonomy->handle}", ContentFiles::withTermId(...)), basename($path));
 
         if (isset($records[$record['id']])) {
             throw new ContentException("Its id is already used by {$records[$record['id']]['path']}.");
@@ -377,13 +394,49 @@ final readonly class Indexer
             throw new ContentException('The path is longer than 255 characters.');
         }
 
-        $record = EntryParser::parse($collection, (string) file_get_contents($this->root . $path), basename($path));
+        // The admin writes the id of every file it trashes, so one without is the author's to fix.
+        $raw = str_starts_with($path, '.trash/')
+            ? (string) file_get_contents($this->root . $path)
+            : $this->readWithId($path, $collection->handle, ContentFiles::withId(...));
+
+        $record = EntryParser::parse($collection, $raw, basename($path));
 
         if (isset($records[$record['id']])) {
             throw new ContentException("Its id is already used by {$records[$record['id']]['path']}.");
         }
 
         return $record + ['path' => $path, 'mtime' => (int) filemtime($this->root . $path), 'deleted_at' => null];
+    }
+
+    /**
+     * The file's text, after writing an id into it if it has none.
+     *
+     * @param string                    $group  the lock the stores take for the file
+     * @param callable(string): ?string $withId the file's text with an id added, or null when there's none to add
+     *
+     * @throws ContentException in production, or when the id can't be written
+     */
+    private function readWithId(string $path, string $group, callable $withId): string
+    {
+        $raw = (string) file_get_contents($this->root . $path);
+
+        if ($withId($raw) === null) {
+            return $raw;
+        }
+
+        if ($this->production) {
+            throw new ContentException('The file needs an id. Run php spark content:reindex in development and commit the file.');
+        }
+
+        $stamped = (new ContentFiles($this->root))->addId($path, $group, $withId);
+
+        if ($stamped === null) {
+            return (string) file_get_contents($this->root . $path);
+        }
+
+        $this->stamped[] = $path;
+
+        return $stamped;
     }
 
     /**
