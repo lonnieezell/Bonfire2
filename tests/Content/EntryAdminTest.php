@@ -184,6 +184,8 @@ final class EntryAdminTest extends ContentTestCase
             'fields'       => ['title' => 'Brand New', 'tagline' => 'Hello', 'featured' => '1', 'body' => "Some *Markdown*.\n"],
             'status'       => 'published',
             'published_at' => '2026-04-01T09:30',
+            // The blog has no structure, so a parent is ignored.
+            'parent' => self::FIRST,
         ]);
 
         $row = (new ContentEntryModel())->where('slug', 'brand-new')->first();

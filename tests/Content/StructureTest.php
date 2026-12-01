@@ -4,6 +4,7 @@ namespace Tests\Content;
 
 use Bonfire\Content\Collection;
 use Bonfire\Content\ContentException;
+use Bonfire\Content\EntryStore;
 use Bonfire\Content\Indexer;
 use Bonfire\Content\Models\ContentEntryModel;
 use Bonfire\Content\ReindexResult;
@@ -449,6 +450,93 @@ final class StructureTest extends ContentTestCase
         $this->assertSame(10, $this->reindex()->unchanged);
     }
 
+    public function testANewEntryOpenedUnderAParentGoesLastAmongItsChildren(): void
+    {
+        $form                      = $this->actingAs($this->admin)->get(route_to('content-new', 'pages') . '?parent=' . self::ABOUT);
+        $fields                    = $this->formFields($form->getBody(), url_to('content-new', 'pages'));
+        $fields['fields']['title'] = 'Contact';
+
+        $this->actingAs($this->admin)->post(route_to('content-new', 'pages'), $fields)->assertRedirect();
+
+        $row = (new ContentEntryModel())->where('slug', 'contact')->first();
+        $this->assertSame([self::ABOUT, 2, '/about/contact'], $this->placement($row['id']));
+
+        $tree = Yaml::parse($this->treeFile());
+        $this->assertSame(['id' => $row['id']], end($tree[1]['children']));
+        $this->assertSame(10, $this->reindex()->unchanged);
+    }
+
+    public function testANewEntryMayGoExactlyAsDeepAsMaxDepth(): void
+    {
+        $this->useMaxDepth(3);
+
+        $this->actingAs($this->admin)->post(route_to('content-new', 'pages'), [
+            'blueprint' => 'page',
+            // An id is found whatever its case.
+            'parent' => strtoupper(self::TEAM),
+            'fields' => ['title' => 'Contact'],
+        ])->assertRedirect();
+
+        $row = (new ContentEntryModel())->where('slug', 'contact')->first();
+        $this->assertSame([self::TEAM, 1, '/about/team/contact'], $this->placement($row['id']));
+    }
+
+    public function testATrashedPageAboveTheParentDoesntCountTowardsMaxDepth(): void
+    {
+        $this->useMaxDepth(3);
+        $this->trash(self::HISTORY);
+
+        // Only a tree edited by hand puts a live page under one in the trash.
+        $this->writeTree([['id' => self::HOME], ['id' => self::ABOUT, 'children' => [['id' => self::HISTORY, 'children' => [['id' => self::JOBS]]], ['id' => self::TEAM]]]]);
+        $this->reindex();
+
+        $this->actingAs($this->admin)->post(route_to('content-new', 'pages'), [
+            'blueprint' => 'page',
+            'parent'    => self::JOBS,
+            'fields'    => ['title' => 'Contact'],
+        ])->assertRedirect();
+
+        $row = (new ContentEntryModel())->where('slug', 'contact')->first();
+        $this->assertSame([self::JOBS, 0, '/about/jobs/contact'], $this->placement($row['id']));
+    }
+
+    /**
+     * @param callable(self): void $arrange
+     */
+    #[DataProvider('provideAParentTheNewEntryCantGoUnderIsRefused')]
+    public function testAParentTheNewEntryCantGoUnderIsRefused(string $parent, callable $arrange, string $notice): void
+    {
+        $arrange($this);
+        $before = $this->treeFile();
+
+        $response = $this->actingAs($this->admin)->post(route_to('content-new', 'pages'), [
+            'blueprint' => 'page',
+            'parent'    => $parent,
+            'fields'    => ['title' => 'Contact'],
+        ]);
+
+        $this->assertFalse($response->isRedirect());
+        $this->assertStringContainsString($notice, $this->xpath($response->getBody())->query('//*[@data-notice]')->item(0)?->textContent ?? '');
+        $this->assertSame($parent, $this->xpath($response->getBody())->query('//input[@name="parent"]/@value')->item(0)?->nodeValue);
+        $this->assertFileDoesNotExist($this->site . 'collections/pages/contact.md');
+        $this->assertNull((new ContentEntryModel())->where('slug', 'contact')->first());
+        $this->assertSame($before, $this->treeFile());
+    }
+
+    /**
+     * @return iterable<string, array{string, callable(self): void, string}>
+     */
+    public static function provideAParentTheNewEntryCantGoUnderIsRefused(): iterable
+    {
+        yield 'an entry of another collection' => ['22222222-2222-4222-8222-222222222222', static fn (self $test) => null, 'not an entry of this collection'];
+
+        yield 'no entry at all' => ['11111111-1111-4111-8111-111111111111', static fn (self $test) => null, 'not an entry of this collection'];
+
+        yield 'an entry in the trash' => [self::HISTORY, static fn (self $test) => $test->trash(self::HISTORY), 'in the trash'];
+
+        yield 'one that would make it deeper than max_depth' => [self::JOBS, static fn (self $test) => $test->useMaxDepth(3), 'max_depth of 3'];
+    }
+
     public function testANewEntryWhenThereIsNoTreeFileCreatesOneWithEveryEntry(): void
     {
         unlink($this->site . self::TREE_FILE);
@@ -500,6 +588,17 @@ final class StructureTest extends ContentTestCase
         foreach ([self::HOME => 'home', self::ABOUT => 'about', self::TEAM => 'team', self::HISTORY => 'history', self::JOBS => 'jobs'] as $id => $slug) {
             $this->writeFile("collections/pages/{$slug}.md", "---\nid: {$id}\ntitle: " . ucfirst($slug) . "\n---\nBody of {$slug}.\n");
         }
+    }
+
+    private function trash(string $id): void
+    {
+        (new EntryStore($this->site))->trash(Collection::load($this->site, 'pages'), $id, 0);
+    }
+
+    private function useMaxDepth(int $depth): void
+    {
+        $this->writePages("route: /{slug}\nmax_depth: {$depth}\n");
+        $this->reindex();
     }
 
     private function reindex(): ReindexResult

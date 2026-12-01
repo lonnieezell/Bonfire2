@@ -26,6 +26,9 @@
     <?= csrf_field() ?>
     <input type="hidden" name="hash" value="<?= esc($hash, 'attr') ?>">
     <input type="hidden" name="blueprint" value="<?= esc($blueprint->handle, 'attr') ?>">
+    <?php if ($parent !== null) : ?>
+        <input type="hidden" name="parent" value="<?= esc($parent, 'attr') ?>">
+    <?php endif ?>
 
     <x-admin-box>
         <?= view('Bonfire\Fields\Views\form_fields', ['sections' => $sections], ['saveData' => false]) ?>
