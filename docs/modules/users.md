@@ -172,8 +172,9 @@ column to `$personalFields` in `app/Config/Auth.php` so they check it too:
 public array $personalFields = ['display_name'];
 ```
 
-The public registration page still asks for a username. Bonfire doesn't create your name column: add it with a
-migration of your own.
+Bonfire doesn't create your name column: add it with a migration of your own, and make it nullable, since erasing a
+user sets it to `NULL`. The public registration page isn't affected: it still asks for a username, which isn't saved
+unless `'username'` is a name field.
 
 ## Delete users
 

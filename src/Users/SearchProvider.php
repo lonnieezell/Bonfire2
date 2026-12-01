@@ -41,8 +41,12 @@ class SearchProvider extends UserModel implements SearchProviderInterface
 
         $nameFields = config('Users')->nameFields;
 
+        // Qualified, since auth_identities has columns such as `name` too. A case-insensitive
+        // like doesn't add the table prefix itself.
+        $users = $this->db->prefixTable('users');
+
         foreach ($nameFields as $field) {
-            $query->orLike($field, $term, 'right', true, true);
+            $query->orLike("{$users}.{$field}", $term, 'right', true, true);
         }
         $query->orLike('secret', $term, 'both', true, true);
 
@@ -52,7 +56,9 @@ class SearchProvider extends UserModel implements SearchProviderInterface
             }
         }
 
-        $query->orderBy($nameFields[0], 'asc');
+        if ($nameFields !== []) {
+            $query->orderBy("users.{$nameFields[0]}", 'asc');
+        }
 
         return $query->findAll($limit);
     }
