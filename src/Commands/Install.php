@@ -430,7 +430,11 @@ class Install extends BaseCommand
         $firstName = CLI::prompt('First name?');
         $lastName  = CLI::prompt('Last name?');
         $username  = CLI::prompt('Username?');
-        $password  = CLI::prompt('Password?');
+        // Apps that sign in without passwords still need an email identity,
+        // so it gets a random password nobody is shown.
+        $password = config(Users::class)->managePasswords
+            ? CLI::prompt('Password?')
+            : bin2hex(random_bytes(32));
 
         $users = model(UserModel::class);
 
@@ -656,7 +660,7 @@ class Install extends BaseCommand
 
     private function getAppUrl(): string
     {
-        $env = file_get_contents(ROOTPATH . '.env');
+        $env = is_file(ROOTPATH . '.env') ? file_get_contents(ROOTPATH . '.env') : '';
         preg_match('/^app\.baseURL\s*=\s*[\'"]([^\'"]+)[\'"]/m', $env, $matches);
 
         return $matches[1] ?? 'http://localhost:8080';
