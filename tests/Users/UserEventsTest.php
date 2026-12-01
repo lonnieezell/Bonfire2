@@ -4,6 +4,7 @@ namespace Tests\Users;
 
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
+use Closure;
 use CodeIgniter\Events\Events;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\TestCase;
@@ -21,6 +22,11 @@ final class UserEventsTest extends TestCase
      */
     private array $fired = [];
 
+    /**
+     * @var array<string, Closure>
+     */
+    private array $listeners = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -29,16 +35,18 @@ final class UserEventsTest extends TestCase
         $this->admin->addGroup('superadmin');
 
         foreach (['user.created', 'user.saved'] as $event) {
-            Events::on($event, function (...$args) use ($event): void {
+            $this->listeners[$event] = function (...$args) use ($event): void {
                 $this->fired[] = [$event, $args];
-            });
+            };
+            Events::on($event, $this->listeners[$event]);
         }
     }
 
     protected function tearDown(): void
     {
-        Events::removeAllListeners('user.created');
-        Events::removeAllListeners('user.saved');
+        foreach ($this->listeners as $event => $listener) {
+            Events::removeListener($event, $listener);
+        }
 
         parent::tearDown();
     }
