@@ -174,6 +174,7 @@ class Users extends BaseConfig
      * Set to false for apps that sign people in without passwords (emailed
      * codes, magic links, SSO). It removes the change-password form and
      * route, and `bf:install` doesn't ask for the superadmin's password.
+     * Routes read it before settings can be, so set it here, not with setting().
      */
     public $managePasswords = true;
 }

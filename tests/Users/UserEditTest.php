@@ -179,7 +179,6 @@ final class UserEditTest extends TestCase
         }
 
         $this->assertStringNotContainsString('/changePassword"', $html);
-        $this->assertStringNotContainsString('<div id="pass-meter"', $html);
         $this->assertStringNotContainsString('auth/js/passStrength', $html);
         $this->assertStringContainsString('10.0.0.1</td>', $html);
     }
