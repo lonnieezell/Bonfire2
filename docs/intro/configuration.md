@@ -105,7 +105,7 @@ describes each key in more detail. All keys except the three views can be change
 
 | Key | Default | Effect |
 | --- | --- | --- |
-| `$defaultResource` | `'users'` | The alias of the resource the Recycler opens on. |
+| `$defaultResource` | `'users'` | The alias of the resource the Recycler opens on. If no resource has that alias, it opens on the first registered one. |
 | `$resources` | `[]` | Resources registered by the app, keyed by alias, each with a `label`, `model` and `columns`. An entry with a module's alias replaces how that module's resource is shown. |
 
 ## Assets
