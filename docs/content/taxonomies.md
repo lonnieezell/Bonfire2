@@ -39,14 +39,13 @@ template: tags/show
 A term is a YAML file at `content/taxonomies/<handle>/<slug>.yaml`:
 
 ```yaml
-id: 5d1f6c2e-3b7a-4e8d-9a41-0c2b7e9f1a63
 title: PHP
 color: blue
 ```
 
 | Key | Required | What it does |
 |---|---|---|
-| `id` | Yes | A UUID. It identifies the term, so it must be unique across every taxonomy. |
+| `id` | No, Bonfire adds one | A UUID. It identifies the term, so it must be unique across every taxonomy. The next `php spark content:reindex` outside production writes one as the file's first line. Commit the file once it has it. |
 | `title` | No | The term's title, up to 255 characters. Defaults to the slug. |
 
 The filename, without `.yaml`, is the term's slug: letters, numbers, `-` and `_`. Any other keys are yours, and you read
@@ -70,7 +69,6 @@ An entry holds the slugs of its terms in a front matter key named after the taxo
 
 ```markdown
 ---
-id: 0f8b4e2c-6a1d-4c3e-9b7a-2d5f1e8c4a90
 title: Hello world
 tags: [php, laravel]
 ---

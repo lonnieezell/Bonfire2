@@ -63,7 +63,7 @@ by then, its entries get a 404 and the reason is logged.
 When `ENVIRONMENT` is `development`, the first `content()` call in a request checks whether any file under
 `content/collections/` has changed, or the index has lost rows, and reindexes if so. You can edit a file and refresh the
 page. The fallback route makes that call for you. A file that can't be indexed is written to the log, and loses its row
-until you fix it.
+until you fix it. An entry file with no `id` is given one, written into the file, and noted in the log at `info`.
 
 It only watches `content/collections/` and `content/.trash/`. After you edit a term file or a
 [tree file](structure.md#the-tree-file) by hand, run `php spark content:reindex`.

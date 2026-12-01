@@ -81,15 +81,13 @@ status to **Published**, and save. See [Editing entries](admin.md).
 
 ```markdown
 ---
-id: 0f8b4e2c-6a1d-4c3e-9b7a-2d5f1e8c4a90
 title: Hello world
 ---
 This is my *first* post.
 ```
 
-The `id` must be a UUID that no other entry has, so make a new one for each file, such as with `uuidgen`. The date in
-the filename is when the post goes live, so use today's date or an earlier one, or the post is a 404 until that day.
-Entries without a `status` are published. See [Entries](collections.md#entries).
+The date in the filename is when the post goes live, so use today's date or an earlier one, or the post is a 404 until
+that day. Entries without a `status` are published. See [Entries](collections.md#entries).
 
 Then index the file. The admin does this for the entries it saves, but not for files you wrote by hand:
 
@@ -99,6 +97,9 @@ php spark content:reindex
 
 It prints how many entries it added. If it lists a file with a reason instead, fix that file and run it again. See
 [The index and deploys](the_index.md).
+
+The reindex also gives the post an `id`, a UUID that identifies it across renames, and writes it into the file as the
+first line of the front matter. It prints `Gave an id to` and the file's path. Commit the file with its id.
 
 ## 5. Turn on routing
 

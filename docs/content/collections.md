@@ -34,7 +34,6 @@ An entry is a Markdown file that starts with a YAML front matter block:
 
 ```markdown
 ---
-id: 0f8b4e2c-6a1d-4c3e-9b7a-2d5f1e8c4a90
 title: Hello world
 tagline: Where it starts
 ---
@@ -43,13 +42,19 @@ The *Markdown* body.
 
 | Key | Required | What it does |
 |---|---|---|
-| `id` | Yes | A UUID. It identifies the entry across renames and moves, so it must be unique. |
+| `id` | No, Bonfire adds one | A UUID. It identifies the entry across renames and moves, so it must be unique. |
 | `title` | No | The entry's title, up to 255 characters. Defaults to the slug. |
 | `status` | No | `draft` or `published`. Defaults to `published`. |
 | `published_at` | No | When the entry goes live, such as `2026-10-27 09:00:00`. It's read in your app's timezone unless it has an offset (`+02:00`). Overrides the date in the filename. |
 | `blueprint` | No | Overrides the collection's default blueprint. |
 
 Any other keys are yours, and you read them with [`field()`](query_api.md#entries).
+
+Leave out the `id` when you write an entry by hand. The next reindex outside production, by `php spark content:reindex`
+or the [automatic reindex](the_index.md#in-development), makes one and writes it into the file as the first line of the
+front matter. The rest of the file stays as you wrote it, and a Markdown file with no front matter gets a block holding
+only the id. Commit the file once it has its id. In production a file with no id isn't indexed, and the reindex says to
+give it one in development. An `id` that's blank or isn't a UUID is an error everywhere, and is left for you to fix.
 
 ## Filenames
 
