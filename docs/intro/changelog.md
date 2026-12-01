@@ -4,6 +4,15 @@ This holds the change history for Bonfire as we lead up to a 1.0 release. It's n
 
 **IMPORTANT!** *Breaking changes* are marked with words `breaking change` in parentheses right after the date.
 
+## 1 December 2026
+
+**Users: turn off deleting users.** Set the new `$allowDelete` to `false` in `app/Config/Users.php` for sites that only
+ban accounts. It removes the Delete action from the user list and keeps users out of the Recycler. Banning and erasing
+still work. See [Turn off deleting users](../modules/users.md#turn-off-deleting-users).
+
+**Recycler: opening it without a resource** shows the first registered one when `$defaultResource` isn't registered,
+instead of an error.
+
 ## 1 December 2026 (breaking change)
 
 **Assets: vendor files are no longer public.** `/assets/other/...` used to serve any file under `vendor/`, such as

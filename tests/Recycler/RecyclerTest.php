@@ -5,6 +5,7 @@ namespace Tests\Recycler;
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
 use Bonfire\Users\UserPersonalData;
+use CodeIgniter\Config\Services;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\Method;
 use Tests\Support\Models\RecyclerHooksModel;
@@ -172,6 +173,39 @@ final class RecyclerTest extends TestCase
         }
 
         $this->seeInDatabase('users', ['id' => $deleted->id]);
+    }
+
+    public function testWithDeletingTurnedOffUsersAreNotInTheRecycler(): void
+    {
+        $deleted = $this->createUser();
+        $this->users->delete($deleted->id);
+        setting('Users.allowDelete', false);
+        Services::resetSingle('recycler');
+        Services::resetSingle('widgets');
+        Services::resetSingle('dashboard');
+
+        try {
+            $this->actingAs($this->admin)->get(route_to('recycler') . '?r=users')->assertRedirect();
+            $this->assertSame(lang('Bonfire.resourceNotFound', [lang('Recycler.resourceType')]), session('error'));
+
+            foreach (['recycler-restore', 'recycler-purge'] as $route) {
+                $this->actingAs($this->admin)
+                    ->post(route_to($route, 'users', $deleted->id), [csrf_token() => csrf_hash()])
+                    ->assertRedirect();
+            }
+            $this->assertNull($this->users->find($deleted->id));
+            $this->assertNotNull($this->users->withDeleted()->find($deleted->id));
+
+            $this->assertNull(service('dashboard')->widget('stats:usersInRecycler693'));
+
+            // The default resource is users, so the Recycler opens on another one
+            $this->actingAs($this->admin)->get(route_to('recycler'))->assertStatus(200);
+        } finally {
+            setting()->forget('Users.allowDelete');
+            Services::resetSingle('recycler');
+            Services::resetSingle('widgets');
+            Services::resetSingle('dashboard');
+        }
     }
 
     public function testRestoreOfUnknownRecordReportsNothing()

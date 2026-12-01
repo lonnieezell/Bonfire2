@@ -23,7 +23,8 @@ class Recycler extends BaseConfig
      * The resource list that should display when the user
      * views the landing page for the recycler.
      *
-     * Must be one of the resource listed in $this->resources.
+     * If no resource has this alias, the recycler opens on the first
+     * registered one.
      */
     public $defaultResource = 'users';
 

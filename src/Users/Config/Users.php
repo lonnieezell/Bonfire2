@@ -156,4 +156,14 @@ class Users extends BaseConfig
     public $includeMetaFieldsInSearch = [
         'blog',
     ];
+
+    /**
+     * --------------------------------------------------------------------------
+     * Allow Deleting Users
+     * --------------------------------------------------------------------------
+     * Set to false for apps that never delete accounts, only ban them. It
+     * removes the Delete action from the user list and keeps users out of
+     * the Recycler. Erasing a user's personal data stays available.
+     */
+    public $allowDelete = true;
 }
