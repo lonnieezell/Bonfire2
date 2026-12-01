@@ -69,6 +69,7 @@ return [
     // Structure
     'structureHandle'     => 'Drag to move',
     'structureMoveFailed' => 'The move could not be saved. Try again.',
+    'structureReload'     => 'Reload the page',
     'structureConflict'   => 'The pages were rearranged somewhere else after you opened this page, so your move was not saved. The pages now show as they are; make your move again.',
 
     // Navigation

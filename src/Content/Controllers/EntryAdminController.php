@@ -21,6 +21,7 @@ use Bonfire\Content\Fields\BlocksField;
 use Bonfire\Content\Models\ContentEntryModel;
 use Bonfire\Content\PreviewLink;
 use Bonfire\Content\SaveConflictException;
+use Bonfire\Content\SavedWithErrorException;
 use Bonfire\Content\Structure;
 use Bonfire\Core\AdminController;
 use Bonfire\Fields\Types\DateField;
@@ -99,7 +100,7 @@ class EntryAdminController extends AdminController
         $id         = is_string($post['id'] ?? null) ? $post['id'] : '';
         $parent     = is_string($post['parent'] ?? null) && $post['parent'] !== '' ? $post['parent'] : null;
         // Anything but a whole number is refused as a negative one.
-        $position = filter_var($post['position'] ?? null, FILTER_VALIDATE_INT, ['options' => ['default' => -1]]);
+        $position = is_string($post['position'] ?? null) ? filter_var($post['position'], FILTER_VALIDATE_INT, ['options' => ['default' => -1]]) : -1;
         $hash     = is_string($post['hash'] ?? null) ? $post['hash'] : '';
 
         try {
@@ -109,6 +110,9 @@ class EntryAdminController extends AdminController
             session()->setFlashdata('error', lang('Content.structureConflict'));
 
             return $this->response->setStatusCode(409)->setJSON(['error' => lang('Content.structureConflict')]);
+        } catch (SavedWithErrorException $e) {
+            // The move stays, so the panel keeps the page where it was dropped and says what failed.
+            return $this->response->setJSON(['hash' => $e->hash, 'error' => $e->getMessage()]);
         } catch (ContentException $e) {
             return $this->response->setStatusCode(422)->setJSON(['error' => $e->getMessage()]);
         }

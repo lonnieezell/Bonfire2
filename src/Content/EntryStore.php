@@ -194,21 +194,36 @@ final readonly class EntryStore
      *
      * @return string the hash of the tree file it wrote
      *
-     * @throws ContentException      when the move is refused
-     * @throws SaveConflictException when the tree file has changed since the panel was opened
+     * @throws ContentException        when the move is refused
+     * @throws SaveConflictException   when the tree file has changed since the panel was opened
+     * @throws SavedWithErrorException when the tree file was written, but the index or the redirects couldn't be updated
      */
     public function move(Collection $collection, string $id, ?string $parent, int $position, string $expectedHash): string
     {
         return $this->files->locked($collection->handle, function () use ($collection, $id, $parent, $position, $expectedHash): string {
+            $raw = Structure::raw($this->root, $collection->handle);
+
+            // Before the move, which on a tree changed since could be refused for a reason the panel doesn't show.
+            if (! hash_equals(Structure::hash($raw), $expectedHash)) {
+                throw new SaveConflictException('The tree file changed after you opened it.');
+            }
+
             try {
-                $tree = Structure::parse(Structure::raw($this->root, $collection->handle));
+                $tree = Structure::parse($raw);
             } catch (ContentException) {
                 $tree = new Structure([]);
             }
 
             $rows = $this->rowsOf($collection);
+            $tree = $tree->arrange(array_column($rows, 'slug', 'id'))->withMove($id, $parent, $position);
 
-            return $this->writeTree($collection, $tree->arrange(array_column($rows, 'slug', 'id'))->withMove($id, $parent, $position), $expectedHash, $rows);
+            try {
+                return $this->writeTree($collection, $tree, $expectedHash, $rows);
+            } catch (ContentException $e) {
+                $written = Structure::hash(Structure::raw($this->root, $collection->handle));
+
+                throw $written === $expectedHash ? $e : new SavedWithErrorException($e->getMessage(), $written, $e);
+            }
         });
     }
 

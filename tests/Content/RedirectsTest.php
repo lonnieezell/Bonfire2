@@ -313,8 +313,10 @@ final class RedirectsTest extends ContentTestCase
 
         $response = $this->move(self::TEAM, '', 0);
 
-        $response->assertStatus(422);
-        $response->assertSee('old URIs could not be kept');
+        // Saved, so the panel keeps the page where it was dropped, takes the new hash and shows why.
+        $response->assertOK();
+        $this->assertStringContainsString('old URIs could not be kept', (string) json_decode($response->getJSON(), true)['error']);
+        $this->assertSame(Structure::hash((string) file_get_contents($this->site . self::TREE)), json_decode($response->getJSON(), true)['hash']);
         $this->assertSame("/about: [\n", (string) file_get_contents($this->site . 'redirects.yaml'));
         $this->assertSame('/team', $this->uriOf(self::TEAM));
     }

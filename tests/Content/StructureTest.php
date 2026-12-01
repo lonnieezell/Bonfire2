@@ -347,6 +347,28 @@ final class StructureTest extends ContentTestCase
         $this->assertSame(lang('Content.structureConflict'), session('error'));
     }
 
+    public function testAStaleHashIsAConflictEvenWhenTheMoveWouldBeRefusedOnTheNewTree(): void
+    {
+        $opened = $this->treeFile();
+        // Someone else put About under Home, so Home under About would now be refused as under itself.
+        $this->writeTree([['id' => self::HOME, 'children' => [['id' => self::ABOUT, 'children' => [['id' => self::TEAM, 'children' => [['id' => self::JOBS]]], ['id' => self::HISTORY]]]]]]);
+        $edited = $this->treeFile();
+
+        $this->move(self::HOME, self::ABOUT, 0, $opened)->assertStatus(409);
+
+        $this->assertSame($edited, $this->treeFile());
+    }
+
+    public function testAPositionThatIsAListIsRefused(): void
+    {
+        $before = $this->treeFile();
+
+        $this->actingAs($this->admin)->post(route_to('content-structure-move', 'pages'), ['id' => self::HOME, 'parent' => '', 'position' => ['5'], 'hash' => hash('sha256', $before)])
+            ->assertStatus(422);
+
+        $this->assertSame($before, $this->treeFile());
+    }
+
     public function testATreeFileThatDidntExistWhenOpenedCanBeCreatedButNotOverwrittenBehindThePanelsBack(): void
     {
         unlink($this->site . self::TREE_FILE);
@@ -608,6 +630,9 @@ final class StructureTest extends ContentTestCase
 
         $this->assertSame([self::TEAM, self::HISTORY], $this->ids($xpath, "{$panel}//ul[@data-panel-tree]/li[2]/ul/li"));
         $this->assertSame([self::TEAM, self::JOBS], $this->ids($xpath, "{$panel}//li[@data-trashed]"));
+        // Jobs has no pages below it, so where they would be dropped hides with it. Team's list holds Jobs, so it stays.
+        $this->assertSame('showTrashed', $xpath->query("{$panel}//li[@data-id='" . self::JOBS . "']/ul[@data-children]")->item(0)?->getAttribute('x-show'));
+        $this->assertSame('', $xpath->query("{$panel}//li[@data-id='" . self::TEAM . "']/ul[@data-children]")->item(0)?->getAttribute('x-show'));
 
         foreach ($xpath->query("{$panel}//li[@data-trashed]") as $row) {
             // Only the page's own line hides, so a live page below it, as a restore can leave one, stays in view.

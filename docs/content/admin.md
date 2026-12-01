@@ -59,7 +59,8 @@ show, only for users with `content.edit`. The trash icons show only for users wi
 In a structured collection, users with `content.structure` also see a handle on each page. Drag a page by it to reorder
 it, or into the space below another page to nest it there. Each move is saved when you drop the page. A move that's
 refused, such as one deeper than `max_depth`, puts the page back and says why. If the pages were rearranged somewhere
-else since you opened the page, it reloads to show them as they are. See [Moving pages](structure.md#moving-pages).
+else since you opened the page, the list reloads to show them as they are. On an entry form the panel offers a link to
+reload instead, so you don't lose unsaved changes. See [Moving pages](structure.md#moving-pages).
 
 The panel reads only the title, status and slug of each entry from the index, the same as [the list](#the-list).
 

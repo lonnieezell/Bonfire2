@@ -46,16 +46,34 @@
 </div>
 <?php if ($canArrange) : ?>
 <script>
-    // Saves each page dragged to a new place, one move at a time, so each uses the hash the last one returned.
-    // A refused move puts the page back with the reason. When the tree changed elsewhere, the page reloads to show it.
+    // Saves each page dragged to a new place. Dragging waits while a move is saved, so each move is counted on the tree
+    // as the server has it and sends the hash the last one returned. A refused move puts the page back with the reason.
+    // When the tree changed elsewhere, the list reloads to show it. A form could have unsaved changes, so there the panel
+    // says so with a link to reload, and pages can't be dragged until then.
     document.addEventListener('DOMContentLoaded', () => {
         const root = document.querySelector('[data-entry-panel] [data-move-url]');
         const notice = document.querySelector('[data-entry-panel] [data-panel-notice]');
-        let saving = Promise.resolve();
 
         if (! root) {
             return;
         }
+
+        const lock = (locked) => {
+            for (const list of [root, ...root.querySelectorAll('[data-children]')]) {
+                Sortable.get(list)?.option('disabled', locked);
+            }
+        };
+
+        const tell = (message) => {
+            notice.textContent = message;
+            notice.hidden = false;
+        };
+
+        const putBack = (event) => {
+            // Dropped higher up the same list, the page it was in front of has moved down one.
+            const shifted = event.from === event.to && event.newIndex < event.oldIndex ? 1 : 0;
+            event.from.insertBefore(event.item, event.from.children[event.oldIndex + shifted] ?? null);
+        };
 
         const save = async (event) => {
             const response = await fetch(root.dataset.moveUrl, {
@@ -75,25 +93,37 @@
             const result = await response?.json().catch(() => null);
 
             if (response?.status === 409) {
-                location.reload();
+                if (! document.querySelector('[data-entry-form]')) {
+                    location.reload();
+                    return;
+                }
+
+                putBack(event);
+                tell(result?.error ?? '');
+                const reload = document.createElement('a');
+                reload.href = location.href;
+                reload.textContent = <?= json_encode(lang('Content.structureReload'), JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+                notice.append(' ', reload);
                 return;
             }
 
             if (response?.ok && result?.hash) {
+                // An error with a hash: the move was saved, but something after it failed.
                 root.dataset.hash = result.hash;
-                notice.hidden = true;
-                return;
+                result.error ? tell(result.error) : (notice.hidden = true);
+            } else {
+                putBack(event);
+                tell(result?.error ?? <?= json_encode(lang('Content.structureMoveFailed'), JSON_HEX_TAG | JSON_HEX_AMP) ?>);
             }
 
-            event.from.insertBefore(event.item, event.from.children[event.oldIndex] ?? null);
-            notice.textContent = result?.error ?? <?= json_encode(lang('Content.structureMoveFailed'), JSON_HEX_TAG | JSON_HEX_AMP) ?>;
-            notice.hidden = false;
+            lock(false);
         };
 
         // SortableJS comes after the page's scripts, so this waits for DOMContentLoaded.
         bfTreeSortable(root, (event) => {
             if (event.from !== event.to || event.oldIndex !== event.newIndex) {
-                saving = saving.then(() => save(event));
+                lock(true);
+                save(event);
             }
         });
     });
