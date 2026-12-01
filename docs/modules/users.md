@@ -150,6 +150,8 @@ public $validation = [
 
 `$displayName` is a list of templates with `{column}` placeholders. A user's name is the first one that isn't empty.
 The default, `['{first_name} {last_name}', '{username}']`, shows the full name, or the username when there's none.
+If you switch an existing site, users saved before have an empty new column, so keep the old templates as fallbacks:
+`['{display_name}', '{first_name} {last_name}', '{username}']`.
 The user list, search results, admin header, breadcrumbs, dashboard widgets, avatar initials and the sign-in code
 emails all show this name.
 
