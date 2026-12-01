@@ -106,6 +106,24 @@ The password has to follow the rules under [Passwords](#passwords).
 The **Recent Logins** table below shows the user's last 20 login attempts: when, from which IP address and browser,
 and whether they succeeded.
 
+### Turn off password management
+
+If your app signs people in without passwords, such as with emailed codes, magic links or SSO, set
+`$managePasswords` to `false` in `app/Config/Users.php`:
+
+```php
+public $managePasswords = false;
+```
+
+Then:
+
+- the **Security** tab has no password form, but still shows **Recent Logins**
+- a request to change a user's password gets a 404
+- `php spark bf:install --continue` doesn't ask for the superadmin's password. The superadmin still gets an email
+  identity, with a long random password nobody is shown, so your sign-in method can find them.
+
+It doesn't change Shield's own login, registration or password reset pages, or remove passwords users already have.
+
 ## Delete users
 
 You need the `users.delete` permission.

@@ -10,6 +10,11 @@ This holds the change history for Bonfire as we lead up to a 1.0 release. It's n
 ban accounts. It removes the Delete action from the user list and keeps users out of the Recycler. Banning and erasing
 still work. See [Turn off deleting users](../modules/users.md#turn-off-deleting-users).
 
+**Users: turn off password management.** Set the new `$managePasswords` to `false` in `app/Config/Users.php` for apps
+that sign people in without passwords. It removes the password form from a user's Security tab and the route behind it,
+and `bf:install` no longer asks for the superadmin's password. See
+[Turn off password management](../modules/users.md#turn-off-password-management).
+
 **Recycler: opening it without a resource** shows the first registered one when `$defaultResource` isn't registered,
 instead of an error.
 
