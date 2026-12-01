@@ -71,6 +71,7 @@ apply to it.
 | `$validation` | rules for `id`, `email`, `username`, `first_name`, `last_name`, `groups.*` | Validation rules for saving a user in the admin. Rules for the fields in `$metaFields` are added to them. |
 | `$metaFields` | one example field, `blog` | Extra fields on a user's profile, grouped by fieldset legend. See [Defining Meta Fields](../modules/meta_info.md#defining-meta-fields). |
 | `$includeMetaFieldsInSearch` | `['blog']` | Names of `$metaFields` fields that the admin search looks in. Older published configs spell it `$includeMetaFieldsInSearech`, which still works. |
+| `$allowDelete` | `true` | Set to `false` to turn off deleting users: the user list has no Delete action and users stay out of the Recycler. Banning and erasing still work. See [Turn off deleting users](../modules/users.md#turn-off-deleting-users). |
 
 ## Consent
 

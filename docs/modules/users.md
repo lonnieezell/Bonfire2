@@ -117,6 +117,24 @@ You can't select yourself, and only users with `users.manage-admins` can delete 
 
 Deleted users go to the Recycler under **Tools**, where you can restore them or delete them for good.
 
+### Turn off deleting users
+
+Some sites must never delete an account, only ban it, so its data and history stay. Set `$allowDelete` to `false` in
+`app/Config/Users.php`:
+
+```php
+public $allowDelete = false;
+```
+
+Then:
+
+- the user list has no **Delete** action, and a request to run it gets a 404
+- users don't appear in the Recycler, and its restore and purge refuse them
+- the dashboard has no **Users in Recycler** stats item
+
+Banning, activating and [erasing users' personal data](#erase-users-personal-data) still work. Users deleted before you
+turned it off stay deleted; turn it back on to restore or purge them.
+
 ## Export a user's data
 
 You need the `users.export` permission. Click **Export data** at the top of a user's edit screen to download everything

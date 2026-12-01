@@ -6,6 +6,10 @@ This holds the change history for Bonfire as we lead up to a 1.0 release. It's n
 
 ## 1 December 2026 (breaking change)
 
+**Users: turn off deleting users.** Set the new `$allowDelete` to `false` in `app/Config/Users.php` for sites that only
+ban accounts. It removes the Delete action from the user list and keeps users out of the Recycler. Banning and erasing
+still work. See [Turn off deleting users](../modules/users.md#turn-off-deleting-users).
+
 **Assets: vendor files are no longer public.** `/assets/other/...` used to serve any file under `vendor/`, such as
 `composer/installed.json` or PHP source. It now serves only Font Awesome's css and webfonts, and any other vendor file
 returns a 404. If your views link to another file in `vendor/` through `asset()` or `asset_link()`, add its folder to the
