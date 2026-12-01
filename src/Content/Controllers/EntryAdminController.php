@@ -119,6 +119,36 @@ class EntryAdminController extends AdminController
     }
 
     /**
+     * Moves one page, and those below it, as the panel shows the tree, unless the tree file has changed since the
+     * panel was opened. Answers with the hash of the saved tree file, for the next move.
+     */
+    public function move(string $handle): ResponseInterface
+    {
+        $this->requireStructure();
+
+        $collection = $this->structured($handle);
+        $post       = $this->request->getPost();
+        $id         = is_string($post['id'] ?? null) ? $post['id'] : '';
+        $parent     = is_string($post['parent'] ?? null) && $post['parent'] !== '' ? $post['parent'] : null;
+        $position   = is_string($post['position'] ?? null) && ctype_digit($post['position']) ? (int) $post['position'] : null;
+        $hash       = is_string($post['hash'] ?? null) ? $post['hash'] : '';
+
+        try {
+            if ($position === null) {
+                throw new ContentException('The position must be a whole number from 0.');
+            }
+
+            $hash = $this->entryStore()->saveTree($collection, $this->panelTree($collection)->withMove($id, $parent, $position), $hash);
+        } catch (SaveConflictException) {
+            return $this->response->setStatusCode(409)->setJSON(['error' => lang('Content.structureConflict')]);
+        } catch (ContentException $e) {
+            return $this->response->setStatusCode(422)->setJSON(['error' => $e->getMessage()]);
+        }
+
+        return $this->response->setJSON(['hash' => $hash]);
+    }
+
+    /**
      * The form for a new entry.
      *
      * @return RedirectResponse|string
@@ -493,9 +523,8 @@ class EntryAdminController extends AdminController
     private function panel(Collection $collection, ?string $current): array
     {
         if ($collection->structure) {
-            // In id order, so that pages the tree file doesn't name go last in the order the tree editor and the index give them.
-            $entries = array_column($this->titles($collection, true)->orderBy('id')->findAll(), null, 'id');
-            $nodes   = $this->readTree($collection)[0]->arrange(array_column($entries, 'slug', 'id'))->nodes;
+            $entries = $this->panelEntries($collection);
+            $nodes   = $this->panelTree($collection, $entries)->nodes;
         } else {
             $entries = array_column($this->titles($collection, false)->orderBy($collection->sortField, $collection->sortDirection)->orderBy('id')->findAll(), null, 'id');
             $nodes   = array_map(static fn (string $id): array => ['id' => $id, 'children' => []], array_keys($entries));
@@ -514,6 +543,29 @@ class EntryAdminController extends AdminController
             'canDelete'  => $canDelete,
             'below'      => $canDelete ? $this->entryStore()->descendantCounts($collection, $live) : [],
         ];
+    }
+
+    /**
+     * Every entry of a structured collection, trashed ones too, in id order, so that pages the tree file doesn't name
+     * go last in the order the index gives them.
+     *
+     * @return array<string, array<string, mixed>> by id
+     */
+    private function panelEntries(Collection $collection): array
+    {
+        return array_column($this->titles($collection, true)->orderBy('id')->findAll(), null, 'id');
+    }
+
+    /**
+     * The tree as the panel shows it: every entry once, trashed ones in their place.
+     *
+     * @param array<string, array<string, mixed>>|null $entries from panelEntries(), when they are loaded already
+     */
+    private function panelTree(Collection $collection, ?array $entries = null): Structure
+    {
+        $entries ??= $this->panelEntries($collection);
+
+        return $this->readTree($collection)[0]->arrange(array_column($entries, 'slug', 'id'));
     }
 
     /**

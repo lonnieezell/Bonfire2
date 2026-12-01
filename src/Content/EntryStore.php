@@ -175,15 +175,17 @@ final readonly class EntryStore
      * @param string $expectedHash the hash of the tree file the editor was opened on
      *
      * @throws ContentException      when the tree is deeper than `max_depth` or names an entry the collection doesn't have
+     * @return string the hash of the tree file it wrote
+     *
      * @throws SaveConflictException when the tree file has changed since the editor was opened
      */
-    public function saveTree(Collection $collection, Structure $tree, string $expectedHash): void
+    public function saveTree(Collection $collection, Structure $tree, string $expectedHash): string
     {
         if ($collection->maxDepth !== null && $tree->depth() > $collection->maxDepth) {
             throw new ContentException("The tree is deeper than the collection's max_depth of {$collection->maxDepth}.");
         }
 
-        $this->files->locked($collection->handle, function () use ($collection, $tree, $expectedHash): void {
+        return $this->files->locked($collection->handle, function () use ($collection, $tree, $expectedHash): string {
             if (! hash_equals(Structure::hash(Structure::raw($this->root, $collection->handle)), $expectedHash)) {
                 throw new SaveConflictException('The tree file changed after you opened it.');
             }
@@ -203,6 +205,8 @@ final readonly class EntryStore
             }
 
             $this->arrangeTree($collection, $tree);
+
+            return Structure::hash(Structure::raw($this->root, $collection->handle));
         });
     }
 

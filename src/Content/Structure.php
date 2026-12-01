@@ -129,6 +129,77 @@ final readonly class Structure
     }
 
     /**
+     * The tree with an entry, and those below it, moved under another one, or to the root when the parent is null.
+     *
+     * @param int $position where it goes among its new siblings, from 0. Past the last one, it goes last.
+     *
+     * @throws ContentException when the tree doesn't name the entry or the parent, or the parent is below the entry
+     */
+    public function withMove(string $id, ?string $parent, int $position): self
+    {
+        $node = self::locate($this->nodes, $id, null)['node'] ?? null;
+
+        if ($node === null) {
+            throw new ContentException('The page to move is not in this collection.');
+        }
+
+        if ($parent !== null && ($parent === $id || in_array($parent, $this->below($id), true))) {
+            throw new ContentException('A page can\'t go under itself.');
+        }
+
+        $nodes = self::without($this->nodes, $id);
+
+        if ($parent === null) {
+            array_splice($nodes, $position, 0, [$node]);
+
+            return new self($nodes);
+        }
+
+        if (self::locate($nodes, $parent, null) === null) {
+            throw new ContentException('The page to move it under is not in this collection.');
+        }
+
+        return new self(self::insertUnder($nodes, $parent, $position, $node));
+    }
+
+    /**
+     * @param list<array{id: string, children: list<mixed>}> $nodes
+     *
+     * @return list<array{id: string, children: list<mixed>}>
+     */
+    private static function without(array $nodes, string $id): array
+    {
+        $kept = [];
+
+        foreach ($nodes as $node) {
+            if ($node['id'] !== $id) {
+                $kept[] = ['id' => $node['id'], 'children' => self::without($node['children'], $id)];
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * @param list<array{id: string, children: list<mixed>}> $nodes
+     * @param array{id: string, children: list<mixed>}       $node
+     *
+     * @return list<array{id: string, children: list<mixed>}>
+     */
+    private static function insertUnder(array $nodes, string $parent, int $position, array $node): array
+    {
+        foreach ($nodes as $i => $sibling) {
+            if ($sibling['id'] === $parent) {
+                array_splice($nodes[$i]['children'], $position, 0, [$node]);
+            } else {
+                $nodes[$i]['children'] = self::insertUnder($sibling['children'], $parent, $position, $node);
+            }
+        }
+
+        return $nodes;
+    }
+
+    /**
      * @param list<array{id: string, children: list<mixed>}> $nodes
      *
      * @return list<array{id: string, children: list<mixed>}>

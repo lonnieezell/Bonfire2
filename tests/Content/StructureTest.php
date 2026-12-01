@@ -271,6 +271,34 @@ final class StructureTest extends ContentTestCase
         $this->assertCount(0, $this->xpath($list->getBody())->query('//a[@data-structure]'));
     }
 
+    public function testAMovePutsThePageUnderItsNewParentAtThePositionAndRecordsTheOldUris(): void
+    {
+        $response = $this->move(self::TEAM, self::HOME, 0);
+
+        $response->assertOK();
+        $this->assertSame([
+            ['id' => self::HOME, 'children' => [['id' => self::TEAM, 'children' => [['id' => self::JOBS]]]]],
+            ['id' => self::ABOUT, 'children' => [['id' => self::HISTORY]]],
+        ], Yaml::parse($this->treeFile()));
+        $this->assertSame(['hash' => hash('sha256', $this->treeFile())], json_decode($response->getJSON(), true));
+
+        $this->assertSame([self::HOME, 0, '/home/team'], $this->placement(self::TEAM));
+        $this->assertSame([self::TEAM, 0, '/home/team/jobs'], $this->placement(self::JOBS));
+        $this->assertSame([self::ABOUT, 0, '/about/history'], $this->placement(self::HISTORY));
+        $this->assertSame('/home/team', content()->redirectFor('/about/team'));
+        $this->assertSame('/home/team/jobs', content()->redirectFor('/about/team/jobs'));
+    }
+
+    public function testAMoveToTheRootGoesAtThePositionAmongTheOthers(): void
+    {
+        $this->move(self::JOBS, '', 1)->assertOK();
+
+        $this->assertSame([null, 0, '/home'], $this->placement(self::HOME));
+        $this->assertSame([null, 1, '/jobs'], $this->placement(self::JOBS));
+        $this->assertSame([null, 2, '/about'], $this->placement(self::ABOUT));
+        $this->assertSame([self::ABOUT, 0, '/about/team'], $this->placement(self::TEAM));
+    }
+
     public function testSavingReordersAndNestsAndUpdatesTheTreeFileAndTheIndex(): void
     {
         $response = $this->saveTree([
@@ -815,6 +843,19 @@ final class StructureTest extends ContentTestCase
         return $this->actingAs($this->admin)->post(route_to('content-structure', 'pages'), [
             'tree' => json_encode($tree),
             'hash' => Structure::hash($openedOn ?? $this->treeFile()),
+        ]);
+    }
+
+    /**
+     * Posts one move the way the panel does, on the tree file as it is now unless told what it was opened on.
+     */
+    private function move(string $id, string $parent, int|string $position, ?string $openedOn = null): TestResponse
+    {
+        return $this->actingAs($this->admin)->post(route_to('content-structure-move', 'pages'), [
+            'id'       => $id,
+            'parent'   => $parent,
+            'position' => (string) $position,
+            'hash'     => Structure::hash($openedOn ?? $this->treeFile()),
         ]);
     }
 
