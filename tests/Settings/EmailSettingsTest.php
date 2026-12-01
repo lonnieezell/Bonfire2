@@ -6,6 +6,7 @@ use Bonfire\Email\Outbox;
 use Bonfire\Users\User;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Exceptions\PageNotFoundException;
+use CodeIgniter\HTTP\Method;
 use CodeIgniter\Test\TestResponse;
 use Config\Services;
 use DOMDocument;
@@ -378,7 +379,7 @@ final class EmailSettingsTest extends TestCase
     {
         $this->useAppMailers(['main' => ['transport' => 'recording']], 'main');
 
-        $this->actingAs($this->user)->post(route_to('email-test-send'), [
+        $this->actingAs($this->user)->call(Method::POST, route_to('email-test-send'), [
             'mailer'    => 'main',
             'recipient' => 'someone@example.com',
         ]);

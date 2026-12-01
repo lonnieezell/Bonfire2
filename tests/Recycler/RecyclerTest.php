@@ -6,6 +6,7 @@ use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
 use Bonfire\Users\UserPersonalData;
 use CodeIgniter\Exceptions\PageNotFoundException;
+use CodeIgniter\HTTP\Method;
 use Tests\Support\Models\RecyclerHooksModel;
 use Tests\Support\TestCase;
 
@@ -278,7 +279,7 @@ final class RecyclerTest extends TestCase
         $this->users->delete($user->id);
 
         foreach (['recycler-restore', 'recycler-purge'] as $route) {
-            $this->actingAs($this->admin)->post(route_to($route, 'users', $user->id))->assertRedirect();
+            $this->actingAs($this->admin)->call(Method::POST, route_to($route, 'users', $user->id))->assertRedirect();
         }
 
         $this->assertNull($this->users->find($user->id));

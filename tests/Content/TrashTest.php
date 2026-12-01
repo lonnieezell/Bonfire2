@@ -177,6 +177,8 @@ final class TrashTest extends ContentTestCase
         $fields = $this->formFields($this->actingAs($this->admin)->get(route_to('content-edit', 'blog', self::FIRST))->getBody(), $action);
 
         $this->trash('blog', self::FIRST);
+        // Someone else's trash wouldn't rotate this session's CSRF token, as the trash() post here did.
+        unset($fields[csrf_token()]);
 
         $this->actingAs($this->admin)->post(route_to('content-edit', 'blog', self::FIRST), $fields)->assertStatus(409);
         $this->assertFileDoesNotExist($this->site . self::FIRST_MD);
@@ -197,6 +199,7 @@ final class TrashTest extends ContentTestCase
         $fields = $this->formFields($this->actingAs($this->admin)->get(route_to('content-edit', 'blog', self::FIRST))->getBody(), $action);
 
         $this->trash('blog', self::FIRST);
+        unset($fields[csrf_token()]);
         $fields['fields']['title'] = '';
 
         $response = $this->actingAs($this->admin)->post(route_to('content-edit', 'blog', self::FIRST), $fields);

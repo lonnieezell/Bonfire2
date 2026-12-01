@@ -90,6 +90,29 @@ final class AdminShellTest extends TestCase
         $this->assertStringContainsString('<meta name="htmx-config" content=\'{"noSwap": [204, 304, "4xx", "5xx"]}\'>', $body);
     }
 
+    public function testThePageGivesHtmxTheCsrfTokenToPostWith(): void
+    {
+        $body = (string) $this->actingAs($this->admin)->get(ADMIN_AREA . '/settings/general')->response()->getBody();
+
+        $this->assertStringContainsString(
+            '<meta name="csrf-token" content="' . csrf_hash() . '" data-name="' . csrf_token() . '" data-header="' . csrf_header() . '">',
+            $body,
+        );
+    }
+
+    public function testAnAdminResponseCarriesTheRotatedCsrfToken(): void
+    {
+        $sent = csrf_hash();
+
+        $response = $this->actingAs($this->admin)->post(ADMIN_AREA . "/users/{$this->admin->id}/save", [
+            'id'    => $this->admin->id,
+            'email' => $this->admin->email,
+        ]);
+
+        $this->assertNotSame($sent, csrf_hash());
+        $this->assertSame(csrf_hash(), $response->response()->getHeaderLine(csrf_header()));
+    }
+
     public function testHeaderKeepsTheSearchFormWorkingWithoutJavaScript(): void
     {
         $html = $this->actingAs($this->admin)->get(ADMIN_AREA)->response()->getBody();

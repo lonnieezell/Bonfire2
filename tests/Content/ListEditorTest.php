@@ -9,6 +9,7 @@ use Bonfire\Content\Indexer;
 use Bonfire\Content\Models\ContentEntryModel;
 use Bonfire\Users\User;
 use CodeIgniter\Exceptions\PageNotFoundException;
+use CodeIgniter\HTTP\Method;
 use CodeIgniter\Test\TestResponse;
 use Config\Services;
 use DOMDocument;
@@ -224,7 +225,7 @@ final class ListEditorTest extends ContentTestCase
         $query = $this->fragmentQuery();
         unset($query[csrf_token()]);
 
-        $response = $this->actingAs($this->admin)->post(route_to('content-list-row'), $query);
+        $response = $this->actingAs($this->admin)->call(Method::POST, route_to('content-list-row'), $query);
 
         $this->assertStringNotContainsString('data-row', (string) $response->getBody());
     }

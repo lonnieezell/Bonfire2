@@ -5,6 +5,8 @@
     <?= $viewMeta->render('meta') ?>
     <?php // As in htmx 2, a 4xx or 5xx response changes nothing on the page. ?>
     <meta name="htmx-config" content='{"noSwap": [204, 304, "4xx", "5xx"]}'>
+    <?php // admin.js adds this token to every htmx post. ?>
+    <meta name="csrf-token" content="<?= csrf_hash() ?>" data-name="<?= esc(csrf_token(), 'attr') ?>" data-header="<?= esc(csrf_header(), 'attr') ?>">
 
     <?= $viewMeta->render('title') ?>
 

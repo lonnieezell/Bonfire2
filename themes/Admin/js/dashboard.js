@@ -144,6 +144,7 @@ document.addEventListener('alpine:init', () => {
                 const csrf = (await response?.json().catch(() => null))?.csrf;
                 if (csrf) {
                     root.dataset.csrfHash = csrf;
+                    window.bfCsrf?.set(csrf);
                 }
 
                 this.saving = false;

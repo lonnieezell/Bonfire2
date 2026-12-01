@@ -4,7 +4,7 @@
     </div>
     <div class="col-12 mt-4">
         <?php if (!empty($user->avatar)) : ?>
-            <p class="small"><a href="<?= url_to('user-avatar-delete', $user->id) ?>" hx-confirm="<?= lang('Users.deleteImageConfirm') ?>" hx-get="<?= url_to('user-avatar-delete', $user->id) ?>" hx-target="#avatar-place"> <?= lang('Users.deleteImage') ?></a>
+            <p class="small"><button type="button" class="btn btn-link btn-sm p-0" hx-confirm="<?= lang('Users.deleteImageConfirm') ?>" hx-post="<?= url_to('user-avatar-delete', $user->id) ?>" hx-target="#avatar-place"><?= lang('Users.deleteImage') ?></button>
         <?php endif; ?>
         <input type="file" class="form-control btn-upload" name="avatar" accept="image/*" />
     </div>
