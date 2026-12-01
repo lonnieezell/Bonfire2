@@ -26,12 +26,13 @@ behaviour.
 **Admin: CSRF protection on every admin route.** Bonfire now puts CodeIgniter's `csrf` filter on everything under the
 admin area, whether or not your app turns it on globally. Pages still load, since the filter checks only POST, PUT,
 PATCH and DELETE. **A form in your own admin views that posts without `<?= csrf_field() ?>` is now refused**, so add it.
-htmx posts in the admin send the token for you, and keep working when `Config\Security::$regenerate` changes it after
-each post. If your app publishes its own copy of the Admin theme, copy the `csrf-token` meta tag from Bonfire's
+htmx posts in the admin send the token for you, and pick up the new one when `Config\Security::$regenerate` changes it
+after each post. If your app publishes its own copy of the Admin theme, copy the `csrf-token` meta tag from Bonfire's
 `themes/Admin/master.php` and the `bfCsrf` block from `themes/Admin/js/admin.js`. Deleting a user's avatar is now a POST
 to the `user-avatar-delete` route instead of a GET. With `$regenerate` on (CodeIgniter's default), each admin post
-changes the token, so a form left open in another tab is refused when it's saved. Set `$regenerate = false` in
-`app/Config/Security.php` if your admins work in several tabs.
+changes the token, so a form left open in another tab is refused when it's saved, and so is the second of two posts
+sent at the same time from different parts of a page. Set `$regenerate = false` in `app/Config/Security.php` if your
+admins work in several tabs.
 
 ## 18 November 2026
 
