@@ -9,6 +9,7 @@ use Bonfire\Auth\Mails\TwoFactorMail;
 use Bonfire\Email\MailablePreviews;
 use Bonfire\Users\User;
 use CodeIgniter\Exceptions\PageNotFoundException;
+use CodeIgniter\HTTP\Method;
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Test\TestResponse;
 use Config\Services;
@@ -455,7 +456,7 @@ final class MailPreviewsTest extends TestCase
 
     public function testSendWithoutACsrfTokenSendsNothing(): void
     {
-        $this->actingAs($this->admin)->post(route_to('mail-preview-send', self::WELCOME), ['mailer' => 'second']);
+        $this->actingAs($this->admin)->call(Method::POST, route_to('mail-preview-send', self::WELCOME), ['mailer' => 'second']);
 
         $this->assertSame([], RecordingTransport::$sent);
     }

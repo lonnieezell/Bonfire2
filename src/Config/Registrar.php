@@ -78,6 +78,9 @@ class Registrar
                 'admin' => [
                     'before' => [ADMIN_AREA . '*'],
                 ],
+                'csrf' => [
+                    'before' => [ADMIN_AREA . '*'],
+                ],
                 // After 'session' and 'admin', so guests are turned away before modules boot
                 'bonfire' => [
                     'before' => ['*'],

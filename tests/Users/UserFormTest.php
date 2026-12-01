@@ -4,6 +4,7 @@ namespace Tests\Users;
 
 use Bonfire\Users\User;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
+use CodeIgniter\HTTP\Method;
 use Exception;
 use Tests\Support\TestCase;
 
@@ -65,6 +66,21 @@ final class UserFormTest extends TestCase
             'first_name' => 'Fred',
             'last_name'  => 'Flintstone',
         ]);
+    }
+
+    public function testIssue887AnAdminPostWithoutACsrfTokenIsRejected(): void
+    {
+        $this->actingAs($this->user)
+            ->call(Method::POST, "/admin/users/{$this->user->id}/save", [
+                'id'         => $this->user->id,
+                'email'      => $this->user->email,
+                'username'   => 'Freddy',
+                'first_name' => 'Fred',
+                'last_name'  => 'Flintstone',
+                'groups'     => ['beta'],
+            ]);
+
+        $this->dontSeeInDatabase('users', ['id' => $this->user->id, 'first_name' => 'Fred']);
     }
 
     public function testCanChangePassword()

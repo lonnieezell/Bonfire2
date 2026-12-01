@@ -6,11 +6,13 @@ use Bonfire\Bonfire;
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
 use CodeIgniter\CodeIgniter;
+use CodeIgniter\HTTP\Method;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Test\Mock\MockCodeIgniter;
+use CodeIgniter\Test\TestResponse;
 use Config\App;
 use Config\Modules;
 use Faker\Factory;
@@ -58,6 +60,17 @@ abstract class TestCase extends CIUnitTestCase
         $bonfire->boot();
 
         return $app;
+    }
+
+    /**
+     * Posts with the current CSRF token, as every admin form does with csrf_field().
+     * A test that needs a post without one calls call('POST', ...) instead.
+     *
+     * @return TestResponse
+     */
+    public function post(string $path, ?array $params = null)
+    {
+        return $this->call(Method::POST, $path, ($params ?? []) + [csrf_token() => csrf_hash()]);
     }
 
     /**

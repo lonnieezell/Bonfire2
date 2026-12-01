@@ -8,6 +8,7 @@ use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\DownloadResponse;
+use CodeIgniter\HTTP\Method;
 use CodeIgniter\Test\TestResponse;
 use Tests\Support\Actions\TouchUsers;
 use Tests\Support\TestCase;
@@ -95,7 +96,7 @@ final class ActionEndpointTest extends TestCase
     public function testNeedsACsrfToken(): void
     {
         $response = $this->actingAs($this->admin)
-            ->post(ADMIN_AREA . '/actions/test-users/touch-users', ['selects' => [$this->createUser()->id]]);
+            ->call(Method::POST, ADMIN_AREA . '/actions/test-users/touch-users', ['selects' => [$this->createUser()->id]]);
 
         $response->assertRedirect();
         $this->assertSame([], $this->touch->touched);
