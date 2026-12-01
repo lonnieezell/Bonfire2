@@ -14,7 +14,7 @@
         <i class="fas fa-sitemap" aria-hidden="true"></i> <?= esc($collection->title) ?>
     </button>
     <div class="collapse d-lg-block" id="entry-panel">
-        <input type="search" class="form-control form-control-sm mb-2" x-model="filter" placeholder="<?= esc(lang('Content.panelFilter'), 'attr') ?>" aria-label="<?= esc(lang('Content.panelFilter'), 'attr') ?>" data-panel-filter>
+        <input type="search" class="form-control form-control-sm mb-2" x-model.debounce="filter" placeholder="<?= esc(lang('Content.panelFilter'), 'attr') ?>" aria-label="<?= esc(lang('Content.panelFilter'), 'attr') ?>" data-panel-filter>
         <?php if ($trashed > 0) : ?>
             <button type="button" class="btn btn-sm btn-outline-secondary mb-2" data-toggle-trashed @click="showTrashed = ! showTrashed" :aria-pressed="showTrashed"><?= lang('Content.showTrashed', [$trashed]) ?></button>
         <?php endif ?>

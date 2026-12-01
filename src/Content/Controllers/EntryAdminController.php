@@ -464,7 +464,7 @@ class EntryAdminController extends AdminController
 
     private function renderTree(Collection $collection, Structure $tree, string $hash, ?string $notice, bool $conflict = false, int $httpStatus = 200): string
     {
-        $entries = array_column((new ContentEntryModel())->withDeleted()->select('id, slug, title, status, deleted_at')->where('collection', $collection->handle)->orderBy('id')->findAll(), null, 'id');
+        $entries = array_column($this->titles($collection, true)->orderBy('id')->findAll(), null, 'id');
 
         $this->addSortableScript();
 
@@ -489,13 +489,7 @@ class EntryAdminController extends AdminController
      */
     private function panel(Collection $collection, ?string $current): array
     {
-        $model = new ContentEntryModel();
-
-        if ($collection->structure) {
-            $model->withDeleted();
-        }
-
-        $entries = array_column($model->select('id, slug, title, status, deleted_at')->where('collection', $collection->handle)
+        $entries = array_column($this->titles($collection, $collection->structure)
             ->orderBy($collection->sortField, $collection->sortDirection)->orderBy('id')->findAll(), null, 'id');
 
         $nodes = $collection->structure
@@ -510,6 +504,20 @@ class EntryAdminController extends AdminController
             'trashed'    => count(array_filter(array_column($entries, 'deleted_at'))),
             'canEdit'    => auth()->user()->can('content.edit'),
         ];
+    }
+
+    /**
+     * A query for the index columns a tree of the collection's titles shows, for the tree editor and the panel.
+     */
+    private function titles(Collection $collection, bool $withTrashed): ContentEntryModel
+    {
+        $model = new ContentEntryModel();
+
+        if ($withTrashed) {
+            $model->withDeleted();
+        }
+
+        return $model->select('id, slug, title, status, deleted_at')->where('collection', $collection->handle);
     }
 
     /**

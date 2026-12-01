@@ -515,7 +515,7 @@ final class StructureTest extends ContentTestCase
     public static function provideThePanelListsACollectionWithoutAStructureFlatInItsSortOrder(): iterable
     {
         return [
-            'list' => ['content-list'],
+            'list'      => ['content-list'],
             'new entry' => ['content-new'],
         ];
     }
