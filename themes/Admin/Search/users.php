@@ -2,7 +2,7 @@
     <table class="table table-hover bf-table">
         <?= $this->setData(['headers' => array_filter([
             'user'        => lang('Users.headers.user'),
-            'username'    => in_array('username', config('Users')->nameFields, true) ? lang('Bonfire.username') : null,
+            'username'    => config('Users')->hasUsername() ? lang('Bonfire.username') : null,
             'groups'      => lang('Bonfire.groups'),
             'status'      => lang('Users.headers.status'),
             'last_active' => lang('Bonfire.lastActive'),

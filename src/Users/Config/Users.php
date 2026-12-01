@@ -203,4 +203,31 @@ class Users extends BaseConfig
      * Routes read it before settings can be, so set it here, not with setting().
      */
     public $managePasswords = true;
+
+    /**
+     * Whether users have a username: it's one of the name fields.
+     */
+    public function hasUsername(): bool
+    {
+        return in_array('username', $this->nameFields, true);
+    }
+
+    /**
+     * A name field's label, from its $validation entry.
+     */
+    public function nameLabel(string $field): string
+    {
+        return lang($this->validation[$field]['label'] ?? $field);
+    }
+
+    /**
+     * The $validation rules for saving a user, without those for
+     * Bonfire's name columns that aren't name fields.
+     */
+    public function userRules(): array
+    {
+        $unused = array_diff(['username', 'first_name', 'last_name'], $this->nameFields);
+
+        return array_diff_key($this->validation, array_flip($unused));
+    }
 }

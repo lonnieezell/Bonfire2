@@ -39,10 +39,11 @@ $this->extend('master') ?>
                         <p class="text-danger"><?= error('email') ?></p>
                     <?php endif ?>
                 </div>
+                <?php $autocomplete = ['username' => 'username', 'first_name' => 'given-name', 'last_name' => 'family-name'] ?>
                 <?php foreach (config('Users')->nameFields as $field) : ?>
                     <div class="form-group">
-                        <label for="<?= esc($field, 'attr') ?>" class="form-label"><?= esc(lang(config('Users')->validation[$field]['label'] ?? $field)) ?></label>
-                        <input type="text" name="<?= esc($field, 'attr') ?>" id="<?= esc($field, 'attr') ?>" class="form-control" autocomplete="<?= ['username' => 'username', 'first_name' => 'given-name', 'last_name' => 'family-name'][$field] ?? 'off' ?>" value="<?= esc(old($field, $user->{$field} ?? '')) ?>">
+                        <label for="<?= esc($field, 'attr') ?>" class="form-label"><?= esc(config('Users')->nameLabel($field)) ?></label>
+                        <input type="text" name="<?= esc($field, 'attr') ?>" id="<?= esc($field, 'attr') ?>" class="form-control" autocomplete="<?= $autocomplete[$field] ?? 'off' ?>" value="<?= esc(old($field, $user->{$field} ?? '')) ?>">
                         <?php if (has_error($field)) : ?>
                             <p class="text-danger"><?= error($field) ?></p>
                         <?php endif ?>

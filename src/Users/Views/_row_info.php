@@ -8,7 +8,7 @@
         </div>
     </div>
 </td>
-<?php if (in_array('username', config('Users')->nameFields, true)) : ?>
+<?php if (config('Users')->hasUsername()) : ?>
     <td class="bf-mono"><?= esc($user->username) ?></td>
 <?php endif ?>
 <td>

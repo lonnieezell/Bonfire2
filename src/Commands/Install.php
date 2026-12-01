@@ -431,7 +431,7 @@ class Install extends BaseCommand
         $names = [];
 
         foreach (config('Users')->nameFields as $field) {
-            $names[$field] = CLI::prompt(lang(config('Users')->validation[$field]['label'] ?? $field) . '?');
+            $names[$field] = CLI::prompt(config('Users')->nameLabel($field) . '?');
         }
 
         // Apps that sign in without passwords still need an email identity,
