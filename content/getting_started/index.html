@@ -3310,19 +3310,19 @@ php<span class="w"> </span>spark<span class="w"> </span>bonfire:permissions
 status to <strong>Published</strong>, and save. See <a href="../admin/">Editing entries</a>.</p>
 <p><strong>As a file.</strong> Make <code>content/collections/blog/2026-10-27.hello-world.md</code>:</p>
 <div class="highlight"><pre><span></span><code>---
-id: 0f8b4e2c-6a1d-4c3e-9b7a-2d5f1e8c4a90
 <span class="gu">title: Hello world</span>
 <span class="gu">---</span>
 This is my <span class="ge">*first*</span> post.
 </code></pre></div>
-<p>The <code>id</code> must be a UUID that no other entry has, so make a new one for each file, such as with <code>uuidgen</code>. The date in
-the filename is when the post goes live, so use today's date or an earlier one, or the post is a 404 until that day.
-Entries without a <code>status</code> are published. See <a href="../collections/#entries">Entries</a>.</p>
+<p>The date in the filename is when the post goes live, so use today's date or an earlier one, or the post is a 404 until
+that day. Entries without a <code>status</code> are published. See <a href="../collections/#entries">Entries</a>.</p>
 <p>Then index the file. The admin does this for the entries it saves, but not for files you wrote by hand:</p>
 <div class="highlight"><pre><span></span><code>php<span class="w"> </span>spark<span class="w"> </span>content:reindex
 </code></pre></div>
 <p>It prints how many entries it added. If it lists a file with a reason instead, fix that file and run it again. See
 <a href="../the_index/">The index and deploys</a>.</p>
+<p>The reindex also gives the post an <code>id</code>, a UUID that identifies it across renames, and writes it into the file as the
+first line of the front matter. It prints <code>Gave an id to</code> and the file's path. Commit the file with its id.</p>
 <h2 id="5-turn-on-routing">5. Turn on routing</h2>
 <p>Serving entries is opt-in. In <code>app/Config/Content.php</code>, set:</p>
 <div class="highlight"><pre><span></span><code><span class="k">public</span> <span class="nx">bool</span> <span class="nv">$autoRoute</span> <span class="o">=</span> <span class="k">true</span><span class="p">;</span>

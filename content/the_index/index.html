@@ -3207,7 +3207,7 @@ by then, its entries get a 404 and the reason is logged.</p>
 <p>When <code>ENVIRONMENT</code> is <code>development</code>, the first <code>content()</code> call in a request checks whether any file under
 <code>content/collections/</code> has changed, or the index has lost rows, and reindexes if so. You can edit a file and refresh the
 page. The fallback route makes that call for you. A file that can't be indexed is written to the log, and loses its row
-until you fix it.</p>
+until you fix it. An entry file with no <code>id</code> is given one, written into the file, and noted in the log at <code>info</code>.</p>
 <p>It only watches <code>content/collections/</code> and <code>content/.trash/</code>. After you edit a term file or a
 <a href="../structure/#the-tree-file">tree file</a> by hand, run <code>php spark content:reindex</code>.</p>
 

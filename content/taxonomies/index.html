@@ -3276,8 +3276,7 @@ for each term. Entries hold the slugs of their terms in their front matter, and 
 <p><code>route</code> and <code>template</code> only matter when <a href="#term-pages"><code>$autoRoute</code></a> is on. A taxonomy without them has no pages.</p>
 <h2 id="terms">Terms</h2>
 <p>A term is a YAML file at <code>content/taxonomies/&lt;handle&gt;/&lt;slug&gt;.yaml</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5d1f6c2e-3b7a-4e8d-9a41-0c2b7e9f1a63</span>
-<span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PHP</span>
+<div class="highlight"><pre><span></span><code><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PHP</span>
 <span class="nt">color</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">blue</span>
 </code></pre></div>
 <table>
@@ -3291,8 +3290,8 @@ for each term. Entries hold the slugs of their terms in their front matter, and 
 <tbody>
 <tr>
 <td><code>id</code></td>
-<td>Yes</td>
-<td>A UUID. It identifies the term, so it must be unique across every taxonomy.</td>
+<td>No, Bonfire adds one</td>
+<td>A UUID. It identifies the term, so it must be unique across every taxonomy. The next <code>php spark content:reindex</code> outside production writes one as the file's first line. Commit the file once it has it.</td>
 </tr>
 <tr>
 <td><code>title</code></td>
@@ -3315,7 +3314,6 @@ as they were.</p>
 </code></pre></div>
 <p>An entry holds the slugs of its terms in a front matter key named after the taxonomy:</p>
 <div class="highlight"><pre><span></span><code>---
-id: 0f8b4e2c-6a1d-4c3e-9b7a-2d5f1e8c4a90
 title: Hello world
 <span class="gu">tags: [php, laravel]</span>
 <span class="gu">---</span>

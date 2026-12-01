@@ -3245,7 +3245,6 @@ its entries in <code>content/collections/&lt;handle&gt;/</code>. Handles use let
 <h2 id="entries">Entries</h2>
 <p>An entry is a Markdown file that starts with a YAML front matter block:</p>
 <div class="highlight"><pre><span></span><code>---
-id: 0f8b4e2c-6a1d-4c3e-9b7a-2d5f1e8c4a90
 title: Hello world
 <span class="gu">tagline: Where it starts</span>
 <span class="gu">---</span>
@@ -3262,7 +3261,7 @@ The <span class="ge">*Markdown*</span> body.
 <tbody>
 <tr>
 <td><code>id</code></td>
-<td>Yes</td>
+<td>No, Bonfire adds one</td>
 <td>A UUID. It identifies the entry across renames and moves, so it must be unique.</td>
 </tr>
 <tr>
@@ -3288,6 +3287,12 @@ The <span class="ge">*Markdown*</span> body.
 </tbody>
 </table>
 <p>Any other keys are yours, and you read them with <a href="../query_api/#entries"><code>field()</code></a>.</p>
+<p>Leave out the <code>id</code> when you write an entry by hand. The next reindex outside production, by <code>php spark content:reindex</code>
+or the <a href="../the_index/#in-development">automatic reindex</a>, makes one and writes it into the file as the first line of the
+front matter. The rest of the file stays as you wrote it, and a Markdown file with no front matter gets a block holding
+only the id. An entry that was indexed before and lost its <code>id</code> line gets the same id back, unless another file has it
+now. Commit the file once it has its id. In production a file with no id isn't indexed, and the reindex says to
+give it one in development. An <code>id</code> that's blank or isn't a UUID is an error everywhere, and is left for you to fix.</p>
 <h2 id="filenames">Filenames</h2>
 <p>The filename gives the entry its slug. In a dated collection, <code>2026-10-27.hello-world.md</code> has the slug <code>hello-world</code> and
 is published from midnight on 27 October 2026. A dated entry needs a date in its filename or a <code>published_at</code>, and is
