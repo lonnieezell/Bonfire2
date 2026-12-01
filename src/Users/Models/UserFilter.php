@@ -113,11 +113,13 @@ class UserFilter extends UserModel
         if (isset($params['search']) && trim($params['search']) !== '') {
             $term = trim($params['search']);
 
-            $this->groupStart()
-                ->like('users.username', $term)
-                ->orLike('users.first_name', $term)
-                ->orLike('users.last_name', $term)
-                ->orWhereIn('users.id', static fn (BaseBuilder $builder) => $builder
+            $this->groupStart();
+
+            foreach (config('Users')->nameFields as $field) {
+                $this->orLike("users.{$field}", $term);
+            }
+
+            $this->orWhereIn('users.id', static fn (BaseBuilder $builder) => $builder
                     ->select('user_id')
                     ->from(config('Auth')->tables['identities'])
                     ->where('type', Session::ID_TYPE_EMAIL_PASSWORD)

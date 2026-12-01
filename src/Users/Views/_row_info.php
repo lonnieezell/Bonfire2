@@ -8,7 +8,9 @@
         </div>
     </div>
 </td>
-<td class="bf-mono"><?= esc($user->username) ?></td>
+<?php if (in_array('username', config('Users')->nameFields, true)) : ?>
+    <td class="bf-mono"><?= esc($user->username) ?></td>
+<?php endif ?>
 <td>
     <div class="bf-pills">
         <?php foreach ($user->groupTitles() as $title) : ?>

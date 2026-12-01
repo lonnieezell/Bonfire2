@@ -4,6 +4,7 @@ namespace Tests\Users;
 
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Database\Query;
 use CodeIgniter\Events\Events;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -28,6 +29,13 @@ final class UserListTest extends TestCase
 
         $this->admin = $this->createUser(['first_name' => 'Ada', 'last_name' => 'Lovelace', 'username' => 'ada', 'active' => 1]);
         $this->admin->addGroup('superadmin');
+    }
+
+    protected function tearDown(): void
+    {
+        Factories::reset('config');
+
+        parent::tearDown();
     }
 
     public function testHeadShowsTheTotalAndTheNewUserButton(): void
@@ -73,6 +81,24 @@ final class UserListTest extends TestCase
 
         $this->assertStringContainsString('<td class="bf-mono">grace</td>', $html);
         $this->assertStringNotContainsString('<td class="bf-mono">ada</td>', $html);
+    }
+
+    public function testWithACustomNameFieldTheListShowsAndSearchesTheDisplayName(): void
+    {
+        config('Users')->nameFields  = ['display_name'];
+        config('Users')->displayName = ['{display_name}'];
+        $this->db->table('users')->where('id', $this->admin->id)->update(['display_name' => 'Admiral Ada']);
+        $this->admin = model(UserModel::class)->find($this->admin->id);
+        $this->createUser(['display_name' => 'Countess Grace', 'active' => 1]);
+
+        $page = $this->list();
+        $this->assertStringContainsString('class="bf-user-cell-name">Countess Grace</a>', $page);
+        $this->assertStringContainsString('Admiral Ada', preg_replace('#<main.*</main>#s', '', $page));
+        $this->assertStringNotContainsString('bf-mono', $page);
+
+        $found = $this->list('?search=Countess', htmx: true);
+        $this->assertStringContainsString('Countess Grace', $found);
+        $this->assertStringNotContainsString('Admiral Ada', $found);
     }
 
     public function testGroupChipsFilterAndShowCounts(): void

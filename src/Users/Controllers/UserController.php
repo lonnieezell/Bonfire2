@@ -64,14 +64,19 @@ class UserController extends AdminController
 
         $isHtmx = $this->request->hasHeader('HX-Request');
 
+        $headers = [
+            'user'        => lang('Users.headers.user'),
+            'username'    => lang('Users.headers.username'),
+            'groups'      => lang('Users.headers.groups'),
+            'status'      => lang('Users.headers.status'),
+            'last_active' => lang('Users.headers.last_active'),
+        ];
+        if (! in_array('username', config('Users')->nameFields, true)) {
+            unset($headers['username']);
+        }
+
         return $this->render($this->viewPrefix . ($isHtmx ? '_table' : 'list'), [
-            'headers' => [
-                'user'        => lang('Users.headers.user'),
-                'username'    => lang('Users.headers.username'),
-                'groups'      => lang('Users.headers.groups'),
-                'status'      => lang('Users.headers.status'),
-                'last_active' => lang('Users.headers.last_active'),
-            ],
+            'headers'     => $headers,
             'users'       => $userModel->paginate(setting('Site.perPage')),
             'pager'       => $userModel->pager,
             'search'      => $search,
