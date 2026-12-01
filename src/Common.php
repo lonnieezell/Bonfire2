@@ -208,9 +208,8 @@ if (! function_exists('resource_routes')) {
         $routes->group(ADMIN_AREA, static function (RouteCollection $routes) use ($resource): void {
             if ($resource->allows('list')) {
                 $routes->get($resource->slug, [[ResourceController::class, 'list'], $resource->slug], ['as' => $resource->slug . '-list']);
-                // Before the edit routes, whose segment would take `export` for an ID. CSRF is checked even when an app
-                // doesn't turn it on globally.
-                $routes->post($resource->slug . '/export', [[ResourceController::class, 'export'], $resource->slug], ['as' => $resource->slug . '-export', 'filter' => 'csrf']);
+                // Before the edit routes, whose segment would take `export` for an ID.
+                $routes->post($resource->slug . '/export', [[ResourceController::class, 'export'], $resource->slug], ['as' => $resource->slug . '-export']);
             }
 
             // `new` comes before the edit routes, whose segment would take it for an ID.

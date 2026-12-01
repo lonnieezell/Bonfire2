@@ -56,6 +56,9 @@ window.bfCsrf = {
 
     // The page's forms get it too: a token in a form's body wins over a stale one anywhere else.
     set(token) {
+        if (token === this.meta.content) {
+            return;
+        }
         this.meta.content = token;
         document.querySelectorAll(`input[type="hidden"][name="${this.meta.dataset.name}"]`).forEach((input) => {
             input.value = token;
