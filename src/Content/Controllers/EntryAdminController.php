@@ -139,6 +139,7 @@ class EntryAdminController extends AdminController
         return $this->renderForm($collection, $blueprint, $form, [
             'values' => $form->emptyValues(),
             'status' => 'draft',
+            'parent' => $this->parentOf($collection, $this->request->getGet('parent')),
         ]);
     }
 
@@ -163,7 +164,8 @@ class EntryAdminController extends AdminController
 
         [$values, $status, $publishedAt, $errors, $denied] = $this->check($form, $this->request->getPost(), 'draft', null);
 
-        $shown = ['values' => $values, 'status' => $status, 'publishedAt' => $publishedAt ?? '', 'errors' => $errors];
+        $parent = $this->parentOf($collection, $this->request->getPost('parent'));
+        $shown  = ['values' => $values, 'status' => $status, 'publishedAt' => $publishedAt ?? '', 'errors' => $errors, 'parent' => $parent];
 
         if ($errors !== []) {
             return $this->renderForm($collection, $blueprint, $form, $shown, $denied ? 403 : 200);
@@ -184,7 +186,7 @@ class EntryAdminController extends AdminController
         }
 
         try {
-            $record = $this->entryStore()->create($collection, $slug, $frontMatter, $body, $publishedAt);
+            $record = $this->entryStore()->create($collection, $slug, $frontMatter, $body, $publishedAt, $parent);
         } catch (ContentException $e) {
             return $this->renderForm($collection, $blueprint, $form, $shown + ['notice' => $e->getMessage()]);
         }
@@ -649,6 +651,14 @@ class EntryAdminController extends AdminController
         return $frontMatter;
     }
 
+    /**
+     * The parent a new entry was asked to go under, or null when none was, or the collection has no structure.
+     */
+    private function parentOf(Collection $collection, mixed $requested): ?string
+    {
+        return $collection->structure && is_string($requested) && $requested !== '' ? $requested : null;
+    }
+
     private function entryStore(): EntryStore
     {
         return new EntryStore(config('Content')->contentPath);
@@ -666,7 +676,7 @@ class EntryAdminController extends AdminController
     }
 
     /**
-     * @param array{values: array<string, string>, status: string, errors?: array<string, string>, entry?: Entry, hash?: string, publishedAt?: string, notice?: string, conflict?: bool, trashed?: bool} $shown
+     * @param array{values: array<string, string>, status: string, errors?: array<string, string>, entry?: Entry, hash?: string, publishedAt?: string, notice?: string, conflict?: bool, trashed?: bool, parent?: string|null} $shown
      */
     private function renderForm(Collection $collection, Blueprint $blueprint, EntryForm $form, array $shown, int $httpStatus = 200): string
     {
@@ -687,6 +697,7 @@ class EntryAdminController extends AdminController
             'sections'    => $sections,
             'entry'       => $entry,
             'hash'        => $shown['hash'] ?? '',
+            'parent'      => $shown['parent'] ?? null,
             'status'      => $shown['status'],
             'publishedAt' => $shown['publishedAt'] ?? '',
             'errors'      => $errors,

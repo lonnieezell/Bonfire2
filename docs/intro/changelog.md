@@ -12,6 +12,11 @@ list in its sort order. The entry you're editing is highlighted, and a filter bo
 is part of Content's own views, so a published copy of the Admin theme needs no change. See
 [The collection panel](../content/admin.md#the-collection-panel).
 
+**Content: create a page under a chosen parent.** Open the new-entry form of a structured collection with
+`?parent=<id>`, such as `/admin/content/pages/new?parent=<id of About>`, and the new entry goes last among that
+entry's children, with the URI that follows from it. A parent from another collection, in the trash, or too deep for
+the collection's `max_depth` is refused on the form. See [New entries](../content/structure.md#new-entries).
+
 **Users: events when an admin adds or saves a user.** Saving the user form fires `user.created` with the new user, or
 `user.saved` with the user and the groups it had before, so an app can send an invite or welcome email from its
 `Config/Events.php` without overriding the controller. See

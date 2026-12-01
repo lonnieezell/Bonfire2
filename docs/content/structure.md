@@ -97,6 +97,16 @@ know yet.
 A new entry made in the admin goes last at the root. The tree file is rewritten to include it, along with any entries it
 didn't name yet. Open the editor to put it elsewhere. Editing an entry keeps its place.
 
+To create it under another entry instead, open the new-entry form with `?parent=` and that entry's id, such as
+`/admin/content/pages/new?parent=<id of About>`. The new entry goes last among the parent's children, and its URI
+follows from them, such as `/about/team`. The form refuses a parent that:
+
+- isn't an entry of this collection,
+- is in the trash,
+- would put the new entry deeper than the collection's `max_depth`.
+
+A collection without a structure ignores `parent`.
+
 ## Deleting and restoring pages
 
 [Deleting](admin.md#deleting-and-restoring) works on whole branches, because a live page's ancestors are always live. No

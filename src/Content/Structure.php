@@ -121,6 +121,32 @@ final readonly class Structure
     }
 
     /**
+     * The tree with an entry added as the last child of another.
+     */
+    public function withChild(string $parent, string $id): self
+    {
+        return new self(self::appendTo($this->nodes, $parent, $id));
+    }
+
+    /**
+     * @param list<array{id: string, children: list<mixed>}> $nodes
+     *
+     * @return list<array{id: string, children: list<mixed>}>
+     */
+    private static function appendTo(array $nodes, string $parent, string $id): array
+    {
+        foreach ($nodes as $i => $node) {
+            if ($node['id'] === $parent) {
+                $nodes[$i]['children'][] = ['id' => $id, 'children' => []];
+            } else {
+                $nodes[$i]['children'] = self::appendTo($node['children'], $parent, $id);
+            }
+        }
+
+        return $nodes;
+    }
+
+    /**
      * @param list<array{id: string, children: list<mixed>}> $nodes
      *
      * @return array{node: array{id: string, children: list<mixed>}, parent: string|null}|null
