@@ -949,6 +949,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#react-when-an-admin-adds-or-saves-a-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        React when an admin adds or saves a user
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#settings-users" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3418,6 +3429,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#react-when-an-admin-adds-or-saves-a-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        React when an admin adds or saves a user
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#settings-users" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3725,6 +3747,46 @@ the site holds about them as a JSON file. Only users with <code>users.manage-adm
 personal data</strong>, and type the number of users to confirm. Their accounts are anonymised and closed for good, and
 can't be restored from the Recycler.</p>
 <p>For both, see <a href="../../building_sites/data_requests/">Handle a Data Export or Erasure Request</a>.</p>
+<h2 id="react-when-an-admin-adds-or-saves-a-user">React when an admin adds or saves a user</h2>
+<p>Bonfire fires an event after an admin saves the user form, once the user, avatar, email, groups and meta are stored:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>When</th>
+<th>Arguments</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user.created</code></td>
+<td>an admin adds a user</td>
+<td><code>Bonfire\Users\User $user</code></td>
+</tr>
+<tr>
+<td><code>user.saved</code></td>
+<td>an admin saves an existing user</td>
+<td><code>Bonfire\Users\User $user</code>, <code>array $previousGroups</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>$previousGroups</code> holds the names of the groups the user was in before the save. Neither event fires when the form
+fails validation or the admin isn't allowed to save, nor for users created outside the admin, such as by registration,
+<code>bf:install</code> or seeders.</p>
+<p>The user is already saved when the event fires. An exception your listener doesn't catch, such as a failed mail send,
+shows the admin an error page, so catch and log errors you can recover from.</p>
+<p>Listen in your app's or module's <code>Config/Events.php</code>. For example, to welcome users an admin adds to the <code>beta</code> group:</p>
+<div class="highlight"><pre><span></span><code><span class="k">use</span> <span class="nx">Bonfire\Users\User</span><span class="p">;</span>
+<span class="k">use</span> <span class="nx">CodeIgniter\Events\Events</span><span class="p">;</span>
+
+<span class="nx">Events</span><span class="o">::</span><span class="na">on</span><span class="p">(</span><span class="s1">'user.saved'</span><span class="p">,</span> <span class="k">static</span> <span class="k">function</span> <span class="p">(</span><span class="nx">User</span> <span class="nv">$user</span><span class="p">,</span> <span class="k">array</span> <span class="nv">$previousGroups</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span> <span class="p">{</span>
+    <span class="nv">$added</span> <span class="o">=</span> <span class="nb">array_diff</span><span class="p">(</span><span class="nv">$user</span><span class="o">-&gt;</span><span class="na">getGroups</span><span class="p">(),</span> <span class="nv">$previousGroups</span><span class="p">);</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="nb">in_array</span><span class="p">(</span><span class="s1">'beta'</span><span class="p">,</span> <span class="nv">$added</span><span class="p">,</span> <span class="k">true</span><span class="p">))</span> <span class="p">{</span>
+        <span class="c1">// Send the welcome email.</span>
+    <span class="p">}</span>
+<span class="p">});</span>
+</code></pre></div>
 <h2 id="settings-users">Settings → Users</h2>
 <p>Open <strong>Users</strong> under <strong>Settings</strong> in the sidebar. You need the <code>users.settings</code> permission. Click <strong>Save Settings</strong>
 when you're done.</p>
