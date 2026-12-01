@@ -692,7 +692,8 @@ class EntryAdminController extends AdminController
 
         $live      = $entry !== null && ! ($shown['trashed'] ?? false);
         $canDelete = $live && auth()->user()->can('content.delete');
-        $panel     = $this->panel($collection, $entry?->id);
+        // Its counts give the form's delete its own. One that went to the trash since it was loaded has none, and the delete is refused.
+        $panel = $this->panel($collection, $entry?->id);
 
         $this->response->setStatusCode($httpStatus);
 
@@ -713,7 +714,7 @@ class EntryAdminController extends AdminController
             'canPublish'  => auth()->user()->can('content.publish'),
             'canPreview'  => $live && $collection->previewable(),
             'canDelete'   => $canDelete,
-            'below'       => $canDelete ? $panel['below'][$entry->id] : 0,
+            'below'       => $canDelete ? $panel['below'][$entry->id] ?? 0 : 0,
             'panel'       => $panel,
         ]);
     }
