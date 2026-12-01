@@ -12,6 +12,8 @@
 namespace Bonfire\Content;
 
 use Bonfire\Core\Uuid;
+use Symfony\Component\Yaml\Exception\ParseException;
+use Symfony\Component\Yaml\Yaml;
 
 /**
  * What the stores need to write files under the content root: whole-file writes, moves, a lock per
@@ -53,6 +55,40 @@ final readonly class ContentFiles
     public static function uuid(): string
     {
         return Uuid::v4();
+    }
+
+    /**
+     * An entry file's text with a new id as the first line of its front matter, or front matter holding only an id
+     * when it has none. The rest of the text is left as it was, comments included. Null when there's nothing to add
+     * or the file is broken in a way the parser reports: it has an `id`, or its front matter is unclosed or isn't a mapping.
+     */
+    public static function withId(string $raw): ?string
+    {
+        if (! mb_check_encoding($raw, 'UTF-8')) {
+            return null;
+        }
+
+        if (! str_starts_with($raw, '---')) {
+            return "---\nid: " . self::uuid() . "\n---\n" . $raw;
+        }
+
+        if (preg_match(EntryParser::FRONT_MATTER, $raw, $matches, PREG_OFFSET_CAPTURE) !== 1 || ! self::lacksId($matches[1][0])) {
+            return null;
+        }
+
+        // After the opening line, with that line's own line ending.
+        $at = $matches[1][1];
+        $eol = substr($raw, $at - 2, 2) === "\r\n" ? "\r\n" : "\n";
+
+        return substr_replace($raw, 'id: ' . self::uuid() . $eol, $at, 0);
+    }
+
+    /**
+     * A term file's text with a new id as its first line, or null when it has an `id` or isn't a YAML mapping.
+     */
+    public static function withTermId(string $raw): ?string
+    {
+        return mb_check_encoding($raw, 'UTF-8') && self::lacksId($raw) ? 'id: ' . self::uuid() . "\n" . $raw : null;
     }
 
     /**
@@ -146,6 +182,20 @@ final readonly class ContentFiles
             fclose($file);
             PageCache::clear();
         }
+    }
+
+    /**
+     * Whether the YAML is a mapping with no `id` key.
+     */
+    private static function lacksId(string $yaml): bool
+    {
+        try {
+            $data = Yaml::parse($yaml);
+        } catch (ParseException) {
+            return false;
+        }
+
+        return is_array($data) && ! array_is_list($data) && ! array_key_exists('id', $data);
     }
 
     /**
