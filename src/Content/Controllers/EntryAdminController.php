@@ -93,32 +93,6 @@ class EntryAdminController extends AdminController
     }
 
     /**
-     * Saves the posted tree, unless the tree file has changed since the editor was opened.
-     *
-     * @return RedirectResponse|string
-     */
-    public function saveStructure(string $handle)
-    {
-        $this->requireStructure();
-
-        $collection = $this->structured($handle);
-        $post       = $this->request->getPost();
-        $hash       = is_string($post['hash'] ?? null) ? $post['hash'] : '';
-        $tree       = null;
-
-        try {
-            $tree = Structure::fromJson(is_string($post['tree'] ?? null) ? $post['tree'] : '');
-            $this->entryStore()->saveTree($collection, $tree, $hash);
-        } catch (SaveConflictException) {
-            return $this->renderTree($collection, $tree ?? $this->readTree($collection)[0], $hash, lang('Content.structureConflict'), true, 409);
-        } catch (ContentException $e) {
-            return $this->renderTree($collection, $tree ?? $this->readTree($collection)[0], $hash, $e->getMessage(), false, 422);
-        }
-
-        return redirect()->to(route_to('content-structure', $collection->handle))->with('message', lang('Bonfire.resourceSaved', [lang('Content.structure')]));
-    }
-
-    /**
      * Moves one page, and those below it, as the panel shows the tree, unless the tree file has changed since the
      * panel was opened. Answers with the hash of the saved tree file, for the next move.
      */

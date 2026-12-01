@@ -35,6 +35,7 @@ final class StructureTest extends ContentTestCase
     private const TEAM      = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3';
     private const HISTORY   = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4';
     private const JOBS      = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa5';
+    private const CLASH     = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1';
     private const TREE_FILE = 'trees/collections/pages.yaml';
 
     private User $admin;
@@ -223,26 +224,25 @@ final class StructureTest extends ContentTestCase
         $this->assertNull(content()->findByUri('/team'));
     }
 
-    // The tree editor
+    // Moving pages in the panel
 
-    public function testTheEditorNeedsContentStructure(): void
+    public function testMovingNeedsContentStructure(): void
     {
         $user = $this->createUser();
         $user->addPermission('admin.access', 'content.access', 'content.edit', 'content.publish');
-
-        $this->actingAs($user)->get(route_to('content-structure', 'pages'))->assertRedirectTo(site_url(ADMIN_AREA));
-
         $before = $this->treeFile();
-        $this->actingAs($user)->post(route_to('content-structure', 'pages'), ['tree' => '[]', 'hash' => hash('sha256', $before)])
+
+        $this->actingAs($user)->post(route_to('content-structure-move', 'pages'), ['id' => self::TEAM, 'parent' => '', 'position' => '0', 'hash' => hash('sha256', $before)])
             ->assertRedirectTo(site_url(ADMIN_AREA));
+
         $this->assertSame($before, $this->treeFile());
     }
 
-    public function testACollectionWithoutAStructureHasNoEditor(): void
+    public function testACollectionWithoutAStructureHasNoMoves(): void
     {
         $this->expectException(PageNotFoundException::class);
 
-        $this->actingAs($this->admin)->get(route_to('content-structure', 'blog'));
+        $this->actingAs($this->admin)->post(route_to('content-structure-move', 'blog'), ['id' => self::TEAM, 'parent' => '', 'position' => '0', 'hash' => '']);
     }
 
     public function testTheEditorShowsTheEntriesNestedAsTheTreeHasThem(): void
@@ -299,34 +299,10 @@ final class StructureTest extends ContentTestCase
         $this->assertSame([self::ABOUT, 0, '/about/team'], $this->placement(self::TEAM));
     }
 
-    public function testSavingReordersAndNestsAndUpdatesTheTreeFileAndTheIndex(): void
+    public function testAMovedTreeIsWhatAReindexWouldBuild(): void
     {
-        $response = $this->saveTree([
-            ['id' => self::ABOUT, 'children' => [['id' => self::HISTORY]]],
-            ['id' => self::TEAM, 'children' => [['id' => self::JOBS]]],
-            ['id' => self::HOME, 'children' => []],
-        ]);
-
-        $response->assertRedirectTo(site_url(route_to('content-structure', 'pages')));
-        $this->assertSame([
-            ['id' => self::ABOUT, 'children' => [['id' => self::HISTORY]]],
-            ['id' => self::TEAM, 'children' => [['id' => self::JOBS]]],
-            ['id' => self::HOME],
-        ], Yaml::parse($this->treeFile()));
-
-        $this->assertSame([null, 0, '/about'], $this->placement(self::ABOUT));
-        $this->assertSame([self::ABOUT, 0, '/about/history'], $this->placement(self::HISTORY));
-        $this->assertSame([null, 1, '/team'], $this->placement(self::TEAM));
-        $this->assertSame([self::TEAM, 0, '/team/jobs'], $this->placement(self::JOBS));
-        $this->assertSame([null, 2, '/home'], $this->placement(self::HOME));
-    }
-
-    public function testASavedTreeIsWhatAReindexWouldBuild(): void
-    {
-        $this->saveTree([
-            ['id' => self::JOBS],
-            ['id' => self::HOME, 'children' => [['id' => self::ABOUT, 'children' => [['id' => self::TEAM], ['id' => self::HISTORY]]]]],
-        ]);
+        $this->move(self::JOBS, '', 0)->assertOK();
+        $this->move(self::ABOUT, self::HOME, 0)->assertOK();
         $saved = (new ContentEntryModel())->where('collection', 'pages')->orderBy('id')->findAll();
 
         $result = $this->reindex();
@@ -335,124 +311,98 @@ final class StructureTest extends ContentTestCase
         $this->assertSame($saved, (new ContentEntryModel())->where('collection', 'pages')->orderBy('id')->findAll());
     }
 
-    public function testATreeDeeperThanMaxDepthIsRefusedAndNothingChanges(): void
+    public function testAMoveExactlyAsDeepAsMaxDepthIsSaved(): void
     {
-        $this->writePages("route: /{slug}\nmax_depth: 2\n");
-        $before = $this->treeFile();
-        $this->reindex();
+        $this->useMaxDepth(3);
 
-        // The depth counts the root as 1: Home > About > Team is 3.
-        $response = $this->saveTree([
-            ['id' => self::HOME, 'children' => [['id' => self::ABOUT, 'children' => [['id' => self::TEAM]]]]],
-            ['id' => self::HISTORY],
-            ['id' => self::JOBS],
-        ], $before);
+        $this->move(self::HISTORY, self::TEAM, 1)->assertOK();
 
-        $this->assertFalse($response->isRedirect());
-        $this->assertSame($before, $this->treeFile());
-        $this->assertSame('/about/team', $this->placement(self::TEAM)[2]);
+        $this->assertSame([self::TEAM, 1, '/about/team/history'], $this->placement(self::HISTORY));
     }
 
-    public function testATreeExactlyAsDeepAsMaxDepthIsSaved(): void
-    {
-        $this->writePages("route: /{slug}\nmax_depth: 3\n");
-        $this->reindex();
-
-        $this->saveTree([
-            ['id' => self::HOME, 'children' => [['id' => self::ABOUT, 'children' => [['id' => self::TEAM]]]]],
-            ['id' => self::HISTORY],
-            ['id' => self::JOBS],
-        ])->assertRedirect();
-
-        $this->assertSame('/home/about/team', $this->placement(self::TEAM)[2]);
-    }
-
-    public function testATreeThatChangedOnDiskSinceItWasOpenedIsRefused(): void
+    public function testAMoveOnATreeFileThatChangedSinceThePanelOpenedIsRefused(): void
     {
         $opened = $this->treeFile();
         $edited = $opened . "# edited by hand\n";
         file_put_contents($this->site . self::TREE_FILE, $edited);
 
-        $response = $this->saveTree([['id' => self::HOME]], $opened);
+        $response = $this->move(self::TEAM, '', 0, $opened);
 
         $response->assertStatus(409);
+        $this->assertSame(['error' => lang('Content.structureConflict')], json_decode($response->getJSON(), true));
         $this->assertSame($edited, $this->treeFile());
         $this->assertSame([self::ABOUT, 0, '/about/team'], $this->placement(self::TEAM));
     }
 
-    public function testATreeFileThatDidntExistWhenOpenedCanBeCreatedButNotOverwrittenBehindTheEditorsBack(): void
+    public function testATreeFileThatDidntExistWhenOpenedCanBeCreatedButNotOverwrittenBehindThePanelsBack(): void
     {
         unlink($this->site . self::TREE_FILE);
         $this->reindex();
 
-        $this->saveTree([['id' => self::TEAM, 'children' => [['id' => self::HOME]]]], '')->assertRedirect();
+        $this->move(self::HOME, self::TEAM, 0, '')->assertOK();
         $this->assertFileExists($this->site . self::TREE_FILE);
         $this->assertSame('/team/home', $this->placement(self::HOME)[2]);
 
-        $this->saveTree([['id' => self::HOME]], '')->assertStatus(409);
+        $this->move(self::HOME, '', 0, '')->assertStatus(409);
         $this->assertSame('/team/home', $this->placement(self::HOME)[2]);
     }
 
-    public function testATreeWithAnEntryThatIsNotInTheCollectionIsRefused(): void
+    /**
+     * @param array{string, string, string} $move    the id, the parent and the position
+     * @param callable(self): void          $arrange
+     */
+    #[DataProvider('provideARefusedMoveChangesNothing')]
+    public function testARefusedMoveChangesNothing(array $move, callable $arrange, string $error): void
     {
+        $arrange($this);
         $before = $this->treeFile();
+        $rows   = (new ContentEntryModel())->withDeleted()->orderBy('id')->findAll();
 
-        $response = $this->saveTree([['id' => self::HOME], ['id' => '11111111-1111-4111-8111-111111111111']]);
+        $response = $this->move(...$move);
 
-        $this->assertFalse($response->isRedirect());
+        $response->assertStatus(422);
+        $this->assertStringContainsString($error, json_decode($response->getJSON(), true)['error']);
         $this->assertSame($before, $this->treeFile());
-    }
-
-    #[DataProvider('provideAMalformedPostedTreeIsRefused')]
-    public function testAMalformedPostedTreeIsRefused(string $posted): void
-    {
-        $before = $this->treeFile();
-
-        $response = $this->actingAs($this->admin)->post(route_to('content-structure', 'pages'), ['tree' => $posted, 'hash' => hash('sha256', $before)]);
-
-        $this->assertFalse($response->isRedirect());
-        $this->assertSame($before, $this->treeFile());
+        $this->assertSame($rows, (new ContentEntryModel())->withDeleted()->orderBy('id')->findAll());
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * @return iterable<string, array{array{string, string, string}, callable(self): void, string}>
      */
-    public static function provideAMalformedPostedTreeIsRefused(): iterable
+    public static function provideARefusedMoveChangesNothing(): iterable
     {
-        yield 'not json' => ['{'];
+        $none = static fn (self $test) => null;
 
-        yield 'not a list' => ['{"id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1"}'];
+        // The depth counts the root as 1: About > Team > Jobs > History is 4.
+        yield 'deeper than max_depth' => [[self::HISTORY, self::JOBS, '0'], static fn (self $test) => $test->useMaxDepth(3), 'max_depth of 3'];
 
-        yield 'a node with no id' => ['[{"children":[]}]'];
+        yield 'a URI of another collection' => [[self::CLASH, self::ABOUT, '0'], static fn (self $test) => $test->clashWithTheBlog(), 'the same URI'];
 
-        yield 'an id that is not a uuid' => ['[{"id":"home"}]'];
+        yield 'a live page under one in the trash' => [[self::HOME, self::HISTORY, '0'], static fn (self $test) => $test->trash(self::HISTORY), 'in the trash'];
 
-        yield 'children that is not a list' => ['[{"id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1","children":"x"}]'];
+        yield 'under itself' => [[self::ABOUT, self::ABOUT, '0'], $none, 'under itself'];
 
-        yield 'an entry twice' => ['[{"id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1"},{"id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1"}]'];
+        yield 'under a page below it' => [[self::ABOUT, self::JOBS, '0'], $none, 'under itself'];
+
+        yield 'a page of no entry' => [['11111111-1111-4111-8111-111111111111', '', '0'], $none, 'not in this collection'];
+
+        yield 'under a page of no entry' => [[self::HOME, '11111111-1111-4111-8111-111111111111', '0'], $none, 'not in this collection'];
+
+        yield 'a position that is not a number' => [[self::HOME, '', 'first'], $none, 'whole number'];
+
+        yield 'a negative position' => [[self::HOME, '', '-1'], $none, 'whole number'];
     }
 
-    public function testATreeThatGivesAnEntryAnotherCollectionsUriIsRefused(): void
+    public function testAMovePastTheLastSiblingGoesLast(): void
     {
-        $this->reindexBlogWith("route: /about/{slug}\n");
-        $extra = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1';
-        $this->writeFile('collections/pages/first-post.md', "---\nid: {$extra}\ntitle: Clash\n---\n");
-        $this->reindex();
-        $before = $this->treeFile();
+        $this->move(self::HOME, self::ABOUT, 99)->assertOK();
 
-        $response = $this->saveTree([
-            ['id' => self::HOME],
-            ['id' => self::ABOUT, 'children' => [['id' => $extra], ['id' => self::TEAM, 'children' => [['id' => self::JOBS]]], ['id' => self::HISTORY]]],
-        ]);
-
-        $this->assertFalse($response->isRedirect());
-        $this->assertSame($before, $this->treeFile());
-        $this->assertSame('/first-post', $this->placement($extra)[2]);
+        $this->assertSame([self::ABOUT, 2, '/about/home'], $this->placement(self::HOME));
     }
 
-    public function testASavedTreeLeavesNoTemporaryFilesBehind(): void
+    public function testAMoveLeavesNoTemporaryFilesBehind(): void
     {
-        $this->saveTree([['id' => self::HOME]]);
+        $this->move(self::HOME, '', 1)->assertOK();
 
         $this->assertSame(['pages.yaml'], array_values(array_diff(scandir($this->site . 'trees/collections'), ['.', '..'])));
     }
@@ -807,6 +757,17 @@ final class StructureTest extends ContentTestCase
         (new EntryStore($this->site))->trash(Collection::load($this->site, 'pages'), $id, 0);
     }
 
+    /**
+     * Routes the blog's posts under /about, and adds a page with the slug of the first post, which moving it under
+     * About would give the post's URI.
+     */
+    private function clashWithTheBlog(): void
+    {
+        $this->reindexBlogWith("route: /about/{slug}\n");
+        $this->writeFile('collections/pages/first-post.md', "---\nid: " . self::CLASH . "\ntitle: Clash\n---\n");
+        $this->reindex();
+    }
+
     private function useMaxDepth(int $depth): void
     {
         $this->writePages("route: /{slug}\nmax_depth: {$depth}\n");
@@ -831,19 +792,6 @@ final class StructureTest extends ContentTestCase
     private function treeFile(): string
     {
         return (string) file_get_contents($this->site . self::TREE_FILE);
-    }
-
-    /**
-     * Posts a tree the way the editor does.
-     *
-     * @param list<array<string, mixed>> $tree
-     */
-    private function saveTree(array $tree, ?string $openedOn = null): TestResponse
-    {
-        return $this->actingAs($this->admin)->post(route_to('content-structure', 'pages'), [
-            'tree' => json_encode($tree),
-            'hash' => Structure::hash($openedOn ?? $this->treeFile()),
-        ]);
     }
 
     /**

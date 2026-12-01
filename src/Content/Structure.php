@@ -11,7 +11,6 @@
 
 namespace Bonfire\Content;
 
-use JsonException;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 
@@ -54,28 +53,6 @@ final readonly class Structure
         }
 
         return self::fromData($data);
-    }
-
-    /**
-     * A tree posted by the editor, which names each entry once.
-     *
-     * @throws ContentException when the text isn't JSON for a nested list of entry ids
-     */
-    public static function fromJson(string $json): self
-    {
-        try {
-            $tree = self::fromData(json_decode($json, true, 512, JSON_THROW_ON_ERROR));
-        } catch (JsonException) {
-            throw new ContentException('The tree is not valid JSON.');
-        }
-
-        $ids = $tree->ids();
-
-        if (count($ids) !== count(array_unique($ids))) {
-            throw new ContentException('The tree names an entry more than once.');
-        }
-
-        return $tree;
     }
 
     /**

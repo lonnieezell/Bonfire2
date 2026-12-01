@@ -74,7 +74,7 @@ return [
     'structureHandle'   => 'Drag to move',
     'structureReload'   => 'Reload the structure',
     'structureEmpty'    => 'There are no entries to arrange yet.',
-    'structureConflict' => 'The tree file was changed after you opened it, so your changes were not saved. Reload the structure to see the other change, then make yours again.',
+    'structureConflict' => 'The pages were rearranged somewhere else after you opened this page, so your move was not saved. The pages now show as they are; make your move again.',
 
     // Navigation
     'navigation'              => 'menu',

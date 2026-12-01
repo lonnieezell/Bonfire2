@@ -78,11 +78,7 @@ final class RedirectsTest extends ContentTestCase
 
     public function testMovingAPageInTheAdminRecordsItsOldUriAndThoseOfThePagesBelowIt(): void
     {
-        $this->saveTree([
-            ['id' => self::HOME],
-            ['id' => self::ABOUT, 'children' => [['id' => self::HISTORY]]],
-            ['id' => self::TEAM, 'children' => [['id' => self::JOBS]]],
-        ]);
+        $this->move(self::TEAM, '', 2);
 
         $this->assertSame('/team', $this->uriOf(self::TEAM));
         $this->assertSame([
@@ -129,7 +125,8 @@ final class RedirectsTest extends ContentTestCase
 
     public function testTheRedirectAnswersWithoutAutoRoutingToHandWrittenRoutes(): void
     {
-        $this->saveTree([['id' => self::TEAM], ['id' => self::HOME], ['id' => self::ABOUT, 'children' => [['id' => self::HISTORY]]], ['id' => self::JOBS]]);
+        $this->move(self::TEAM, '', 0);
+        $this->move(self::JOBS, '', 3);
 
         $this->assertSame('/team', content()->redirectFor('/about/team'));
         $this->assertSame('/team', content()->redirectFor('about/team/'));
@@ -176,12 +173,8 @@ final class RedirectsTest extends ContentTestCase
 
     public function testMovingBackInTheAdminLeavesNoLoopEither(): void
     {
-        $tree = [['id' => self::HOME], ['id' => self::ABOUT, 'children' => [['id' => self::HISTORY]]], ['id' => self::TEAM, 'children' => [['id' => self::JOBS]]]];
-        $this->saveTree($tree);
-        $this->saveTree([
-            ['id' => self::HOME],
-            ['id' => self::ABOUT, 'children' => [['id' => self::TEAM, 'children' => [['id' => self::JOBS]]], ['id' => self::HISTORY]]],
-        ]);
+        $this->move(self::TEAM, '', 2);
+        $this->move(self::TEAM, self::ABOUT, 0);
 
         $this->assertSame([
             '/team'      => self::TEAM,
@@ -318,7 +311,7 @@ final class RedirectsTest extends ContentTestCase
     {
         file_put_contents($this->site . 'redirects.yaml', "/about: [\n");
 
-        $response = $this->saveTree([['id' => self::TEAM], ['id' => self::HOME], ['id' => self::ABOUT, 'children' => [['id' => self::HISTORY]]], ['id' => self::JOBS]]);
+        $response = $this->move(self::TEAM, '', 0);
 
         $response->assertStatus(422);
         $response->assertSee('old URIs could not be kept');
@@ -379,13 +372,15 @@ final class RedirectsTest extends ContentTestCase
     }
 
     /**
-     * @param list<array<string, mixed>> $tree
+     * Moves a page the way the collection panel does.
      */
-    private function saveTree(array $tree): TestResponse
+    private function move(string $id, string $parent, int $position): TestResponse
     {
-        return $this->actingAs($this->admin)->post(ADMIN_AREA . '/content/pages/structure', [
-            'tree' => json_encode($tree),
-            'hash' => Structure::hash((string) file_get_contents($this->site . self::TREE)),
+        return $this->actingAs($this->admin)->post(ADMIN_AREA . '/content/pages/structure/move', [
+            'id'       => $id,
+            'parent'   => $parent,
+            'position' => (string) $position,
+            'hash'     => Structure::hash((string) file_get_contents($this->site . self::TREE)),
         ]);
     }
 
