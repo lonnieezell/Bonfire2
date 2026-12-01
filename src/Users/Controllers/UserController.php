@@ -65,13 +65,13 @@ class UserController extends AdminController
         $isHtmx = $this->request->hasHeader('HX-Request');
 
         return $this->render($this->viewPrefix . ($isHtmx ? '_table' : 'list'), [
-            'headers' => [
+            'headers' => array_filter([
                 'user'        => lang('Users.headers.user'),
-                'username'    => lang('Users.headers.username'),
+                'username'    => config('Users')->hasUsername() ? lang('Users.headers.username') : null,
                 'groups'      => lang('Users.headers.groups'),
                 'status'      => lang('Users.headers.status'),
                 'last_active' => lang('Users.headers.last_active'),
-            ],
+            ]),
             'users'       => $userModel->paginate(setting('Site.perPage')),
             'pager'       => $userModel->pager,
             'search'      => $search,
@@ -166,8 +166,7 @@ class UserController extends AdminController
          *
          * @var array
          */
-        $rules = config('Users')->validation;
-        $rules = array_merge($rules, $user->validationRules('meta'));
+        $rules = array_merge(config('Users')->userRules(), $user->validationRules('meta'));
 
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());

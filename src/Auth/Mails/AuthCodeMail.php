@@ -112,7 +112,7 @@ abstract class AuthCodeMail extends Mailable
         $data = [
             'code'    => $this->code,
             'details' => array_filter(array_map(self::codeSpan(...), [
-                lang('Auth.username') . ':' => (string) $this->user->username,
+                lang('Users.name') . ':'    => $this->user->displayName(),
                 lang('Auth.emailIpAddress') => $this->ipAddress,
                 lang('Auth.emailDevice')    => $this->userAgent,
                 lang('Auth.emailDate')      => $this->date,

@@ -11,6 +11,15 @@ This holds the change history for Bonfire as we lead up to a 1.0 release. It's n
 `Config/Events.php` without overriding the controller. See
 [React when an admin adds or saves a user](../modules/users.md#react-when-an-admin-adds-or-saves-a-user).
 
+**Users: choose the name fields.** Set the new `$nameFields` and `$displayName` in `app/Config/Users.php` to give users
+a name of your own, such as a shared display name in a column your app adds, with the username optional. The user
+form, list, search, avatars, erasure, `bf:install` and the sign-in code emails follow them. With the defaults a few
+things change slightly: `bf:install` asks for the username before the first and last name, admin search results are
+sorted by username, the dashboard greets you by your full name, the sign-in code emails show a **Name** row in place of
+**Username**, and avatar initials for a user with a one-word name are its first two letters. If you set custom name
+fields and publish your own copy of the Admin theme, drop the Username header from your `Search/users.php` the way
+Bonfire's copy does. See [Choose the name fields](../modules/users.md#choose-the-name-fields).
+
 **Users: turn off deleting users.** Set the new `$allowDelete` to `false` in `app/Config/Users.php` for sites that only
 ban accounts. It removes the Delete action from the user list and keeps users out of the Recycler. Banning and erasing
 still work. See [Turn off deleting users](../modules/users.md#turn-off-deleting-users).

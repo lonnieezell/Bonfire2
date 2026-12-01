@@ -14,7 +14,7 @@ $selectable = $actionList->selectable(auth()->user());
                         <tr>
                             <?php if ($selectable) : ?>
                                 <td class="bf-select-cell">
-                                    <input type="checkbox" name="selects[]" value="<?= $user->id ?>" class="form-check-input" aria-label="<?= lang('Users.selectUser', [esc($user->username)]) ?>"
+                                    <input type="checkbox" name="selects[]" value="<?= $user->id ?>" class="form-check-input" aria-label="<?= lang('Users.selectUser', [esc($user->displayName())]) ?>"
                                         <?php if (! $actionList->selectable(auth()->user(), $user)) : ?>
                                             disabled
                                         <?php endif; ?>

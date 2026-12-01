@@ -39,27 +39,16 @@ $this->extend('master') ?>
                         <p class="text-danger"><?= error('email') ?></p>
                     <?php endif ?>
                 </div>
-                <div class="form-group">
-                    <label for="username" class="form-label"><?= lang('Users.username') ?></label>
-                    <input type="text" name="username" id="username" class="form-control" autocomplete="username" value="<?= esc(old('username', $user->username ?? '')) ?>">
-                    <?php if (has_error('username')) : ?>
-                        <p class="text-danger"><?= error('username') ?></p>
-                    <?php endif ?>
-                </div>
-                <div class="form-group">
-                    <label for="first_name" class="form-label"><?= lang('Users.firstName') ?></label>
-                    <input type="text" name="first_name" id="first_name" class="form-control" autocomplete="given-name" value="<?= esc(old('first_name', $user->first_name ?? '')) ?>">
-                    <?php if (has_error('first_name')) : ?>
-                        <p class="text-danger"><?= error('first_name') ?></p>
-                    <?php endif ?>
-                </div>
-                <div class="form-group">
-                    <label for="last_name" class="form-label"><?= lang('Users.lastName') ?></label>
-                    <input type="text" name="last_name" id="last_name" class="form-control" autocomplete="family-name" value="<?= esc(old('last_name', $user->last_name ?? '')) ?>">
-                    <?php if (has_error('last_name')) : ?>
-                        <p class="text-danger"><?= error('last_name') ?></p>
-                    <?php endif ?>
-                </div>
+                <?php $autocomplete = ['username' => 'username', 'first_name' => 'given-name', 'last_name' => 'family-name'] ?>
+                <?php foreach (config('Users')->nameFields as $field) : ?>
+                    <div class="form-group">
+                        <label for="<?= esc($field, 'attr') ?>" class="form-label"><?= esc(config('Users')->nameLabel($field)) ?></label>
+                        <input type="text" name="<?= esc($field, 'attr') ?>" id="<?= esc($field, 'attr') ?>" class="form-control" autocomplete="<?= $autocomplete[$field] ?? 'off' ?>" value="<?= esc(old($field, $user->{$field} ?? '')) ?>">
+                        <?php if (has_error($field)) : ?>
+                            <p class="text-danger"><?= error($field) ?></p>
+                        <?php endif ?>
+                    </div>
+                <?php endforeach ?>
             </div>
         </div>
     </x-admin-box>

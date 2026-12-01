@@ -8,6 +8,7 @@ use Bonfire\Privacy\PersonalData;
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
 use Bonfire\Users\UserPersonalData;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Shield\Models\LoginModel;
 use CodeIgniter\Shield\Models\RememberModel;
@@ -79,6 +80,23 @@ final class UserErasureTest extends TestCase
         $this->assertNotNull($row['deleted_at']);
         $this->assertNotNull($row['erased_at']);
         $this->assertFileDoesNotExist($this->dir . '/jo.png');
+    }
+
+    public function testBlanksACustomNameField(): void
+    {
+        config('Users')->nameFields = ['display_name'];
+        $this->db->table('users')->where('id', $this->user->id)->update(['display_name' => 'Jo Doe']);
+
+        try {
+            $this->data->erase($this->user);
+        } finally {
+            Factories::reset('config');
+        }
+
+        $row = $this->db->table('users')->where('id', $this->user->id)->get()->getRowArray();
+        $this->assertNull($row['display_name']);
+        $this->assertNull($row['first_name']);
+        $this->assertSame('deleted-user-' . $this->user->id, $row['username']);
     }
 
     public function testRemovesWhatIdentifiesTheUser(): void

@@ -30,7 +30,8 @@ The list shows 15 users per page by default. There's no field for this in the ad
 You need the `users.create` permission.
 
 1. Click **New User** above the list.
-2. Fill in the email address and username. First and last name are optional.
+2. Fill in the email address and username. First and last name are optional. A developer can
+   [change these name fields](#choose-the-name-fields).
 3. Pick the user's groups, and upload an avatar if you like.
 4. Click **Save User**.
 
@@ -123,6 +124,59 @@ Then:
   identity, with a long random password nobody is shown, so your sign-in method can find them.
 
 It doesn't change Shield's own login, registration or password reset pages, or remove passwords users already have.
+
+### Choose the name fields
+
+By default a user has a required, unique username plus an optional first and last name. If your users have a
+different kind of name, such as one display name that two people may share, set `$nameFields` and `$displayName` in
+`app/Config/Users.php`.
+
+`$nameFields` lists the `users` columns that hold a user's name, in the order the user form shows them. Each one's
+label and rules come from its entry in `$validation`. It can name a column your app added with its own migration:
+
+```php
+public $nameFields = ['display_name'];
+
+public $displayName = ['{display_name}'];
+
+public $validation = [
+    // ...the id, email and groups.* rules from Bonfire's Users config
+    'display_name' => [
+        'label' => 'Display Name',
+        'rules' => 'required|string|max_length[255]',
+    ],
+];
+```
+
+`$displayName` is a list of templates with `{column}` placeholders. A user's name is the first one that isn't empty.
+The default, `['{first_name} {last_name}', '{username}']`, shows the full name, or the username when there's none.
+If you switch an existing site, users saved before have an empty new column, so keep the old templates as fallbacks:
+`['{display_name}', '{first_name} {last_name}', '{username}']`.
+The user list, search results, admin header, breadcrumbs, dashboard widgets, avatar initials and the sign-in code
+emails all show this name.
+
+With the example above:
+
+- the user form asks for a display name and nothing else, and the user list has no Username column
+- the username isn't asked for or checked, and new users are stored without one
+- the user list's search box and the admin search match the display name and the email
+- `php spark bf:install --continue` asks for the email, the display name and then the password
+- erasing a user blanks the display name along with their other personal data
+
+!!! note
+    Shield signs people in by email. If your app lets them sign in by username, keep `'username'` in
+    `$nameFields`, or new users won't have one.
+
+Shield's password validators check that a password isn't too close to the user's personal details. Add your own name
+column to `$personalFields` in `app/Config/Auth.php` so they check it too:
+
+```php
+public array $personalFields = ['display_name'];
+```
+
+Bonfire doesn't create your name column: add it with a migration of your own, and make it nullable, since erasing a
+user sets it to `NULL`. The public registration page isn't affected: it still asks for a username, which isn't saved
+unless `'username'` is a name field.
 
 ## Delete users
 
@@ -237,7 +291,7 @@ length.
 
 | Setting | What it does |
 | --- | --- |
-| Initials from | What avatar initials are made from when there's no image: **Full Name** (first and last initial, or the first two letters of the username if there's no first name) or **Username** (its first two letters). |
+| Initials from | What avatar initials are made from when there's no image: **Full Name** (the first letters of the first two words of the user's [display name](#choose-the-name-fields), or its first two letters when it's one word) or **Username** (its first two letters, or the display name's initials when the user has no username). |
 | Use Gravatar | Shows a user's [Gravatar](https://gravatar.com) when they haven't uploaded an avatar. |
 | Gravatar default style | The picture Gravatar shows for addresses without one, such as *mystery person* or *identicon*. Shown when **Use Gravatar** is on. |
 | Downsize on upload | Shrinks uploaded avatars that are bigger than **Max dimensions**. |

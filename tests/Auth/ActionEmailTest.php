@@ -89,7 +89,8 @@ final class ActionEmailTest extends TestCase
     {
         $this->useActionAndFrom('login', Email2FA::class);
 
-        $this->createUser(['username' => 'freddy101', 'email' => 'fred@example.com', 'password' => 'secret123abc!@']);
+        // No first or last name, so the mail's display name is the username.
+        $this->createUser(['username' => 'freddy101', 'first_name' => null, 'last_name' => null, 'email' => 'fred@example.com', 'password' => 'secret123abc!@']);
 
         $this->post(route_to('login'), ['email' => 'fred@example.com', 'password' => 'secret123abc!@'])->assertRedirect();
 
@@ -123,7 +124,8 @@ final class ActionEmailTest extends TestCase
         $this->useActionAndFrom($type, $actionClass);
 
         /** @var User $user */
-        $user = fake(UserModel::class, ['username' => 'freddy101']);
+        // No first or last name, so the mail's display name is the username.
+        $user = fake(UserModel::class, ['username' => 'freddy101', 'first_name' => null, 'last_name' => null]);
         $user->createEmailIdentity(['email' => 'fred@example.com', 'password' => 'secret123abc!@']);
 
         /** @var Session $authenticator */

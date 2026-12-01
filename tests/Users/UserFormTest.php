@@ -30,6 +30,13 @@ final class UserFormTest extends TestCase
         setting('Auth.actions', ['login' => null, 'register' => null]);
     }
 
+    protected function tearDown(): void
+    {
+        Factories::reset('config');
+
+        parent::tearDown();
+    }
+
     /**
      * @throws Exception
      * @throws RedirectException
@@ -70,6 +77,30 @@ final class UserFormTest extends TestCase
             'first_name' => 'Fred',
             'last_name'  => 'Flintstone',
         ]);
+    }
+
+    public function testACustomNameFieldIsSavedAndTheUsernameLeftNull(): void
+    {
+        config('Users')->nameFields                 = ['display_name'];
+        config('Users')->validation['display_name'] = ['label' => 'Display Name', 'rules' => 'required|string'];
+
+        foreach (['sam@example.com', 'sam.other@example.com'] as $email) {
+            $this->actingAs($this->user)
+                ->post('/admin/users/save', [
+                    'email'        => $email,
+                    'display_name' => 'Sam',
+                    // Not a name field, so it isn't saved.
+                    'username'   => 'sneaky',
+                    'first_name' => 'Sneaky',
+                    'groups'     => ['beta'],
+                ])
+                ->assertRedirect();
+        }
+
+        $rows = $this->db->table('users')->where('display_name', 'Sam')->get()->getResultArray();
+        $this->assertCount(2, $rows);
+        $this->assertSame([null, null], array_column($rows, 'username'));
+        $this->assertSame([null, null], array_column($rows, 'first_name'));
     }
 
     public function testIssue887AnAdminPostWithoutACsrfTokenIsRejected(): void

@@ -75,6 +75,31 @@ class Users extends BaseConfig
 
     /**
      * --------------------------------------------------------------------------
+     * Name Fields
+     * --------------------------------------------------------------------------
+     * The `users` columns that hold a user's name, in the order the user form
+     * shows them. Each one's label and rules come from its $validation entry.
+     * A column the app added with its own migration works too. Without
+     * 'username' here, the username isn't asked for and is stored as NULL,
+     * so keep it when people sign in by username.
+     *
+     * @var list<string>
+     */
+    public $nameFields = ['username', 'first_name', 'last_name'];
+
+    /**
+     * --------------------------------------------------------------------------
+     * Display Name
+     * --------------------------------------------------------------------------
+     * How a user's name is shown, as templates with {column} placeholders.
+     * The first one that isn't empty is used.
+     *
+     * @var list<string>
+     */
+    public $displayName = ['{first_name} {last_name}', '{username}'];
+
+    /**
+     * --------------------------------------------------------------------------
      * User Fields
      * --------------------------------------------------------------------------
      * Validation rules used when saving a user.
@@ -93,13 +118,13 @@ class Users extends BaseConfig
             ],
         ],
         'username' => [
-            'label' => 'Username', 'rules' => 'required|string|is_unique[users.username,id,{id}]',
+            'label' => 'Users.username', 'rules' => 'required|string|is_unique[users.username,id,{id}]',
         ],
         'first_name' => [
-            'label' => 'First Name', 'rules' => 'permit_empty|string|min_length[3]',
+            'label' => 'Users.firstName', 'rules' => 'permit_empty|string|min_length[3]',
         ],
         'last_name' => [
-            'label' => 'Last Name', 'rules' => 'permit_empty|string|min_length[3]',
+            'label' => 'Users.lastName', 'rules' => 'permit_empty|string|min_length[3]',
         ],
         'groups.*' => [
             'label' => 'Groups',
@@ -178,4 +203,31 @@ class Users extends BaseConfig
      * Routes read it before settings can be, so set it here, not with setting().
      */
     public $managePasswords = true;
+
+    /**
+     * Whether users have a username: it's one of the name fields.
+     */
+    public function hasUsername(): bool
+    {
+        return in_array('username', $this->nameFields, true);
+    }
+
+    /**
+     * A name field's label, from its $validation entry.
+     */
+    public function nameLabel(string $field): string
+    {
+        return lang($this->validation[$field]['label'] ?? $field);
+    }
+
+    /**
+     * The $validation rules for saving a user, without those for
+     * Bonfire's name columns that aren't name fields.
+     */
+    public function userRules(): array
+    {
+        $unused = array_diff(['username', 'first_name', 'last_name'], $this->nameFields);
+
+        return array_diff_key($this->validation, array_flip($unused));
+    }
 }

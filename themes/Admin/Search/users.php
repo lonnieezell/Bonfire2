@@ -1,12 +1,12 @@
 <div class="table-responsive">
     <table class="table table-hover bf-table">
-        <?= $this->setData(['headers' => [
+        <?= $this->setData(['headers' => array_filter([
             'user'        => lang('Users.headers.user'),
-            'username'    => lang('Bonfire.username'),
+            'username'    => config('Users')->hasUsername() ? lang('Bonfire.username') : null,
             'groups'      => lang('Bonfire.groups'),
             'status'      => lang('Users.headers.status'),
             'last_active' => lang('Bonfire.lastActive'),
-        ]])->include('_table_head') ?>
+        ])])->include('_table_head') ?>
         <tbody>
         <?php service('actions')->for('users')->showing($rows) ?>
         <?php foreach ($rows as $user) : ?>

@@ -3,6 +3,7 @@
 namespace Tests\Users;
 
 use Bonfire\Users\SearchProvider;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Tests\Support\TestCase;
 
@@ -22,6 +23,13 @@ final class SearchProviderTest extends TestCase
         parent::setUp();
 
         $this->provider = new SearchProvider();
+    }
+
+    protected function tearDown(): void
+    {
+        Factories::reset('config');
+
+        parent::tearDown();
     }
 
     public function testSearchNoUsers()
@@ -81,6 +89,19 @@ final class SearchProviderTest extends TestCase
         $this->createUser(['first_name' => 'John', 'email' => 'john@example.com'])->saveMeta('blog', 'https://quokka.test');
 
         $this->assertCount(1, $this->provider->search('quokka'));
+    }
+
+    public function testSearchMatchesACustomNameFieldAndSortsByIt(): void
+    {
+        config('Users')->nameFields  = ['display_name'];
+        config('Users')->displayName = ['{display_name}'];
+        $this->createUser(['display_name' => 'Countess Zoe', 'email' => 'zoe@example.com']);
+        $this->createUser(['display_name' => 'Countess Abby', 'email' => 'abby@example.com']);
+        $this->createUser(['display_name' => 'Duchess Ann', 'email' => 'ann@example.com']);
+
+        $result = $this->provider->search('Count');
+
+        $this->assertSame(['Countess Abby', 'Countess Zoe'], array_map(static fn ($user) => $user->displayName(), $result));
     }
 
     public function testResourceUrl()

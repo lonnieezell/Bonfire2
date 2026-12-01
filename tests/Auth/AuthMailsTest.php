@@ -190,6 +190,21 @@ final class AuthMailsTest extends TestCase
      * @param class-string<AuthCodeMail> $class
      */
     #[DataProvider('mails')]
+    public function testTheMarkdownVersionNamesTheUserByTheirDisplayName(string $class): void
+    {
+        config('Users')->displayName = ['{display_name}'];
+        $user                        = new User(['username' => 'freddy101', 'display_name' => 'Fred Stone', 'email' => 'fred@example.com']);
+
+        $email = (new $class($user, '654321', '10.0.0.9', 'Test Agent', '2026-11-02 10:00:00'))->render();
+
+        $this->assertStringContainsString('Fred Stone', (string) $email->textBody);
+        $this->assertStringNotContainsString('freddy101', (string) $email->textBody);
+    }
+
+    /**
+     * @param class-string<AuthCodeMail> $class
+     */
+    #[DataProvider('mails')]
     public function testANewInstallSendsTheBrandedMarkdownVersion(string $class): void
     {
         setting('Site.siteName', 'Acme Inc');

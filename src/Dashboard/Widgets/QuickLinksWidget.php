@@ -74,7 +74,7 @@ class QuickLinksWidget implements DashboardWidget
     {
         $now  = Time::now();
         $user = auth()->user();
-        $name = $user->first_name ?: $user->username;
+        $name = $user->displayName();
 
         $greeting = match (true) {
             $now->getHour() < 12 => 'goodMorning',

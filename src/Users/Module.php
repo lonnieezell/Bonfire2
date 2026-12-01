@@ -52,7 +52,7 @@ class Module extends BaseModule
         // Everything that deletes users, or shows deleted ones. Config\Users::$allowDelete turns it off.
         if (setting('Users.allowDelete') ?? true) {
             service('recycler')->register('users', 'Users', UserModel::class, [
-                'username', 'first_name', 'last_name', 'email',
+                ...config('Users')->nameFields, 'email',
             ]);
 
             service('actions')->for('users')->add(new DeleteUsers());
