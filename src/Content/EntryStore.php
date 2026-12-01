@@ -448,12 +448,11 @@ final readonly class EntryStore
             throw new ContentException('The parent is in the trash.');
         }
 
-        $tree = $tree->arrange(array_column($rows, 'slug', 'id'));
-
-        // The depth counts the root as 1.
+        // The level the entry lands at, where those at the root are 1. Pages in the trash don't count, as the URI skips them.
+        $live  = $tree->arrange(self::liveSlugs($rows));
         $depth = 1;
 
-        for ($above = $parentId; $above !== null; $above = $tree->parentOf($above)) {
+        for ($above = $parentId; $above !== null; $above = $live->parentOf($above)) {
             $depth++;
         }
 
@@ -461,7 +460,7 @@ final readonly class EntryStore
             throw new ContentException("Under this parent the entry would be deeper than the collection's max_depth of {$collection->maxDepth}.");
         }
 
-        return $tree;
+        return $tree->arrange(array_column($rows, 'slug', 'id'));
     }
 
     /**

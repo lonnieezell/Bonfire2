@@ -472,12 +472,32 @@ final class StructureTest extends ContentTestCase
 
         $this->actingAs($this->admin)->post(route_to('content-new', 'pages'), [
             'blueprint' => 'page',
-            'parent'    => self::TEAM,
-            'fields'    => ['title' => 'Contact'],
+            // An id is found whatever its case.
+            'parent' => strtoupper(self::TEAM),
+            'fields' => ['title' => 'Contact'],
         ])->assertRedirect();
 
         $row = (new ContentEntryModel())->where('slug', 'contact')->first();
         $this->assertSame([self::TEAM, 1, '/about/team/contact'], $this->placement($row['id']));
+    }
+
+    public function testATrashedPageAboveTheParentDoesntCountTowardsMaxDepth(): void
+    {
+        $this->useMaxDepth(3);
+        $this->trash(self::HISTORY);
+
+        // Only a tree edited by hand puts a live page under one in the trash.
+        $this->writeTree([['id' => self::HOME], ['id' => self::ABOUT, 'children' => [['id' => self::HISTORY, 'children' => [['id' => self::JOBS]]], ['id' => self::TEAM]]]]);
+        $this->reindex();
+
+        $this->actingAs($this->admin)->post(route_to('content-new', 'pages'), [
+            'blueprint' => 'page',
+            'parent'    => self::JOBS,
+            'fields'    => ['title' => 'Contact'],
+        ])->assertRedirect();
+
+        $row = (new ContentEntryModel())->where('slug', 'contact')->first();
+        $this->assertSame([self::JOBS, 0, '/about/jobs/contact'], $this->placement($row['id']));
     }
 
     /**
