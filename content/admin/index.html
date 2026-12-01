@@ -1615,6 +1615,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-collection-panel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The collection panel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#search" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3199,6 +3210,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-collection-panel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The collection panel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#search" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3486,6 +3508,21 @@ back to the dashboard with a "not authorized" message.</p>
 <p>The list shows each entry's title, status and date, a page at a time. It reads the index, so run
 <code>php spark content:reindex</code> first if you have files that were not saved through the admin. In development the index
 <a href="../the_index/#in-development">catches up with your files by itself</a>.</p>
+<h2 id="the-collection-panel">The collection panel</h2>
+<p>The list, the new-entry form and the edit form all have a panel beside them with every entry in the collection, so any
+entry is one click away:</p>
+<ul>
+<li>A <a href="../structure/">structured collection</a> shows its tree, nested as the tree editor has it. Pages in the trash keep their
+  place but stay hidden until you click <strong>Show trashed</strong>. A live page under a hidden one still shows, moved out to the
+  hidden page's level.</li>
+<li>Any other collection shows its entries in the collection's sort order, one per line. Trashed entries are left out.</li>
+</ul>
+<p>Each row shows the entry's title and a <strong>Draft</strong> marker if it isn't published. The entry you're editing is highlighted.
+Type in the filter box at the top to narrow the rows by title. In a tree, the pages above a match stay in view, apart from trashed ones while they're hidden.</p>
+<p>The panel scrolls on its own, apart from the page. On a narrow screen it folds into a button above the page; tap it to
+open the panel. Anyone with <code>content.access</code> sees it. The titles link to the edit forms only for users with
+<code>content.edit</code>. The panel only shows entries. To move pages around, use the tree editor.</p>
+<p>The panel reads only the title, status and slug of each entry from the index, the same as <a href="#the-list">the list</a>.</p>
 <h2 id="search">Search</h2>
 <p>Entries show up in the admin's search box, under <strong>Content</strong>. The search matches the term anywhere in an entry's title,
 body or blocks, ignoring case, and lists the entry's title, collection and status. The body and blocks are searched as
