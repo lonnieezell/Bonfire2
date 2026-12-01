@@ -75,6 +75,31 @@ class Users extends BaseConfig
 
     /**
      * --------------------------------------------------------------------------
+     * Name Fields
+     * --------------------------------------------------------------------------
+     * The `users` columns that hold a user's name, in the order the user form
+     * shows them. Each one's label and rules come from its $validation entry.
+     * A column the app added with its own migration works too. Without
+     * 'username' here, the username isn't asked for and is stored as NULL,
+     * so keep it when people sign in by username.
+     *
+     * @var list<string>
+     */
+    public $nameFields = ['username', 'first_name', 'last_name'];
+
+    /**
+     * --------------------------------------------------------------------------
+     * Display Name
+     * --------------------------------------------------------------------------
+     * How a user's name is shown, as templates with {column} placeholders.
+     * The first one that isn't empty is used.
+     *
+     * @var list<string>
+     */
+    public $displayName = ['{first_name} {last_name}', '{username}'];
+
+    /**
+     * --------------------------------------------------------------------------
      * User Fields
      * --------------------------------------------------------------------------
      * Validation rules used when saving a user.

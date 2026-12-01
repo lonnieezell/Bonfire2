@@ -91,11 +91,19 @@ class User extends ShieldUser
     }
 
     /**
-     * The name to show for the user: their full name, or their username when they have none.
+     * The name to show for the user: the first of the Users::$displayName templates that isn't empty.
      */
     public function displayName(): string
     {
-        return $this->name() ?: (string) $this->username;
+        foreach (config('Users')->displayName as $template) {
+            $name = trim(preg_replace_callback('/\{(\w+)\}/', fn (array $match): string => (string) $this->{$match[1]}, $template));
+
+            if ($name !== '') {
+                return $name;
+            }
+        }
+
+        return '';
     }
 
     /**
