@@ -52,14 +52,6 @@ final readonly class Structure
             throw new ContentException("Invalid YAML: {$e->getMessage()}", 0, $e);
         }
 
-        return self::fromData($data);
-    }
-
-    /**
-     * @throws ContentException when it isn't a nested list of entries, each `id` a UUID and optionally `children`
-     */
-    private static function fromData(mixed $data): self
-    {
         return new self(self::nodes($data));
     }
 
@@ -102,7 +94,7 @@ final readonly class Structure
      */
     public function withChild(string $parent, string $id): self
     {
-        return new self(self::appendTo($this->nodes, $parent, $id));
+        return new self(self::insertUnder($this->nodes, $parent, PHP_INT_MAX, ['id' => $id, 'children' => []]));
     }
 
     /**
@@ -110,18 +102,32 @@ final readonly class Structure
      *
      * @param int $position where it goes among its new siblings, from 0. Past the last one, it goes last.
      *
-     * @throws ContentException when the tree doesn't name the entry or the parent, or the parent is below the entry
+     * @throws ContentException when the position is negative, the tree doesn't name the entry or the parent, or the
+     *                          parent is the entry or below it
      */
     public function withMove(string $id, ?string $parent, int $position): self
     {
+        if ($position < 0) {
+            throw new ContentException('The position must be a whole number from 0.');
+        }
+
         $node = self::locate($this->nodes, $id, null)['node'] ?? null;
 
         if ($node === null) {
             throw new ContentException('The page to move is not in this collection.');
         }
 
-        if ($parent !== null && ($parent === $id || in_array($parent, $this->below($id), true))) {
-            throw new ContentException('A page can\'t go under itself.');
+        if ($parent !== null) {
+            $below = [];
+            self::collectIds($node['children'], $below);
+
+            if ($parent === $id || in_array($parent, $below, true)) {
+                throw new ContentException('A page can\'t go under itself.');
+            }
+
+            if (self::locate($this->nodes, $parent, null) === null) {
+                throw new ContentException('The page to move it under is not in this collection.');
+            }
         }
 
         $nodes = self::without($this->nodes, $id);
@@ -130,10 +136,6 @@ final readonly class Structure
             array_splice($nodes, $position, 0, [$node]);
 
             return new self($nodes);
-        }
-
-        if (self::locate($nodes, $parent, null) === null) {
-            throw new ContentException('The page to move it under is not in this collection.');
         }
 
         return new self(self::insertUnder($nodes, $parent, $position, $node));
@@ -170,24 +172,6 @@ final readonly class Structure
                 array_splice($nodes[$i]['children'], $position, 0, [$node]);
             } else {
                 $nodes[$i]['children'] = self::insertUnder($sibling['children'], $parent, $position, $node);
-            }
-        }
-
-        return $nodes;
-    }
-
-    /**
-     * @param list<array{id: string, children: list<mixed>}> $nodes
-     *
-     * @return list<array{id: string, children: list<mixed>}>
-     */
-    private static function appendTo(array $nodes, string $parent, string $id): array
-    {
-        foreach ($nodes as $i => $node) {
-            if ($node['id'] === $parent) {
-                $nodes[$i]['children'][] = ['id' => $id, 'children' => []];
-            } else {
-                $nodes[$i]['children'] = self::appendTo($node['children'], $parent, $id);
             }
         }
 

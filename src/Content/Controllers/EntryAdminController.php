@@ -98,16 +98,12 @@ class EntryAdminController extends AdminController
         $post       = $this->request->getPost();
         $id         = is_string($post['id'] ?? null) ? $post['id'] : '';
         $parent     = is_string($post['parent'] ?? null) && $post['parent'] !== '' ? $post['parent'] : null;
-        $position   = is_string($post['position'] ?? null) && ctype_digit($post['position']) ? (int) $post['position'] : null;
-        $hash       = is_string($post['hash'] ?? null) ? $post['hash'] : '';
+        // Anything but a whole number is refused as a negative one.
+        $position = filter_var($post['position'] ?? null, FILTER_VALIDATE_INT, ['options' => ['default' => -1]]);
+        $hash     = is_string($post['hash'] ?? null) ? $post['hash'] : '';
 
         try {
-            if ($position === null) {
-                throw new ContentException('The position must be a whole number from 0.');
-            }
-
-            $tree = $this->readTree($collection)[0]->arrange(array_column($this->panelEntries($collection), 'slug', 'id'));
-            $hash = $this->entryStore()->saveTree($collection, $tree->withMove($id, $parent, $position), $hash);
+            $hash = $this->entryStore()->move($collection, $id, $parent, $position, $hash);
         } catch (SaveConflictException) {
             // The panel reloads, and shows this then.
             session()->setFlashdata('error', lang('Content.structureConflict'));
@@ -480,7 +476,9 @@ class EntryAdminController extends AdminController
         $notice = null;
 
         if ($collection->structure) {
-            $entries                = $this->panelEntries($collection);
+            // In id order, so that pages the tree file doesn't name go last in the order the index gives them. EntryStore::move()
+            // counts positions in the same order.
+            $entries                = array_column($this->titles($collection, true)->orderBy('id')->findAll(), null, 'id');
             [$tree, $hash, $notice] = $this->readTree($collection);
             $nodes                  = $tree->arrange(array_column($entries, 'slug', 'id'))->nodes;
         } else {
@@ -505,21 +503,10 @@ class EntryAdminController extends AdminController
             'canEdit'    => auth()->user()->can('content.edit'),
             'canDelete'  => $canDelete,
             'canArrange' => $canArrange,
-            'hash'       => $canArrange ? $hash : '',
-            'notice'     => $canArrange ? $notice : null,
+            'hash'       => $hash,
+            'notice'     => $notice,
             'below'      => $canDelete ? $this->entryStore()->descendantCounts($collection, $live) : [],
         ];
-    }
-
-    /**
-     * Every entry of a structured collection, trashed ones too, in id order, so that pages the tree file doesn't name
-     * go last in the order the index gives them. The panel shows them in this order, and a move counts positions in it.
-     *
-     * @return array<string, array<string, mixed>> by id
-     */
-    private function panelEntries(Collection $collection): array
-    {
-        return array_column($this->titles($collection, true)->orderBy('id')->findAll(), null, 'id');
     }
 
     /**

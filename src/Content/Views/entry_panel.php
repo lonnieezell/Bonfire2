@@ -53,8 +53,7 @@
         const notice = document.querySelector('[data-entry-panel] [data-panel-notice]');
         let saving = Promise.resolve();
 
-        // SortableJS comes after the page's scripts. Without it (a blocked CDN) pages can't be dragged.
-        if (! root || typeof Sortable === 'undefined') {
+        if (! root) {
             return;
         }
 
@@ -91,20 +90,13 @@
             notice.hidden = false;
         };
 
-        for (const list of [root, ...root.querySelectorAll('[data-children]')]) {
-            Sortable.create(list, {
-                group: 'bf-content-panel',
-                handle: '[data-handle]',
-                animation: 150,
-                fallbackOnBody: true,
-                swapThreshold: 0.65,
-                onEnd: (event) => {
-                    if (event.from !== event.to || event.oldIndex !== event.newIndex) {
-                        saving = saving.then(() => save(event));
-                    }
-                },
-            });
-        }
+        // SortableJS comes after the page's scripts, so this waits for DOMContentLoaded.
+        bfTreeSortable(root, (event) => {
+            if (event.from !== event.to || event.oldIndex !== event.newIndex) {
+                saving = saving.then(() => save(event));
+            }
+        });
     });
 </script>
+<?= view('Bonfire\Content\Views\tree_sortable', [], ['saveData' => false]) ?>
 <?php endif ?>

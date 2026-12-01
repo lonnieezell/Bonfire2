@@ -181,33 +181,70 @@ final readonly class EntryStore
      */
     public function saveTree(Collection $collection, Structure $tree, string $expectedHash): string
     {
-        if ($collection->maxDepth !== null && $tree->depth() > $collection->maxDepth) {
-            throw new ContentException("The tree is deeper than the collection's max_depth of {$collection->maxDepth}.");
-        }
+        return $this->files->locked($collection->handle, fn (): string => $this->writeTree($collection, $tree, $expectedHash, $this->rowsOf($collection)));
+    }
 
-        return $this->files->locked($collection->handle, function () use ($collection, $tree, $expectedHash): string {
-            if (! hash_equals(Structure::hash(Structure::raw($this->root, $collection->handle)), $expectedHash)) {
-                throw new SaveConflictException('The tree file changed after you opened it.');
+    /**
+     * Moves one page, and those below it, in the tree as the collection panel shows it: every entry once, trashed ones
+     * in their place, and those the tree file doesn't name last, in id order. A tree file that can't be read is a flat
+     * list, which the move replaces. Then it saves the tree as saveTree() does.
+     *
+     * @param string|null $parent   the page to move it under, or null for the root
+     * @param int         $position where it goes among its new siblings, from 0
+     *
+     * @return string the hash of the tree file it wrote
+     *
+     * @throws ContentException      when the move is refused
+     * @throws SaveConflictException when the tree file has changed since the panel was opened
+     */
+    public function move(Collection $collection, string $id, ?string $parent, int $position, string $expectedHash): string
+    {
+        return $this->files->locked($collection->handle, function () use ($collection, $id, $parent, $position, $expectedHash): string {
+            try {
+                $tree = Structure::parse(Structure::raw($this->root, $collection->handle));
+            } catch (ContentException) {
+                $tree = new Structure([]);
             }
 
             $rows = $this->rowsOf($collection);
 
-            if (array_diff($tree->ids(), array_keys($rows)) !== []) {
-                throw new ContentException('The tree names an entry that is not in this collection.');
-            }
-
-            $trashed = array_keys(array_diff_key($rows, self::liveSlugs($rows)));
-
-            foreach ($trashed as $id) {
-                if (array_diff($tree->below($id), $trashed) !== []) {
-                    throw new ContentException('A live page can\'t go under a page in the trash.');
-                }
-            }
-
-            $this->arrangeTree($collection, $tree);
-
-            return Structure::hash(Structure::raw($this->root, $collection->handle));
+            return $this->writeTree($collection, $tree->arrange(array_column($rows, 'slug', 'id'))->withMove($id, $parent, $position), $expectedHash, $rows);
         });
+    }
+
+    /**
+     * Inside the collection's lock.
+     *
+     * @param array<string, array<string, mixed>> $rows from rowsOf()
+     *
+     * @throws ContentException
+     * @throws SaveConflictException
+     */
+    private function writeTree(Collection $collection, Structure $tree, string $expectedHash, array $rows): string
+    {
+        if (! hash_equals(Structure::hash(Structure::raw($this->root, $collection->handle)), $expectedHash)) {
+            throw new SaveConflictException('The tree file changed after you opened it.');
+        }
+
+        if ($collection->maxDepth !== null && $tree->depth() > $collection->maxDepth) {
+            throw new ContentException("The tree is deeper than the collection's max_depth of {$collection->maxDepth}.");
+        }
+
+        if (array_diff($tree->ids(), array_keys($rows)) !== []) {
+            throw new ContentException('The tree names an entry that is not in this collection.');
+        }
+
+        $trashed = array_keys(array_diff_key($rows, self::liveSlugs($rows)));
+
+        foreach ($trashed as $id) {
+            if (array_diff($tree->below($id), $trashed) !== []) {
+                throw new ContentException('A live page can\'t go under a page in the trash.');
+            }
+        }
+
+        $this->arrangeTree($collection, $tree);
+
+        return Structure::hash(Structure::raw($this->root, $collection->handle));
     }
 
     /**
