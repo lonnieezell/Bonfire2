@@ -101,6 +101,7 @@ final class UserFormTest extends TestCase
     public function testWithPasswordsUnmanagedChangePasswordIsNotFound(): void
     {
         $hash = $this->user->getEmailIdentity()->secret2;
+
         config('Users')->managePasswords = false;
         // The shared router keeps the routes it was built with.
         Services::resetSingle('routes');

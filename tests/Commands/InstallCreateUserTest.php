@@ -30,6 +30,7 @@ final class InstallCreateUserTest extends TestCase
     public function testWithPasswordsUnmanagedItCreatesASuperadminWithoutAskingForAPassword(): void
     {
         config('Users')->managePasswords = false;
+
         $io = new MockInputOutput();
         // Email, first name, last name, username. A fifth prompt would find no input and throw.
         $io->setInputs(['ada@example.com', 'Ada', 'Lovelace', 'ada']);
