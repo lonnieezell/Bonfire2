@@ -449,6 +449,22 @@ final class StructureTest extends ContentTestCase
         $this->assertSame(10, $this->reindex()->unchanged);
     }
 
+    public function testANewEntryOpenedUnderAParentGoesLastAmongItsChildren(): void
+    {
+        $form                      = $this->actingAs($this->admin)->get(route_to('content-new', 'pages') . '?parent=' . self::ABOUT);
+        $fields                    = $this->formFields($form->getBody(), url_to('content-new', 'pages'));
+        $fields['fields']['title'] = 'Contact';
+
+        $this->actingAs($this->admin)->post(route_to('content-new', 'pages'), $fields)->assertRedirect();
+
+        $row = (new ContentEntryModel())->where('slug', 'contact')->first();
+        $this->assertSame([self::ABOUT, 2, '/about/contact'], $this->placement($row['id']));
+
+        $tree = Yaml::parse($this->treeFile());
+        $this->assertSame(['id' => $row['id']], end($tree[1]['children']));
+        $this->assertSame(10, $this->reindex()->unchanged);
+    }
+
     public function testANewEntryWhenThereIsNoTreeFileCreatesOneWithEveryEntry(): void
     {
         unlink($this->site . self::TREE_FILE);

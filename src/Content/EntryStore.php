@@ -71,12 +71,14 @@ final readonly class EntryStore
      * Writes a new entry. A dated collection prefixes the file name with the date.
      *
      * @param array<string, mixed> $frontMatter without the id, which is made here
+     * @param string|null          $parentId    the entry of a structured collection to put it last under, rather than last at the root;
+     *                                          ignored for a collection without a structure
      *
      * @return array<string, int|string|null> the entry's index columns
      *
-     * @throws ContentException when the entry can't be indexed, or its file or URI is taken
+     * @throws ContentException when the entry can't be indexed, its file or URI is taken, or it can't go under the parent
      */
-    public function create(Collection $collection, string $slug, array $frontMatter, string $body, ?string $publishedAt): array
+    public function create(Collection $collection, string $slug, array $frontMatter, string $body, ?string $publishedAt, ?string $parentId = null): array
     {
         $prefix   = $collection->dated ? substr($publishedAt ?? date('Y-m-d'), 0, 10) . '.' : '';
         $filename = "{$prefix}{$slug}.md";
@@ -85,14 +87,14 @@ final readonly class EntryStore
         $raw    = self::serialise(['id' => ContentFiles::uuid(), ...$frontMatter], $body);
         $record = $this->record($collection, $raw, $path);
 
-        // The tree puts a new entry last at the root.
+        // Without a parent, the tree puts a new entry last at the root.
         if ($collection->structure) {
             $record['uri'] = $collection->uriFor((string) $record['slug']);
 
             Collection::assertUriFits($record['uri']);
         }
 
-        return $this->files->locked($collection->handle, function () use ($collection, $record, $raw, $path): array {
+        return $this->files->locked($collection->handle, function () use ($collection, $record, $raw, $path, $parentId): array {
             // The index may still hold a row for a file that was deleted outside the app, and two rows can't share a path.
             $holder = (new ContentEntryModel())->withDeleted()->select('deleted_at')->where('path', $path)->first();
 
@@ -106,6 +108,13 @@ final readonly class EntryStore
 
             // A tree file that can't be read is found before the entry is written, and is never overwritten here.
             $tree = $this->treeOf($collection);
+
+            if ($tree !== null && $parentId !== null) {
+                $tree   = $this->underParent($collection, $tree, strtolower($parentId), (string) $record['id']);
+                $record = array_replace($record, $tree->place($collection, self::liveSlugs($this->rowsOf($collection)) + [$record['id'] => $record['slug']])[$record['id']]);
+
+                Collection::assertUriFits($record['uri']);
+            }
 
             $this->assertUriFree($record);
             $this->files->write($path, $raw);
@@ -417,6 +426,39 @@ final readonly class EntryStore
         }
 
         return EntryParser::parse($collection, $raw, basename($path)) + ['path' => $path, 'mtime' => (int) @filemtime($this->root . $path)];
+    }
+
+    /**
+     * The tree with a new entry last under this parent.
+     *
+     * @throws ContentException when the parent isn't a live entry of the collection, or the entry would be deeper than `max_depth`
+     */
+    private function underParent(Collection $collection, Structure $tree, string $parentId, string $id): Structure
+    {
+        $rows = $this->rowsOf($collection);
+
+        if (! isset($rows[$parentId])) {
+            throw new ContentException('The parent is not an entry of this collection.');
+        }
+
+        if ($rows[$parentId]['deleted_at'] !== null) {
+            throw new ContentException('The parent is in the trash.');
+        }
+
+        $tree = $tree->arrange(array_column($rows, 'slug', 'id'));
+
+        // The depth counts the root as 1.
+        $depth = 1;
+
+        for ($above = $parentId; $above !== null; $above = $tree->parentOf($above)) {
+            $depth++;
+        }
+
+        if ($collection->maxDepth !== null && $depth > $collection->maxDepth) {
+            throw new ContentException("Under this parent the entry would be deeper than the collection's max_depth of {$collection->maxDepth}.");
+        }
+
+        return $tree->withChild($parentId, $id);
     }
 
     /**
