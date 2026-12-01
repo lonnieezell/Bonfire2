@@ -23,14 +23,22 @@ use Bonfire\Content\Models\ContentTermModel;
  *
  * Where the file is decides whether its entry is live or trashed. A file in `.trash/<handle>/` gives a trashed row,
  * with the path the file would have under `collections/`, and live files go first, so one can never push out the other.
+ *
+ * A live entry or term file with no `id` is given one outside production. See IdStamper.
  */
-final readonly class Indexer
+final class Indexer
 {
-    private string $root;
+    private readonly string $root;
+    private readonly bool $production;
+    private IdStamper $ids;
 
-    public function __construct(string $contentRoot)
+    /**
+     * @param bool|null $production whether a file with no id is reported instead of given one; the environment decides by default
+     */
+    public function __construct(string $contentRoot, ?bool $production = null)
     {
-        $this->root = rtrim($contentRoot, '/') . '/';
+        $this->root       = rtrim($contentRoot, '/') . '/';
+        $this->production = $production ?? ENVIRONMENT === 'production';
     }
 
     /**
@@ -42,6 +50,8 @@ final readonly class Indexer
         if (! is_dir($this->root . 'collections')) {
             return new ReindexResult(failure: "{$this->root} has no collections folder, so the index was left alone.");
         }
+
+        $this->ids = new IdStamper($this->root, $this->production, array_column((new ContentEntryModel())->select('id, path')->findAll(), 'id', 'path'));
 
         [$terms, $termErrors]             = $this->readTerms();
         [$records, $errors, $collections] = $this->readFiles();
@@ -109,7 +119,7 @@ final readonly class Indexer
             // Otherwise the failure fails every later transaction on this connection.
             $db->resetTransStatus();
 
-            return new ReindexResult(errors: $errors, failure: 'The index could not be written, so nothing was changed.');
+            return new ReindexResult(errors: $errors, failure: 'The index could not be written, so nothing was changed.', stamped: $this->ids->stamped);
         }
 
         try {
@@ -120,7 +130,7 @@ final readonly class Indexer
 
         PageCache::clear();
 
-        return new ReindexResult($added, $updated, count($stale), $unchanged, $errors);
+        return new ReindexResult($added, $updated, count($stale), $unchanged, $errors, stamped: $this->ids->stamped);
     }
 
     /**
@@ -158,7 +168,7 @@ final readonly class Indexer
 
             foreach ($this->filesIn("collections/{$collection->handle}", '.md') as $path) {
                 try {
-                    $record = $this->readEntry($collection, $path, $records);
+                    $record = $this->readEntry($collection, $path, $records, true);
 
                     // A structured collection's URIs come from the tree, which needs all its entries.
                     if (! $collection->structure) {
@@ -206,7 +216,7 @@ final readonly class Indexer
 
         foreach ($this->filesIn(".trash/{$collection->handle}", '.md') as $path) {
             try {
-                $record = $this->readEntry($collection, $path, $records);
+                $record = $this->readEntry($collection, $path, $records, false);
 
                 $records[$record['id']]     = ['path' => ContentFiles::livePath($path), 'deleted_at' => date('Y-m-d H:i:s', (int) $record['mtime'])] + $record;
                 $collections[$record['id']] = $collection;
@@ -324,7 +334,7 @@ final readonly class Indexer
             throw new ContentException('The path is longer than 255 characters.');
         }
 
-        $record = TermParser::parse($taxonomy, (string) file_get_contents($this->root . $path), basename($path));
+        $record = TermParser::parse($taxonomy, $this->ids->read($path, "taxonomy:{$taxonomy->handle}", ContentFiles::withTermId(...)), basename($path));
 
         if (isset($records[$record['id']])) {
             throw new ContentException("Its id is already used by {$records[$record['id']]['path']}.");
@@ -366,18 +376,24 @@ final readonly class Indexer
 
     /**
      * @param array<string, array<string, int|string|null>> $records the entries read so far, by id
+     * @param bool                                          $live    false for a file in the trash. The admin writes the id of
+     *                                                               every file it trashes, so one without is the author's to fix.
      *
      * @return array<string, int|string|null> the entry's index columns
      *
      * @throws ContentException when the file can't be indexed
      */
-    private function readEntry(Collection $collection, string $path, array $records): array
+    private function readEntry(Collection $collection, string $path, array $records, bool $live): array
     {
         if (strlen($path) > 255) {
             throw new ContentException('The path is longer than 255 characters.');
         }
 
-        $record = EntryParser::parse($collection, (string) file_get_contents($this->root . $path), basename($path));
+        $raw = $live
+            ? $this->ids->read($path, $collection->handle, ContentFiles::withId(...))
+            : (string) file_get_contents($this->root . $path);
+
+        $record = EntryParser::parse($collection, $raw, basename($path));
 
         if (isset($records[$record['id']])) {
             throw new ContentException("Its id is already used by {$records[$record['id']]['path']}.");

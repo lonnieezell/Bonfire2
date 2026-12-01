@@ -66,6 +66,7 @@ final class GettingStartedTest extends ContentTestCase
 
         $this->assertSame([], $result->errors);
         $this->assertSame(1, $result->added);
+        $this->assertSame(['collections/blog/2026-10-27.hello-world.md'], $result->stamped);
 
         // Step 5.
         $this->assertStringContainsString('public bool $autoRoute = true;', $this->block('php', 0));

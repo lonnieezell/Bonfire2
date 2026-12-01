@@ -19,6 +19,7 @@ final readonly class ReindexResult
     /**
      * @param array<string, string> $errors  why each file wasn't indexed, keyed by its path from the content root
      * @param string|null           $failure why the index wasn't changed at all, and the counts are therefore 0
+     * @param list<string>          $stamped the files that had no id and were given one, from the content root
      */
     public function __construct(
         public int $added = 0,
@@ -27,6 +28,7 @@ final readonly class ReindexResult
         public int $unchanged = 0,
         public array $errors = [],
         public ?string $failure = null,
+        public array $stamped = [],
     ) {
     }
 }

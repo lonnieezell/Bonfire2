@@ -40,6 +40,10 @@ final readonly class StaleCheck
             log_message('error', "Content: {$path}: {$error}");
         }
 
+        foreach ($result->stamped as $path) {
+            log_message('info', "Content: Gave an id to {$path}.");
+        }
+
         if ($result->failure !== null) {
             log_message('error', "Content: {$result->failure}");
 

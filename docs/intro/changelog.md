@@ -6,6 +6,12 @@ This holds the change history for Bonfire as we lead up to a 1.0 release. It's n
 
 ## 1 December 2026
 
+**Content: ids for hand-written files.** An entry or term file you write by hand no longer needs an `id`. The next
+reindex outside production, by `php spark content:reindex` or the automatic one in development, makes a UUID and writes
+it into the file as the first line of its front matter, leaving the rest as you wrote it. A Markdown file with no front
+matter gets one, and an indexed entry that lost its `id` line gets its old id back. `content:reindex` names each file it gave an id to, so you can commit it. In production a file with
+no id is still reported, and says to run the reindex in development. See [Entries](../content/collections.md#entries).
+
 **Content: a panel of the collection's entries.** A collection's list, new-entry and edit screens now show every entry
 of the collection in a panel beside the page. A structured collection shows its tree, and any other collection a flat
 list in its sort order. The entry you're editing is highlighted, and a filter box narrows the rows by title. The panel

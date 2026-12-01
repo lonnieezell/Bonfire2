@@ -24,6 +24,11 @@ use Symfony\Component\Yaml\Yaml;
  */
 final class EntryParser
 {
+    /**
+     * The front matter block at the top of an entry file. Group 1 is its YAML.
+     */
+    public const FRONT_MATTER = '/\A---[ \t]*\R(.*?)^---[ \t]*(?:\R|\z)/ms';
+
     private const DATETIME = 'Y-m-d H:i:s';
 
     /**
@@ -139,7 +144,7 @@ final class EntryParser
      */
     private static function split(string $raw): array
     {
-        if (preg_match('/\A---[ \t]*\R(.*?)^---[ \t]*(?:\R|\z)/ms', $raw, $matches) !== 1) {
+        if (preg_match(self::FRONT_MATTER, $raw, $matches) !== 1) {
             throw new ContentException('The file has no front matter block.');
         }
 
