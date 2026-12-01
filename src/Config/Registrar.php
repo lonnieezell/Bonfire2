@@ -77,6 +77,7 @@ class Registrar
                 ],
                 'admin' => [
                     'before' => [ADMIN_AREA . '*'],
+                    'after'  => [ADMIN_AREA . '*'],
                 ],
                 'csrf' => [
                     'before' => [ADMIN_AREA . '*'],

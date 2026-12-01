@@ -49,6 +49,34 @@ function bfCheckedRows(form) {
     return form.querySelectorAll('tbody input[type="checkbox"]:checked:not(:disabled)').length;
 }
 
+// The CSRF token from master.php. Every admin response carries the current one, which changes
+// after each post when the app sets Config\Security::$regenerate.
+window.bfCsrf = {
+    meta: document.querySelector('meta[name="csrf-token"]'),
+
+    // The page's forms get it too: a token in a form's body wins over a stale one anywhere else.
+    set(token) {
+        this.meta.content = token;
+        document.querySelectorAll(`input[type="hidden"][name="${this.meta.dataset.name}"]`).forEach((input) => {
+            input.value = token;
+        });
+    },
+};
+
+document.addEventListener('htmx:config:request', (event) => {
+    const { request } = event.detail.ctx;
+    if (request.method.toUpperCase() !== 'GET') {
+        request.body.set(bfCsrf.meta.dataset.name, bfCsrf.meta.content);
+    }
+});
+
+document.addEventListener('htmx:after:request', (event) => {
+    const token = event.detail.ctx.response?.headers.get(bfCsrf.meta.dataset.header);
+    if (token) {
+        bfCsrf.set(token);
+    }
+});
+
 // The ⌘K command palette (_palette.php): jump to a menu page, or search.
 document.addEventListener('alpine:init', () => {
     Alpine.data('bfPalette', () => ({
@@ -231,9 +259,7 @@ document.addEventListener('alpine:init', () => {
             // A refused post rotated the CSRF token, so the page's forms need the new one for whatever is posted next.
             const token = this.$refs.fields.querySelector('[data-csrf]');
             if (token) {
-                document.querySelectorAll(`input[type="hidden"][name="${token.name}"]`).forEach((input) => {
-                    input.value = token.value;
-                });
+                bfCsrf.set(token.value);
             }
         },
 

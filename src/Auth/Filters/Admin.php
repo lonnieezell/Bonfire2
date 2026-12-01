@@ -43,5 +43,7 @@ class Admin implements FilterInterface
      */
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
     {
+        // The token may have rotated on this request (Config\Security::$regenerate), so htmx posts next with this one.
+        $response->setHeader(csrf_header(), csrf_hash());
     }
 }
