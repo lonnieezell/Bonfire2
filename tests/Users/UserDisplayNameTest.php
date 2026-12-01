@@ -23,7 +23,7 @@ final class UserDisplayNameTest extends TestCase
      * @param list<string>         $templates
      * @param array<string, mixed> $attributes
      */
-    #[DataProvider('names')]
+    #[DataProvider('provideItIsTheFirstTemplateThatRendersNonEmpty')]
     public function testItIsTheFirstTemplateThatRendersNonEmpty(array $templates, array $attributes, string $expected): void
     {
         config('Users')->displayName = $templates;
@@ -34,7 +34,7 @@ final class UserDisplayNameTest extends TestCase
     /**
      * @return iterable<string, array{list<string>, array<string, mixed>, string}>
      */
-    public static function names(): iterable
+    public static function provideItIsTheFirstTemplateThatRendersNonEmpty(): iterable
     {
         $default = ['{first_name} {last_name}', '{username}'];
 

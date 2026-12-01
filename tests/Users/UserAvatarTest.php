@@ -40,7 +40,7 @@ final class UserAvatarTest extends TestCase
     /**
      * @param array<string, mixed> $attributes
      */
-    #[DataProvider('initials')]
+    #[DataProvider('provideAvatarInitials')]
     public function testAvatarInitials(string $basis, array $attributes, string $expected): void
     {
         config('Users')->displayName = ['{display_name}', '{first_name} {last_name}', '{username}'];
@@ -53,7 +53,7 @@ final class UserAvatarTest extends TestCase
     /**
      * @return iterable<string, array{string, array<string, mixed>, string}>
      */
-    public static function initials(): iterable
+    public static function provideAvatarInitials(): iterable
     {
         yield 'username basis' => ['username', ['username' => 'zoe', 'first_name' => 'Ada', 'last_name' => 'Lovelace'], 'ZO'];
 

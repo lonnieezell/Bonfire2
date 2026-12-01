@@ -28,7 +28,7 @@ final class RecyclerRegistryTest extends TestCase
      * @param list<string> $nameFields
      * @param list<string> $columns
      */
-    #[DataProvider('userColumns')]
+    #[DataProvider('provideUsersModuleRegistersUsersWithTheirNameFields')]
     public function testUsersModuleRegistersUsersWithTheirNameFields(array $nameFields, array $columns): void
     {
         $user = $this->createUser();
@@ -51,7 +51,7 @@ final class RecyclerRegistryTest extends TestCase
     /**
      * @return iterable<string, array{list<string>, list<string>}>
      */
-    public static function userColumns(): iterable
+    public static function provideUsersModuleRegistersUsersWithTheirNameFields(): iterable
     {
         yield 'default' => [['username', 'first_name', 'last_name'], ['username', 'first_name', 'last_name', 'email']];
 

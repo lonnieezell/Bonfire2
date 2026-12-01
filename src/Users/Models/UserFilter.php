@@ -120,10 +120,10 @@ class UserFilter extends UserModel
             }
 
             $this->orWhereIn('users.id', static fn (BaseBuilder $builder) => $builder
-                    ->select('user_id')
-                    ->from(config('Auth')->tables['identities'])
-                    ->where('type', Session::ID_TYPE_EMAIL_PASSWORD)
-                    ->like('secret', $term))
+                ->select('user_id')
+                ->from(config('Auth')->tables['identities'])
+                ->where('type', Session::ID_TYPE_EMAIL_PASSWORD)
+                ->like('secret', $term))
                 ->groupEnd();
         }
 

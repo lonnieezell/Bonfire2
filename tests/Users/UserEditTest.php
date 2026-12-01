@@ -93,7 +93,7 @@ final class UserEditTest extends TestCase
 
     public function testTheProfileHasOneInputPerNameFieldInOrder(): void
     {
-        config('Users')->nameFields              = ['display_name', 'first_name'];
+        config('Users')->nameFields                 = ['display_name', 'first_name'];
         config('Users')->validation['display_name'] = ['label' => 'Shown As', 'rules' => 'required|string'];
 
         $html = (string) $this->actingAs($this->admin)->get('/admin/users/' . $this->admin->id)->response()->getBody();

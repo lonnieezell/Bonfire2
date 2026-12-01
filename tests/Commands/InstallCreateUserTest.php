@@ -6,6 +6,7 @@ use Bonfire\Commands\Install;
 use Bonfire\Users\Models\UserModel;
 use CodeIgniter\CLI\CLI;
 use CodeIgniter\Config\Factories;
+use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Test\Mock\MockInputOutput;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\TestCase;
@@ -29,11 +30,11 @@ final class InstallCreateUserTest extends TestCase
     }
 
     /**
-     * @param list<string>              $nameFields
-     * @param list<string>              $inputs
-     * @param array<string, mixed>      $expected
+     * @param list<string>         $nameFields
+     * @param list<string>         $inputs
+     * @param array<string, mixed> $expected
      */
-    #[DataProvider('nameFields')]
+    #[DataProvider('provideWithPasswordsUnmanagedItAsksForEachNameFieldAndCreatesASuperadmin')]
     public function testWithPasswordsUnmanagedItAsksForEachNameFieldAndCreatesASuperadmin(array $nameFields, array $inputs, array $expected): void
     {
         config('Users')->managePasswords = false;
@@ -48,6 +49,7 @@ final class InstallCreateUserTest extends TestCase
 
         $this->seeInDatabase('users', $expected);
         $user = model(UserModel::class)->findByCredentials(['email' => 'ada@example.com']);
+        $this->assertInstanceOf(User::class, $user);
         $this->assertTrue($user->inGroup('superadmin'));
         $this->assertNotEmpty($user->getEmailIdentity()->secret2);
     }
@@ -55,7 +57,7 @@ final class InstallCreateUserTest extends TestCase
     /**
      * @return iterable<string, array{list<string>, list<string>, array<string, mixed>}>
      */
-    public static function nameFields(): iterable
+    public static function provideWithPasswordsUnmanagedItAsksForEachNameFieldAndCreatesASuperadmin(): iterable
     {
         yield 'default fields' => [
             ['username', 'first_name', 'last_name'],

@@ -93,7 +93,7 @@ final class UserListTest extends TestCase
 
         $page = $this->list();
         $this->assertStringContainsString('class="bf-user-cell-name">Countess Grace</a>', $page);
-        $this->assertStringContainsString('Admiral Ada', preg_replace('#<main.*</main>#s', '', $page));
+        $this->assertStringContainsString('Admiral Ada', (string) preg_replace('#<main.*</main>#s', '', $page));
         $this->assertStringNotContainsString('bf-mono', $page);
 
         $found = $this->list('?search=Countess', htmx: true);
