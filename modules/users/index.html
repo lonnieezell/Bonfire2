@@ -871,6 +871,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#turn-off-password-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Turn off password management
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3318,6 +3329,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#turn-off-password-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Turn off password management
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3593,6 +3615,19 @@ everyone else those groups are greyed out, and saving leaves them as they were.<
 <p>The password has to follow the rules under <a href="#passwords">Passwords</a>.</p>
 <p>The <strong>Recent Logins</strong> table below shows the user's last 20 login attempts: when, from which IP address and browser,
 and whether they succeeded.</p>
+<h3 id="turn-off-password-management">Turn off password management</h3>
+<p>If your app signs people in without passwords, such as with emailed codes, magic links or SSO, set
+<code>$managePasswords</code> to <code>false</code> in <code>app/Config/Users.php</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">public</span> <span class="nv">$managePasswords</span> <span class="o">=</span> <span class="k">false</span><span class="p">;</span>
+</code></pre></div>
+<p>Then:</p>
+<ul>
+<li>the <strong>Security</strong> tab has no password form, but still shows <strong>Recent Logins</strong></li>
+<li>a request to change a user's password gets a 404, and saving a user ignores any password sent with it</li>
+<li><code>php spark bf:install --continue</code> doesn't ask for the superadmin's password. The superadmin still gets an email
+  identity, with a long random password nobody is shown, so your sign-in method can find them.</li>
+</ul>
+<p>It doesn't change Shield's own login, registration or password reset pages, or remove passwords users already have.</p>
 <h2 id="delete-users">Delete users</h2>
 <p>You need the <code>users.delete</code> permission.</p>
 <ol>

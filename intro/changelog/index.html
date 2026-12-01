@@ -3808,6 +3808,10 @@
 <p><strong>Users: turn off deleting users.</strong> Set the new <code>$allowDelete</code> to <code>false</code> in <code>app/Config/Users.php</code> for sites that only
 ban accounts. It removes the Delete action from the user list and keeps users out of the Recycler. Banning and erasing
 still work. See <a href="../../modules/users/#turn-off-deleting-users">Turn off deleting users</a>.</p>
+<p><strong>Users: turn off password management.</strong> Set the new <code>$managePasswords</code> to <code>false</code> in <code>app/Config/Users.php</code> for apps
+that sign people in without passwords. It removes the password form from a user's Security tab and the route behind it,
+saving a user ignores any password sent with it, and <code>bf:install</code> no longer asks for the superadmin's password. See
+<a href="../../modules/users/#turn-off-password-management">Turn off password management</a>.</p>
 <p><strong>Recycler: opening it without a resource</strong> shows the first registered one when <code>$defaultResource</code> isn't registered,
 instead of an error.</p>
 <h2 id="1-december-2026-breaking-change">1 December 2026 (breaking change)</h2>
