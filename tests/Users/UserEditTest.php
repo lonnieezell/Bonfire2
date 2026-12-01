@@ -4,6 +4,7 @@ namespace Tests\Users;
 
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Shield\Models\LoginModel;
 use Tests\Support\TestCase;
 
@@ -164,6 +165,22 @@ final class UserEditTest extends TestCase
         $this->assertStringContainsString('<h2>Recent Logins</h2>', $html);
         $this->assertMatchesRegularExpression('#10.0.0.1</td>.*?bf-status-ok"><span class="bf-dot" aria-hidden="true"></span>Success#s', $html);
         $this->assertMatchesRegularExpression('#10.0.0.2</td>.*?bf-status-danger"><span class="bf-dot" aria-hidden="true"></span>Failed#s', $html);
+    }
+
+    public function testWithPasswordsUnmanagedSecurityHasNoPasswordFormButKeepsLogins(): void
+    {
+        model(LoginModel::class)->recordLoginAttempt('email_password', $this->admin->email, true, '10.0.0.1', 'Firefox', $this->admin->id);
+        config('Users')->managePasswords = false;
+
+        try {
+            $html = $this->page($this->admin, 'security');
+        } finally {
+            Factories::reset('config');
+        }
+
+        $this->assertStringNotContainsString('/changePassword"', $html);
+        $this->assertStringNotContainsString('auth/js/passStrength', $html);
+        $this->assertStringContainsString('10.0.0.1</td>', $html);
     }
 
     public function testSecurityKeepsTheAuthThemeStylesheetOut(): void

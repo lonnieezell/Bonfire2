@@ -7,7 +7,9 @@ use Bonfire\Users\Libraries\SaveUser;
 use Bonfire\Users\Libraries\UserAccess;
 use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Shield\Authentication\Actions\EmailActivator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\TestCase;
 
 /**
@@ -74,6 +76,37 @@ final class SaveUserTest extends TestCase
         $this->saver($this->superadmin())->handle($target, ['email' => 'changed@example.com', 'username' => $target->username]);
 
         $this->seeInDatabase('auth_identities', ['user_id' => $target->id, 'secret' => 'changed@example.com']);
+    }
+
+    #[DataProvider('provideWithPasswordsUnmanagedAPostedPasswordIsIgnored')]
+    public function testWithPasswordsUnmanagedAPostedPasswordIsIgnored(string $field, string $value): void
+    {
+        $target = $this->createUser();
+        $hash   = $target->getEmailIdentity()->secret2;
+
+        config('Users')->managePasswords = false;
+
+        try {
+            $this->saver($this->superadmin())->handle($target, [
+                'email'    => $target->email,
+                'username' => $target->username,
+                $field     => $value,
+            ]);
+        } finally {
+            Factories::reset('config');
+        }
+
+        $this->assertSame($hash, model(UserModel::class)->find($target->id)->getEmailIdentity()->secret2);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideWithPasswordsUnmanagedAPostedPasswordIsIgnored(): iterable
+    {
+        yield 'password' => ['password', 'a-long-secret-1'];
+
+        yield 'password hash' => ['password_hash', password_hash('a-long-secret-1', PASSWORD_DEFAULT)];
     }
 
     public function testBansAndUnbansWhenAllowed(): void

@@ -72,6 +72,7 @@ apply to it.
 | `$metaFields` | one example field, `blog` | Extra fields on a user's profile, grouped by fieldset legend. See [Defining Meta Fields](../modules/meta_info.md#defining-meta-fields). |
 | `$includeMetaFieldsInSearch` | `['blog']` | Names of `$metaFields` fields that the admin search looks in. Older published configs spell it `$includeMetaFieldsInSearech`, which still works. |
 | `$allowDelete` | `true` | Set to `false` to turn off deleting users: the user list has no Delete action and users stay out of the Recycler. Banning and erasing still work. See [Turn off deleting users](../modules/users.md#turn-off-deleting-users). |
+| `$managePasswords` | `true` | Set to `false` for apps that sign in without passwords: the Security tab has no password form, changing a password gets a 404, and `bf:install` doesn't ask for the superadmin's password. See [Turn off password management](../modules/users.md#turn-off-password-management). |
 
 ## Consent
 

@@ -166,4 +166,16 @@ class Users extends BaseConfig
      * the Recycler. Erasing a user's personal data stays available.
      */
     public $allowDelete = true;
+
+    /**
+     * --------------------------------------------------------------------------
+     * Manage Passwords
+     * --------------------------------------------------------------------------
+     * Set to false for apps that sign people in without passwords (emailed
+     * codes, magic links, SSO). It removes the change-password form and
+     * route, saving a user ignores a posted password, and `bf:install`
+     * doesn't ask for the superadmin's password.
+     * Routes read it before settings can be, so set it here, not with setting().
+     */
+    public $managePasswords = true;
 }
