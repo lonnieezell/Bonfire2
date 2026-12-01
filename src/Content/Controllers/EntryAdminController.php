@@ -500,6 +500,9 @@ class EntryAdminController extends AdminController
             $nodes   = array_map(static fn (string $id): array => ['id' => $id, 'children' => []], array_keys($entries));
         }
 
+        $canDelete = auth()->user()->can('content.delete');
+        $live      = array_keys(array_filter($entries, static fn (array $entry): bool => $entry['deleted_at'] === null));
+
         return [
             'collection' => $collection,
             'nodes'      => $nodes,
@@ -507,6 +510,8 @@ class EntryAdminController extends AdminController
             'current'    => $current,
             'trashed'    => count(array_filter(array_column($entries, 'deleted_at'))),
             'canEdit'    => auth()->user()->can('content.edit'),
+            'canDelete'  => $canDelete,
+            'below'      => $canDelete ? $this->entryStore()->descendantCounts($collection, $live) : [],
         ];
     }
 

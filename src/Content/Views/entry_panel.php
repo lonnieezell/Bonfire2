@@ -22,6 +22,9 @@
         <i class="fas fa-sitemap" aria-hidden="true"></i> <?= esc($collection->title) ?>
     </button>
     <div class="collapse d-lg-block" id="entry-panel">
+        <?php if ($canEdit) : ?>
+            <a href="<?= url_to('content-new', $collection->handle) ?>" class="btn btn-sm btn-outline-primary w-100 mb-2" data-panel-new><i class="fas fa-plus" aria-hidden="true"></i> <?= lang('Content.newEntry') ?></a>
+        <?php endif ?>
         <input type="search" class="form-control form-control-sm mb-2" x-model.debounce="filter" placeholder="<?= esc(lang('Content.panelFilter'), 'attr') ?>" aria-label="<?= esc(lang('Content.panelFilter'), 'attr') ?>" data-panel-filter>
         <?php if ($trashed > 0) : ?>
             <button type="button" class="btn btn-sm btn-outline-secondary mb-2" data-toggle-trashed @click="showTrashed = ! showTrashed" :aria-pressed="showTrashed"><?= lang('Content.showTrashed', [$trashed]) ?></button>
@@ -31,7 +34,7 @@
                 <p class="text-muted small mb-0"><?= lang('Content.panelEmpty') ?></p>
             <?php else : ?>
                 <ul class="list-unstyled mb-0" data-panel-tree>
-                    <?= view('Bonfire\Content\Views\entry_panel_nodes', ['collection' => $collection, 'nodes' => $nodes, 'entries' => $entries, 'current' => $current, 'canEdit' => $canEdit], ['saveData' => false]) ?>
+                    <?= view('Bonfire\Content\Views\entry_panel_nodes', ['collection' => $collection, 'nodes' => $nodes, 'entries' => $entries, 'current' => $current, 'canEdit' => $canEdit, 'canDelete' => $canDelete, 'below' => $below], ['saveData' => false]) ?>
                 </ul>
             <?php endif ?>
         </nav>

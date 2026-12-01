@@ -44,9 +44,18 @@ entry is one click away:
 Each row shows the entry's title and a **Draft** marker if it isn't published. The entry you're editing is highlighted.
 Type in the filter box at the top to narrow the rows by title. In a tree, the pages above a match stay in view, apart from trashed ones while they're hidden.
 
+You can add and delete entries from the panel too:
+
+- **New entry** at the top opens the new-entry form. In a structured collection the entry goes at the root of the tree.
+- In a structured collection, the **+** on a page opens the new-entry form with `?parent=<id>`, so the new entry goes
+  last among that page's children (see [New entries](structure.md#new-entries)). A page in the trash has none.
+- The trash icon on a row moves that entry to the trash, after the same confirmation as the list's **Delete**, which
+  says how many pages below it go too.
+
 The panel scrolls on its own, apart from the page. On a narrow screen it folds into a button above the page; tap it to
-open the panel. Anyone with `content.access` sees it. The titles link to the edit forms only for users with
-`content.edit`. The panel only shows entries. To move pages around, use the tree editor.
+open the panel. Anyone with `content.access` sees it. The titles link to the edit forms, and **New entry** and **+**
+show, only for users with `content.edit`. The trash icons show only for users with `content.delete`. To move pages
+around, use the tree editor.
 
 The panel reads only the title, status and slug of each entry from the index, the same as [the list](#the-list).
 

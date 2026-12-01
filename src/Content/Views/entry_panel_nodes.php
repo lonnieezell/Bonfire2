@@ -18,12 +18,21 @@
             <?php endif ?>
             <?php if ($trashed) : ?>
                 <x-status tone="muted" label="<?= esc(lang('Content.inTrash'), 'attr') ?>" />
+            <?php elseif (($collection->structure && $canEdit) || $canDelete) : ?>
+                <span class="ms-auto d-flex align-items-center gap-2 fw-normal">
+                <?php if ($collection->structure && $canEdit) : ?>
+                    <a href="<?= url_to('content-new', $collection->handle) ?>?parent=<?= esc($node['id'], 'url') ?>" class="link-secondary" data-panel-add-child title="<?= esc(lang('Content.panelAddChild', [$entry['title']]), 'attr') ?>" aria-label="<?= esc(lang('Content.panelAddChild', [$entry['title']]), 'attr') ?>"><i class="fas fa-plus" aria-hidden="true"></i></a>
+                <?php endif ?>
+                <?php if ($canDelete) : ?>
+                    <?= view('Bonfire\Content\Views\entry_delete', ['handle' => $collection->handle, 'id' => $node['id'], 'below' => $below[$node['id']], 'label' => lang('Content.panelDelete', [$entry['title']])], ['saveData' => false]) ?>
+                <?php endif ?>
+                </span>
             <?php endif ?>
             </div>
         </div>
         <?php if ($node['children'] !== []) : ?>
             <ul class="list-unstyled<?= $trashed ? '" :class="{ \'ms-3\': showTrashed }"' : ' ms-3"' ?>>
-                <?= view('Bonfire\Content\Views\entry_panel_nodes', ['collection' => $collection, 'nodes' => $node['children'], 'entries' => $entries, 'current' => $current, 'canEdit' => $canEdit], ['saveData' => false]) ?>
+                <?= view('Bonfire\Content\Views\entry_panel_nodes', ['collection' => $collection, 'nodes' => $node['children'], 'entries' => $entries, 'current' => $current, 'canEdit' => $canEdit, 'canDelete' => $canDelete, 'below' => $below], ['saveData' => false]) ?>
             </ul>
         <?php endif ?>
     </li>
