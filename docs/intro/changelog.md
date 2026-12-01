@@ -6,6 +6,12 @@ This holds the change history for Bonfire as we lead up to a 1.0 release. It's n
 
 ## 1 December 2026
 
+**Content: a panel of the collection's entries.** A collection's list, new-entry and edit screens now show every entry
+of the collection in a panel beside the page. A structured collection shows its tree, and any other collection a flat
+list in its sort order. The entry you're editing is highlighted, and a filter box narrows the rows by title. The panel
+is part of Content's own views, so a published copy of the Admin theme needs no change. See
+[The collection panel](../content/admin.md#the-collection-panel).
+
 **Users: events when an admin adds or saves a user.** Saving the user form fires `user.created` with the new user, or
 `user.saved` with the user and the groups it had before, so an app can send an invite or welcome email from its
 `Config/Events.php` without overriding the controller. See

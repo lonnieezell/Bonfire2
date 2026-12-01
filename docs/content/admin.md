@@ -31,6 +31,24 @@ The list shows each entry's title, status and date, a page at a time. It reads t
 `php spark content:reindex` first if you have files that were not saved through the admin. In development the index
 [catches up with your files by itself](the_index.md#in-development).
 
+## The collection panel
+
+The list, the new-entry form and the edit form all have a panel beside them with every entry in the collection, so any
+entry is one click away:
+
+- A [structured collection](structure.md) shows its tree, nested as the tree editor has it. Pages in the trash keep their
+  place but stay hidden until you click **Show trashed**.
+- Any other collection shows its entries in the collection's sort order, one per line. Trashed entries are left out.
+
+Each row shows the entry's title and a **Draft** marker if it isn't published. The entry you're editing is highlighted.
+Type in the filter box at the top to narrow the rows by title. In a tree, the pages above a match stay in view.
+
+The panel scrolls on its own, apart from the page. On a narrow screen it folds into a button above the page; tap it to
+open the panel. Anyone with `content.access` sees it. The titles link to the edit forms only for users with
+`content.edit`. The panel only shows entries. To move pages around, use the tree editor.
+
+The panel reads only the title, status and slug of each entry from the index, the same as [the list](#the-list).
+
 ## Search
 
 Entries show up in the admin's search box, under **Content**. The search matches the term anywhere in an entry's title,
