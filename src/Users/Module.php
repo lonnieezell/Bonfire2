@@ -49,11 +49,13 @@ class Module extends BaseModule
         ]);
         $sidebar->menu('sidebar')->collection('settings')->addItem($item);
 
-        service('recycler')->register('users', 'Users', UserModel::class, [
-            'username', 'first_name', 'last_name', 'email',
-        ]);
-
         $allowDelete = setting('Users.allowDelete') ?? true;
+
+        if ($allowDelete) {
+            service('recycler')->register('users', 'Users', UserModel::class, [
+                'username', 'first_name', 'last_name', 'email',
+            ]);
+        }
 
         $actions = service('actions')->for('users')->records(new ModelSource(UserModel::class));
 
@@ -81,7 +83,9 @@ class Module extends BaseModule
         $statsItem->addValue('users', 'deleted_at IS NOT NULL');
         // or, the following can be used with more complicated queries:
         // $statsItem->addValueByFreeQuery('SELECT COUNT(*) AS count FROM users WHERE deleted_at IS NOT NULL;');
-        $widgets->widget('stats')->collection('stats')->addItem($statsItem);
+        if ($allowDelete) {
+            $widgets->widget('stats')->collection('stats')->addItem($statsItem);
+        }
 
         service('dashboard')
             ->register(new UsersByGroupWidget())
