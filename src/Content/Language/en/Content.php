@@ -61,8 +61,10 @@ return [
     'showTrashed'        => 'Show trashed ({0})',
 
     // Collection panel
-    'panelFilter' => 'Filter by title',
-    'panelEmpty'  => 'No entries yet.',
+    'panelFilter'   => 'Filter by title',
+    'panelEmpty'    => 'No entries yet.',
+    'panelAddChild' => 'New page under {0}',
+    'panelDelete'   => 'Delete {0}',
 
     // Structure
     'structure'         => 'structure',

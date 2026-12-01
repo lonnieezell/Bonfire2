@@ -64,17 +64,18 @@ class EntryAdminController extends AdminController
         $collection = $this->collection($handle);
         $query      = content()->collection($collection->handle);
         $entries    = $query->paginate(setting('Site.perPage'));
-        $canDelete  = auth()->user()->can('content.delete');
+        $panel      = $this->panel($collection, null);
 
         return $this->render($this->viewPrefix . 'entry_list', [
             'collection' => $collection,
             'entries'    => $entries,
             'pager'      => $query->pager(),
-            'canEdit'    => auth()->user()->can('content.edit'),
-            'canDelete'  => $canDelete,
-            'below'      => $canDelete ? $this->entryStore()->descendantCounts($collection, array_map(static fn (Entry $entry): string => $entry->id, $entries)) : [],
+            'canEdit'    => $panel['canEdit'],
+            'canDelete'  => $panel['canDelete'],
+            // The panel counts every live entry, and those are all the list shows.
+            'below'      => $panel['below'],
             'canArrange' => $collection->structure && auth()->user()->can('content.structure'),
-            'panel'      => $this->panel($collection, null),
+            'panel'      => $panel,
         ]);
     }
 
@@ -500,13 +501,18 @@ class EntryAdminController extends AdminController
             $nodes   = array_map(static fn (string $id): array => ['id' => $id, 'children' => []], array_keys($entries));
         }
 
+        $canDelete = auth()->user()->can('content.delete');
+        $live      = array_keys(array_filter($entries, static fn (array $entry): bool => $entry['deleted_at'] === null));
+
         return [
             'collection' => $collection,
             'nodes'      => $nodes,
             'entries'    => $entries,
             'current'    => $current,
-            'trashed'    => count(array_filter(array_column($entries, 'deleted_at'))),
+            'trashed'    => count($entries) - count($live),
             'canEdit'    => auth()->user()->can('content.edit'),
+            'canDelete'  => $canDelete,
+            'below'      => $canDelete ? $this->entryStore()->descendantCounts($collection, $live) : [],
         ];
     }
 
@@ -686,6 +692,8 @@ class EntryAdminController extends AdminController
 
         $live      = $entry !== null && ! ($shown['trashed'] ?? false);
         $canDelete = $live && auth()->user()->can('content.delete');
+        // Its counts give the form's delete its own. One that went to the trash since it was loaded has none, and the delete is refused.
+        $panel = $this->panel($collection, $entry?->id);
 
         $this->response->setStatusCode($httpStatus);
 
@@ -706,8 +714,8 @@ class EntryAdminController extends AdminController
             'canPublish'  => auth()->user()->can('content.publish'),
             'canPreview'  => $live && $collection->previewable(),
             'canDelete'   => $canDelete,
-            'below'       => $canDelete ? $this->entryStore()->descendantCounts($collection, [$entry->id])[$entry->id] : 0,
-            'panel'       => $this->panel($collection, $entry?->id),
+            'below'       => $canDelete ? $panel['below'][$entry->id] ?? 0 : 0,
+            'panel'       => $panel,
         ]);
     }
 }

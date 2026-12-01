@@ -655,6 +655,83 @@ final class StructureTest extends ContentTestCase
         $this->assertSame(0, $xpath->query('//*[@data-entry-panel]//a')->length);
     }
 
+    public function testThePanelOpensANewEntryAtTheRootOrUnderEachLivePage(): void
+    {
+        $this->trash(self::JOBS);
+
+        $xpath = $this->xpath($this->actingAs($this->admin)->get(route_to('content-list', 'pages'))->getBody());
+        $panel = '//*[@data-entry-panel]';
+
+        $this->assertSame(url_to('content-new', 'pages'), $xpath->query("{$panel}//a[@data-panel-new]")->item(0)?->getAttribute('href'));
+
+        $children = [];
+
+        foreach ($xpath->query("{$panel}//li//a[@data-panel-add-child]") as $link) {
+            $children[] = $link->getAttribute('href');
+        }
+
+        // Not under Jobs, which is in the trash.
+        $this->assertSame(array_map(static fn (string $id): string => url_to('content-new', 'pages') . '?parent=' . $id, [self::HOME, self::ABOUT, self::TEAM, self::HISTORY]), $children);
+    }
+
+    public function testThePanelOfACollectionWithoutAStructureOpensANewEntryButNotUnderOne(): void
+    {
+        $xpath = $this->xpath($this->actingAs($this->admin)->get(route_to('content-list', 'blog'))->getBody());
+
+        $this->assertSame(url_to('content-new', 'blog'), $xpath->query('//*[@data-entry-panel]//a[@data-panel-new]')->item(0)?->getAttribute('href'));
+        $this->assertSame(0, $xpath->query('//*[@data-entry-panel]//a[@data-panel-add-child]')->length);
+    }
+
+    public function testThePanelDeletesEachLivePageWithHowManyPagesBelowGoToo(): void
+    {
+        $this->trash(self::JOBS);
+
+        $xpath = $this->xpath($this->actingAs($this->admin)->get(route_to('content-edit', 'pages', self::HOME))->getBody());
+        $forms = [];
+
+        foreach ($xpath->query('//*[@data-entry-panel]//li//form[button[@data-delete]]') as $form) {
+            $forms[$form->getAttribute('action')] = $xpath->query('input[@name="descendants"]', $form)->item(0)?->getAttribute('value');
+        }
+
+        $this->assertSame([
+            url_to('content-delete', 'pages', self::HOME)    => '0',
+            url_to('content-delete', 'pages', self::ABOUT)   => '2',
+            url_to('content-delete', 'pages', self::TEAM)    => '0',
+            url_to('content-delete', 'pages', self::HISTORY) => '0',
+        ], $forms);
+    }
+
+    /**
+     * @param list<string> $permissions
+     */
+    #[DataProvider('provideThePanelShowsOnlyTheControlsTheUserMayUse')]
+    public function testThePanelShowsOnlyTheControlsTheUserMayUse(array $permissions, bool $canAdd, bool $canDelete): void
+    {
+        $user = $this->createUser();
+        $user->addPermission('admin.access', 'content.access', ...$permissions);
+
+        $xpath = $this->xpath($this->actingAs($user)->get(route_to('content-list', 'pages'))->getBody());
+        $panel = '//*[@data-entry-panel]';
+
+        $this->assertSame($canAdd ? 1 : 0, $xpath->query("{$panel}//a[@data-panel-new]")->length);
+        $this->assertSame($canAdd ? 5 : 0, $xpath->query("{$panel}//a[@data-panel-add-child]")->length);
+        $this->assertSame($canDelete ? 5 : 0, $xpath->query("{$panel}//button[@data-delete]")->length);
+    }
+
+    /**
+     * @return iterable<string, array{list<string>, bool, bool}>
+     */
+    public static function provideThePanelShowsOnlyTheControlsTheUserMayUse(): iterable
+    {
+        yield 'neither' => [[], false, false];
+
+        yield 'content.edit' => [['content.edit'], true, false];
+
+        yield 'content.delete' => [['content.delete'], false, true];
+
+        yield 'both' => [['content.edit', 'content.delete'], true, true];
+    }
+
     // Helpers
 
     /**

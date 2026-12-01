@@ -45,7 +45,7 @@
                             <td class="bf-muted" data-date><?= $entry->publishedAt === null ? '' : app_date($entry->publishedAt, true) ?></td>
                             <?php if ($canDelete) : ?>
                                 <td class="text-end">
-                                    <?= view('Bonfire\Content\Views\entry_delete', ['handle' => $collection->handle, 'id' => $entry->id, 'below' => $below[$entry->id]], ['saveData' => false]) ?>
+                                    <?= view('Bonfire\Content\Views\entry_delete', ['handle' => $collection->handle, 'id' => $entry->id, 'below' => $below[$entry->id] ?? 0], ['saveData' => false]) ?>
                                 </td>
                             <?php endif ?>
                         </tr>

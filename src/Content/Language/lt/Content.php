@@ -55,8 +55,10 @@ return [
     'showTrashed'        => 'Rodyti ištrintus ({0})',
 
     // Collection panel
-    'panelFilter' => 'Filtruoti pagal pavadinimą',
-    'panelEmpty'  => 'Kol kas įrašų nėra.',
+    'panelFilter'   => 'Filtruoti pagal pavadinimą',
+    'panelEmpty'    => 'Kol kas įrašų nėra.',
+    'panelAddChild' => 'Naujas puslapis po „{0}“',
+    'panelDelete'   => 'Ištrinti „{0}“',
 
     // Structure
     'structure'         => 'puslapių medis',

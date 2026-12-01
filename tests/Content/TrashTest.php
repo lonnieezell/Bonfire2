@@ -162,12 +162,13 @@ final class TrashTest extends ContentTestCase
         foreach ([route_to('content-list', 'pages'), route_to('content-edit', 'pages', self::ABOUT)] as $page) {
             $html   = $this->actingAs($this->admin)->get($page)->getBody();
             $action = url_to('content-delete', 'pages', self::ABOUT);
-            $form   = $this->xpath($html)->query('//form[@action="' . $action . '"]')->item(0);
+            // The collection panel has one too.
+            $form = $this->xpath($html)->query('//form[@action="' . $action . '"][not(ancestor::*[@data-entry-panel])]')->item(0);
 
             $this->assertNotNull($form, $page);
             $this->assertFalse($form->hasAttribute('data-entry-form'));
             $this->assertSame('3', $this->formFields($html, $action)['descendants'], 'team, jobs and history');
-            $this->assertSame(1, $this->xpath($html)->query('//form[@action="' . $action . '"]//button[@data-delete][@data-confirm][@data-confirm-danger="1"]')->length);
+            $this->assertSame(1, $this->xpath($html)->query('//form[@action="' . $action . '"][not(ancestor::*[@data-entry-panel])]//button[@data-delete][@data-confirm][@data-confirm-danger="1"]')->length);
         }
     }
 
@@ -205,7 +206,7 @@ final class TrashTest extends ContentTestCase
         $response = $this->actingAs($this->admin)->post(route_to('content-edit', 'blog', self::FIRST), $fields);
 
         $response->assertStatus(409);
-        $this->assertSame(0, $this->xpath($response->getBody())->query('//*[@data-delete]')->length);
+        $this->assertSame(0, $this->xpath($response->getBody())->query('//form[@action="' . url_to('content-delete', 'blog', self::FIRST) . '"]')->length);
     }
 
     public function testRestoreChecksTheNewUriOfALivePageBelowIt(): void

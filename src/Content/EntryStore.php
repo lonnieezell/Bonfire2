@@ -228,11 +228,35 @@ final readonly class EntryStore
             return $counts;
         }
 
+        // One walk counts every page, so the collection panel can ask for them all.
+        $below = [];
+        self::countBelow($tree->nodes, $below);
+
         foreach ($ids as $id) {
-            $counts[$id] = count($tree->below($id));
+            $counts[$id] = $below[$id] ?? 0;
         }
 
         return $counts;
+    }
+
+    /**
+     * Fills `$below` with how many nodes are under each one.
+     *
+     * @param list<array{id: string, children: list<mixed>}> $nodes
+     * @param array<string, int>                             $below
+     *
+     * @return int how many nodes there are, all the way down
+     */
+    private static function countBelow(array $nodes, array &$below): int
+    {
+        $total = 0;
+
+        foreach ($nodes as $node) {
+            $below[$node['id']] = self::countBelow($node['children'], $below);
+            $total += $below[$node['id']] + 1;
+        }
+
+        return $total;
     }
 
     /**
