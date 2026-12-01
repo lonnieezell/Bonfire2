@@ -4,6 +4,7 @@ namespace Tests\Dashboard;
 
 use Bonfire\Dashboard\DashboardCells;
 use Bonfire\Users\User;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\I18n\Time;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\TestCase;
@@ -37,6 +38,20 @@ final class DashboardTest extends TestCase
         $this->actingAs($this->user);
 
         $this->assertStringContainsString('Ada', (string) (new DashboardCells())->quickLinks());
+    }
+
+    public function testQuickLinksGreetTheUserByTheirDisplayName(): void
+    {
+        config('Users')->displayName = ['{display_name}'];
+        $this->user->display_name    = 'Countess';
+
+        try {
+            $response = $this->actingAs($this->user)->get(ADMIN_AREA);
+        } finally {
+            Factories::reset('config');
+        }
+
+        $response->assertSee(', Countess', 'h1');
     }
 
     public function testCanSeeDashboard()
