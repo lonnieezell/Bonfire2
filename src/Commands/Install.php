@@ -426,10 +426,14 @@ class Install extends BaseCommand
     {
         CLI::write('Create initial user', 'yellow');
 
-        $email     = CLI::prompt('Email?');
-        $firstName = CLI::prompt('First name?');
-        $lastName  = CLI::prompt('Last name?');
-        $username  = CLI::prompt('Username?');
+        $email = CLI::prompt('Email?');
+
+        $names = [];
+
+        foreach (config('Users')->nameFields as $field) {
+            $names[$field] = CLI::prompt(lang(config('Users')->validation[$field]['label'] ?? $field) . '?');
+        }
+
         // Apps that sign in without passwords still need an email identity,
         // so it gets a random password nobody is shown.
         $password = config('Users')->managePasswords
@@ -438,16 +442,10 @@ class Install extends BaseCommand
 
         $users = model(UserModel::class);
 
-        $user = new User([
-            'first_name' => $firstName,
-            'last_name'  => $lastName,
-            'username'   => $username,
-            'active'     => 1,
-        ]);
-        $users->save($user);
+        $users->save(new User([...$names, 'active' => 1]));
 
         /** @var User $user */
-        $user = $users->where('username', $username)->first();
+        $user = $users->find($users->getInsertID());
         $user->createEmailIdentity([
             'email'    => $email,
             'password' => $password,

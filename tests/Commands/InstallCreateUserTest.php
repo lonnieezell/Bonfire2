@@ -7,6 +7,7 @@ use Bonfire\Users\Models\UserModel;
 use CodeIgniter\CLI\CLI;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Test\Mock\MockInputOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\TestCase;
 
 /**
@@ -27,22 +28,45 @@ final class InstallCreateUserTest extends TestCase
         parent::tearDown();
     }
 
-    public function testWithPasswordsUnmanagedItCreatesASuperadminWithoutAskingForAPassword(): void
+    /**
+     * @param list<string>              $nameFields
+     * @param list<string>              $inputs
+     * @param array<string, mixed>      $expected
+     */
+    #[DataProvider('nameFields')]
+    public function testWithPasswordsUnmanagedItAsksForEachNameFieldAndCreatesASuperadmin(array $nameFields, array $inputs, array $expected): void
     {
         config('Users')->managePasswords = false;
+        config('Users')->nameFields      = $nameFields;
 
         $io = new MockInputOutput();
-        // Email, first name, last name, username. A fifth prompt would find no input and throw.
-        $io->setInputs(['ada@example.com', 'Ada', 'Lovelace', 'ada']);
+        // Email, then each name field. One more prompt would find no input and throw.
+        $io->setInputs(['ada@example.com', ...$inputs]);
         CLI::setInputOutput($io);
 
         $this->getPrivateMethodInvoker(new Install(service('logger'), service('commands')), 'createUser')();
 
-        $user = model(UserModel::class)->where('username', 'ada')->first();
-        $this->assertNotNull($user);
+        $this->seeInDatabase('users', $expected);
+        $user = model(UserModel::class)->findByCredentials(['email' => 'ada@example.com']);
         $this->assertTrue($user->inGroup('superadmin'));
-        $identity = $user->getEmailIdentity();
-        $this->assertSame('ada@example.com', $identity->secret);
-        $this->assertNotEmpty($identity->secret2);
+        $this->assertNotEmpty($user->getEmailIdentity()->secret2);
+    }
+
+    /**
+     * @return iterable<string, array{list<string>, list<string>, array<string, mixed>}>
+     */
+    public static function nameFields(): iterable
+    {
+        yield 'default fields' => [
+            ['username', 'first_name', 'last_name'],
+            ['ada', 'Ada', 'Lovelace'],
+            ['username' => 'ada', 'first_name' => 'Ada', 'last_name' => 'Lovelace'],
+        ];
+
+        yield 'custom field' => [
+            ['display_name'],
+            ['Countess Ada'],
+            ['display_name' => 'Countess Ada', 'username' => null],
+        ];
     }
 }
