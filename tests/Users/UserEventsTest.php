@@ -2,6 +2,7 @@
 
 namespace Tests\Users;
 
+use Bonfire\Users\Models\UserModel;
 use Bonfire\Users\User;
 use CodeIgniter\Events\Events;
 use Tests\Support\TestCase;
@@ -56,5 +57,27 @@ final class UserEventsTest extends TestCase
         [$event, $args] = $this->fired[0];
         $this->assertSame('user.created', $event);
         $this->assertSame((int) $id, $args[0]->id);
+    }
+
+    public function testSavingAUserFiresUserSavedWithItsPreviousGroups(): void
+    {
+        $target = $this->createUser();
+        $target->addGroup('user');
+
+        $this->actingAs($this->admin)->post('/admin/users/' . $target->id . '/save', [
+            'id'       => $target->id,
+            'email'    => $target->email,
+            'username' => $target->username,
+            'groups'   => ['user', 'beta'],
+        ]);
+
+        $this->assertTrue(model(UserModel::class)->find($target->id)->inGroup('beta'));
+
+        $this->assertCount(1, $this->fired);
+        [$event, [$user, $previousGroups]] = $this->fired[0];
+        $this->assertSame('user.saved', $event);
+        $this->assertSame($target->id, $user->id);
+        $this->assertSame(['user'], $previousGroups);
+        $this->assertSame(['beta'], array_values(array_diff($user->getGroups(), $previousGroups)));
     }
 }

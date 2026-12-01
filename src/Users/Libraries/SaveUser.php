@@ -39,7 +39,8 @@ final readonly class SaveUser
      */
     public function handle(User $user, array $post, ?UploadedFile $avatar = null): User
     {
-        $isNew = $user->id === null;
+        $isNew          = $user->id === null;
+        $previousGroups = $isNew ? null : $user->getGroups();
 
         if (! config('Users')->managePasswords) {
             unset($post['password'], $post['password_hash']);
@@ -92,11 +93,26 @@ final readonly class SaveUser
 
         $user->syncMeta($post['meta'] ?? []);
 
-        if ($isNew) {
-            Events::trigger('user.created', $user);
-        }
+        $this->announce($user, $previousGroups);
 
         return $user;
+    }
+
+    /**
+     * Fires `user.created` for a new user, or `user.saved` with the
+     * groups an existing user had before this save.
+     *
+     * @param list<string>|null $previousGroups null for a new user
+     */
+    private function announce(User $user, ?array $previousGroups): void
+    {
+        if ($previousGroups === null) {
+            Events::trigger('user.created', $user);
+
+            return;
+        }
+
+        Events::trigger('user.saved', $user, $previousGroups);
     }
 
     private function saveEmailIdentity(User $user, ?string $email, ?string $password): void
