@@ -53,6 +53,8 @@
     document.addEventListener('DOMContentLoaded', () => {
         const root = document.querySelector('[data-entry-panel] [data-move-url]');
         const notice = document.querySelector('[data-entry-panel] [data-panel-notice]');
+        const reloads = ! document.querySelector('[data-entry-form]');
+        const failed = <?= json_encode(lang('Content.structureMoveFailed'), JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 
         if (! root) {
             return;
@@ -84,6 +86,8 @@
                     parent: event.to.closest('li[data-id]')?.dataset.id ?? '',
                     position: event.newIndex,
                     hash: root.dataset.hash,
+                    // So that only a panel that reloads on a conflict leaves the message for the next page.
+                    reload: reloads ? '1' : '',
                 }),
             }).catch(() => null);
             const token = response?.headers.get(bfCsrf.meta.dataset.header);
@@ -93,13 +97,13 @@
             const result = await response?.json().catch(() => null);
 
             if (response?.status === 409) {
-                if (! document.querySelector('[data-entry-form]')) {
+                if (reloads) {
                     location.reload();
                     return;
                 }
 
                 putBack(event);
-                tell(result?.error ?? '');
+                tell(<?= json_encode(lang('Content.structureConflictForm'), JSON_HEX_TAG | JSON_HEX_AMP) ?>);
                 const reload = document.createElement('a');
                 reload.href = location.href;
                 reload.textContent = <?= json_encode(lang('Content.structureReload'), JSON_HEX_TAG | JSON_HEX_AMP) ?>;
@@ -113,7 +117,7 @@
                 result.error ? tell(result.error) : (notice.hidden = true);
             } else {
                 putBack(event);
-                tell(result?.error ?? <?= json_encode(lang('Content.structureMoveFailed'), JSON_HEX_TAG | JSON_HEX_AMP) ?>);
+                tell(result?.error ?? failed);
             }
 
             lock(false);
@@ -123,7 +127,12 @@
         bfTreeSortable(root, (event) => {
             if (event.from !== event.to || event.oldIndex !== event.newIndex) {
                 lock(true);
-                save(event);
+                // Whatever goes wrong, the page goes back and dragging starts again.
+                save(event).catch(() => {
+                    putBack(event);
+                    tell(failed);
+                    lock(false);
+                });
             }
         });
     });

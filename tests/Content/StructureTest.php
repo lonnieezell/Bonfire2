@@ -343,7 +343,12 @@ final class StructureTest extends ContentTestCase
         $this->assertSame(['error' => lang('Content.structureConflict')], json_decode($response->getJSON(), true));
         $this->assertSame($edited, $this->treeFile());
         $this->assertSame([self::ABOUT, 0, '/about/team'], $this->placement(self::TEAM));
-        // The panel reloads, and the page tells why.
+        // On a form the panel doesn't reload, so nothing is left for the next page to show.
+        $this->assertNull(session('error'));
+
+        // The list's panel reloads, and the page tells why.
+        $this->actingAs($this->admin)->post(route_to('content-structure-move', 'pages'), ['id' => self::TEAM, 'parent' => '', 'position' => '0', 'hash' => hash('sha256', $opened), 'reload' => '1'])
+            ->assertStatus(409);
         $this->assertSame(lang('Content.structureConflict'), session('error'));
     }
 
@@ -630,9 +635,13 @@ final class StructureTest extends ContentTestCase
 
         $this->assertSame([self::TEAM, self::HISTORY], $this->ids($xpath, "{$panel}//ul[@data-panel-tree]/li[2]/ul/li"));
         $this->assertSame([self::TEAM, self::JOBS], $this->ids($xpath, "{$panel}//li[@data-trashed]"));
-        // Jobs has no pages below it, so where they would be dropped hides with it. Team's list holds Jobs, so it stays.
-        $this->assertSame('showTrashed', $xpath->query("{$panel}//li[@data-id='" . self::JOBS . "']/ul[@data-children]")->item(0)?->getAttribute('x-show'));
-        $this->assertSame('', $xpath->query("{$panel}//li[@data-id='" . self::TEAM . "']/ul[@data-children]")->item(0)?->getAttribute('x-show'));
+
+        // Where pages would be dropped below a trashed page hides with it while empty, so Jobs' list hides and Team's,
+        // which holds Jobs, stays.
+        foreach ([self::TEAM, self::JOBS] as $id) {
+            $this->assertSame('showTrashed || $el.children.length > 0', $xpath->query("{$panel}//li[@data-id='{$id}']/ul[@data-children]")->item(0)?->getAttribute('x-show'));
+        }
+        $this->assertSame(0, $xpath->query("{$panel}//li[not(@data-trashed)]/ul[@x-show]")->length);
 
         foreach ($xpath->query("{$panel}//li[@data-trashed]") as $row) {
             // Only the page's own line hides, so a live page below it, as a restore can leave one, stays in view.

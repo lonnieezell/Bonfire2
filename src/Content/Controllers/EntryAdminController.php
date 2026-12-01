@@ -106,8 +106,10 @@ class EntryAdminController extends AdminController
         try {
             $hash = $this->entryStore()->move($collection, $id, $parent, $position, $hash);
         } catch (SaveConflictException) {
-            // The panel reloads, and shows this then.
-            session()->setFlashdata('error', lang('Content.structureConflict'));
+            // A panel that reloads on a conflict says so, and the page shows this then.
+            if ($this->request->getPost('reload') === '1') {
+                session()->setFlashdata('error', lang('Content.structureConflict'));
+            }
 
             return $this->response->setStatusCode(409)->setJSON(['error' => lang('Content.structureConflict')]);
         } catch (SavedWithErrorException $e) {

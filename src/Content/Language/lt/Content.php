@@ -61,10 +61,11 @@ return [
     'panelDelete'   => 'Ištrinti „{0}“',
 
     // Structure
-    'structureHandle'     => 'Vilkite, kad perkeltumėte',
-    'structureMoveFailed' => 'Perkėlimo išsaugoti nepavyko. Bandykite dar kartą.',
-    'structureReload'     => 'Įkelti puslapį iš naujo',
-    'structureConflict'   => 'Puslapiai buvo pertvarkyti kitur po to, kai atidarėte šį puslapį, todėl jūsų perkėlimas neišsaugotas. Dabar puslapiai rodomi tokie, kokie yra; perkelkite dar kartą.',
+    'structureHandle'       => 'Vilkite, kad perkeltumėte',
+    'structureMoveFailed'   => 'Perkėlimo išsaugoti nepavyko. Bandykite dar kartą.',
+    'structureReload'       => 'Įkelti puslapį iš naujo',
+    'structureConflictForm' => 'Puslapiai buvo pertvarkyti kitur po to, kai atidarėte šį puslapį, todėl jūsų perkėlimas neišsaugotas.',
+    'structureConflict'     => 'Puslapiai buvo pertvarkyti kitur po to, kai atidarėte šį puslapį, todėl jūsų perkėlimas neišsaugotas. Dabar puslapiai rodomi tokie, kokie yra; perkelkite dar kartą.',
 
     // Navigation
     'navigation'              => 'meniu',

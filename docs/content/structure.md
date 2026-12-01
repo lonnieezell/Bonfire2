@@ -94,10 +94,12 @@ exact spot. Bonfire then:
 - answers with the hash of the new tree file, which the panel sends with the next move.
 
 A refused move changes nothing. If the tree file was written but the index or the redirects file couldn't be updated,
-the move stays and the panel shows the error. Dragging waits while a move is being saved. The depth limit is checked for the whole tree on every move. A tree file you edit by
-hand isn't checked, so a deeper one is indexed as written, but then every move is refused until the tree fits
-`max_depth` again. Comments in the tree file don't survive a move. A tree file that can't be read shows as a flat list
-in the panel, with the reason, and the first move replaces it.
+the move stays and the panel shows the error. Dragging waits while a move is being saved.
+
+The depth limit is checked for the whole tree on every move. A tree file you edit by hand isn't checked, so a deeper
+one is indexed as written, but then every move is refused until the tree fits `max_depth` again. Comments in the tree
+file don't survive a move. A tree file that can't be read shows as a flat list in the panel, with the reason, and the
+first move replaces it.
 
 The panel and the tree file are checked against the index, not the entry files. If you add entry files or edit the tree
 file by hand, run `php spark content:reindex` before you move pages, or a move can leave out what the index doesn't
