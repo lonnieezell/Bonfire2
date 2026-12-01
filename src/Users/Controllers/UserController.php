@@ -167,6 +167,12 @@ class UserController extends AdminController
          * @var array
          */
         $rules = config('Users')->validation;
+
+        // Without a username field, the username is left NULL rather than required.
+        if (! in_array('username', config('Users')->nameFields, true)) {
+            unset($rules['username']);
+        }
+
         $rules = array_merge($rules, $user->validationRules('meta'));
 
         if (! $this->validate($rules)) {
