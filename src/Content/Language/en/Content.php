@@ -60,6 +60,10 @@ return [
     'inTrash'            => 'In trash',
     'showTrashed'        => 'Show trashed ({0})',
 
+    // Collection panel
+    'panelFilter' => 'Filter by title',
+    'panelEmpty'  => 'No entries yet.',
+
     // Structure
     'structure'         => 'structure',
     'editStructure'     => 'Edit structure',

@@ -74,6 +74,7 @@ class EntryAdminController extends AdminController
             'canDelete'  => $canDelete,
             'below'      => $canDelete ? $this->entryStore()->descendantCounts($collection, array_map(static fn (Entry $entry): string => $entry->id, $entries)) : [],
             'canArrange' => $collection->structure && auth()->user()->can('content.structure'),
+            'panel'      => $this->panel($collection, null),
         ]);
     }
 
@@ -465,7 +466,7 @@ class EntryAdminController extends AdminController
 
     private function renderTree(Collection $collection, Structure $tree, string $hash, ?string $notice, bool $conflict = false, int $httpStatus = 200): string
     {
-        $entries = array_column((new ContentEntryModel())->withDeleted()->select('id, slug, title, status, deleted_at')->where('collection', $collection->handle)->orderBy('id')->findAll(), null, 'id');
+        $entries = array_column($this->titles($collection, true)->orderBy('id')->findAll(), null, 'id');
 
         $this->addSortableScript();
 
@@ -480,6 +481,47 @@ class EntryAdminController extends AdminController
             'notice'     => $notice,
             'conflict'   => $conflict,
         ]);
+    }
+
+    /**
+     * What the entry_panel view, beside the collection's list and forms, shows: the tree of a structured collection, with
+     * its trashed pages, or else every live entry in the collection's order. Only the index columns it shows are loaded.
+     *
+     * @return array<string, mixed>
+     */
+    private function panel(Collection $collection, ?string $current): array
+    {
+        if ($collection->structure) {
+            // In id order, so that pages the tree file doesn't name go last in the order the tree editor and the index give them.
+            $entries = array_column($this->titles($collection, true)->orderBy('id')->findAll(), null, 'id');
+            $nodes   = $this->readTree($collection)[0]->arrange(array_column($entries, 'slug', 'id'))->nodes;
+        } else {
+            $entries = array_column($this->titles($collection, false)->orderBy($collection->sortField, $collection->sortDirection)->orderBy('id')->findAll(), null, 'id');
+            $nodes   = array_map(static fn (string $id): array => ['id' => $id, 'children' => []], array_keys($entries));
+        }
+
+        return [
+            'collection' => $collection,
+            'nodes'      => $nodes,
+            'entries'    => $entries,
+            'current'    => $current,
+            'trashed'    => count(array_filter(array_column($entries, 'deleted_at'))),
+            'canEdit'    => auth()->user()->can('content.edit'),
+        ];
+    }
+
+    /**
+     * A query for the index columns a tree of the collection's titles shows, for the tree editor and the panel.
+     */
+    private function titles(Collection $collection, bool $withTrashed): ContentEntryModel
+    {
+        $model = new ContentEntryModel();
+
+        if ($withTrashed) {
+            $model->withDeleted();
+        }
+
+        return $model->select('id, slug, title, status, deleted_at')->where('collection', $collection->handle);
     }
 
     /**
@@ -665,6 +707,7 @@ class EntryAdminController extends AdminController
             'canPreview'  => $live && $collection->previewable(),
             'canDelete'   => $canDelete,
             'below'       => $canDelete ? $this->entryStore()->descendantCounts($collection, [$entry->id])[$entry->id] : 0,
+            'panel'       => $this->panel($collection, $entry?->id),
         ]);
     }
 }

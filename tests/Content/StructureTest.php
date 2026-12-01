@@ -21,7 +21,8 @@ use Tests\Support\Content\ContentTestCase;
 use Tests\Support\SubmitsForms;
 
 /**
- * Structured collections: the tree file, the columns it gives the index, and the admin editor for it.
+ * Structured collections: the tree file, the columns it gives the index, and the admin editor for it. Also the panel
+ * of a collection's entries beside its list and forms, structured or not.
  *
  * @internal
  */
@@ -564,7 +565,113 @@ final class StructureTest extends ContentTestCase
         $this->assertSame([self::ABOUT, 0, '/about/team'], $this->placement(self::TEAM));
     }
 
+    // The collection panel
+
+    public function testThePanelNestsAStructuredCollectionAndMarksTheEntryBeingEdited(): void
+    {
+        $xpath = $this->xpath($this->actingAs($this->admin)->get(route_to('content-edit', 'pages', self::TEAM))->getBody());
+        $root  = '//*[@data-entry-panel]//ul[@data-panel-tree]';
+
+        $this->assertSame([self::HOME, self::ABOUT], $this->ids($xpath, "{$root}/li"));
+        $this->assertSame([self::TEAM, self::HISTORY], $this->ids($xpath, "{$root}/li[2]/ul/li"));
+        $this->assertSame([self::JOBS], $this->ids($xpath, "{$root}/li[2]/ul/li[1]/ul/li"));
+        $this->assertSame([self::TEAM], $this->ids($xpath, "{$root}//li[@data-current]"));
+        $this->assertSame(url_to('content-edit', 'pages', self::JOBS), $xpath->query("{$root}//li[@data-id='" . self::JOBS . "']/div//a")->item(0)?->getAttribute('href'));
+    }
+
+    #[DataProvider('provideThePanelListsACollectionWithoutAStructureFlatInItsSortOrder')]
+    public function testThePanelListsACollectionWithoutAStructureFlatInItsSortOrder(string $route): void
+    {
+        $xpath = $this->xpath($this->actingAs($this->admin)->get(route_to($route, 'blog'))->getBody());
+        $root  = '//*[@data-entry-panel]//ul[@data-panel-tree]';
+
+        // The blog sorts by published_at desc.
+        $this->assertSame([
+            '44444444-4444-4444-8444-444444444444',
+            '33333333-3333-4333-8333-333333333333',
+            '22222222-2222-4222-8222-222222222222',
+            '11111111-1111-4111-8111-111111111111',
+        ], $this->ids($xpath, "{$root}/li"));
+        $this->assertSame(0, $xpath->query("{$root}//ul")->length);
+        $this->assertSame([], $this->ids($xpath, "{$root}//li[@data-current]"));
+        $this->assertSame(['33333333-3333-4333-8333-333333333333'], $this->ids($xpath, "{$root}/li[@data-status='draft']"));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideThePanelListsACollectionWithoutAStructureFlatInItsSortOrder(): iterable
+    {
+        return [
+            'list'      => ['content-list'],
+            'new entry' => ['content-new'],
+        ];
+    }
+
+    public function testThePanelKeepsTrashedPagesInTheTreeButHidesThemUntilAsked(): void
+    {
+        $this->actingAs($this->admin)->post(route_to('content-delete', 'pages', self::TEAM), ['descendants' => 1])->assertRedirect();
+
+        $xpath = $this->xpath($this->actingAs($this->admin)->get(route_to('content-list', 'pages'))->getBody());
+        $panel = '//*[@data-entry-panel]';
+
+        $this->assertSame([self::TEAM, self::HISTORY], $this->ids($xpath, "{$panel}//ul[@data-panel-tree]/li[2]/ul/li"));
+        $this->assertSame([self::TEAM, self::JOBS], $this->ids($xpath, "{$panel}//li[@data-trashed]"));
+
+        foreach ($xpath->query("{$panel}//li[@data-trashed]") as $row) {
+            // Only the page's own line hides, so a live page below it, as a restore can leave one, stays in view.
+            $line = $xpath->query('div', $row)->item(0);
+            $this->assertTrue($line->hasAttribute('x-cloak'));
+            $this->assertSame('showTrashed', $line->getAttribute('x-show'));
+            $this->assertDoesNotMatchRegularExpression('/\bd-(flex|block|inline)/', $line->getAttribute('class'), "Bootstrap's !important display would beat x-show");
+            $this->assertStringNotContainsString('showTrashed', (string) $row->getAttribute('x-show'));
+            $this->assertSame(0, $xpath->query('.//a', $line)->length, 'a trashed page has no form to link to');
+        }
+
+        $this->assertSame(1, $xpath->query("{$panel}//button[@data-toggle-trashed]")->length);
+    }
+
+    public function testThePanelPutsPagesTheTreeDoesntNameLastInTheOrderTheTreeEditorGivesThem(): void
+    {
+        $this->writeTree([['id' => self::ABOUT]]);
+        $this->reindex();
+
+        $panel  = $this->ids($this->xpath($this->actingAs($this->admin)->get(route_to('content-list', 'pages'))->getBody()), '//*[@data-entry-panel]//ul[@data-panel-tree]/li');
+        $editor = $this->ids($this->xpath($this->actingAs($this->admin)->get(route_to('content-structure', 'pages'))->getBody()), '//ul[@data-tree]/li');
+
+        // Not the collection's title order (History, Home, Jobs, Team).
+        $this->assertSame([self::ABOUT, self::HOME, self::TEAM, self::HISTORY, self::JOBS], $panel);
+        $this->assertSame($editor, $panel);
+    }
+
+    public function testWithoutContentEditThePanelShowsTheEntriesButLinksToNone(): void
+    {
+        $user = $this->createUser();
+        $user->addPermission('admin.access', 'content.access');
+
+        $xpath = $this->xpath($this->actingAs($user)->get(route_to('content-list', 'pages'))->getBody());
+
+        $this->assertCount(5, $this->ids($xpath, '//*[@data-entry-panel]//li'));
+        $this->assertSame(0, $xpath->query('//*[@data-entry-panel]//a')->length);
+    }
+
     // Helpers
+
+    /**
+     * The `data-id` of each element the query finds.
+     *
+     * @return list<string>
+     */
+    private function ids(DOMXPath $xpath, string $query): array
+    {
+        $ids = [];
+
+        foreach ($xpath->query($query) as $node) {
+            $ids[] = $node->getAttribute('data-id');
+        }
+
+        return $ids;
+    }
 
     /**
      * @param list<array<string, mixed>> $tree

@@ -6,6 +6,12 @@ This holds the change history for Bonfire as we lead up to a 1.0 release. It's n
 
 ## 1 December 2026
 
+**Content: a panel of the collection's entries.** A collection's list, new-entry and edit screens now show every entry
+of the collection in a panel beside the page. A structured collection shows its tree, and any other collection a flat
+list in its sort order. The entry you're editing is highlighted, and a filter box narrows the rows by title. The panel
+is part of Content's own views, so a published copy of the Admin theme needs no change. See
+[The collection panel](../content/admin.md#the-collection-panel).
+
 **Content: create a page under a chosen parent.** Open the new-entry form of a structured collection with
 `?parent=<id>`, such as `/admin/content/pages/new?parent=<id of About>`, and the new entry goes last among that
 entry's children, with the URI that follows from it. A parent from another collection, in the trash, or too deep for
