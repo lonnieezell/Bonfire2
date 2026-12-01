@@ -106,7 +106,7 @@ final readonly class AssetLocator
 
     /**
      * Where the asset lives on disk, or null when the first segment
-     * is not a configured folder.
+     * is not a configured folder or the folder's allowed paths leave it out.
      *
      * @param list<string> $segments Folder name, then any sub-directories
      */
@@ -115,11 +115,19 @@ final readonly class AssetLocator
         $folder = array_shift($segments);
         $base   = $folder === null ? null : ($this->config->folders[$folder] ?? null);
 
-        if (empty($base)) {
+        if (empty($base) || in_array('..', $segments, true)) {
             return null;
         }
 
-        return rtrim($base, ' /') . '/' . implode('/', [...$segments, $filename]);
+        $relative = implode('/', [...$segments, $filename]);
+        $allowed  = $this->config->allowedPaths[$folder] ?? null;
+
+        // Prefixes match whole folders, so 'twbs/bootstrap' doesn't also allow 'twbs/bootstrap-icons'.
+        if ($allowed !== null && array_filter($allowed, static fn (string $prefix): bool => str_starts_with($relative, rtrim($prefix, '/') . '/')) === []) {
+            return null;
+        }
+
+        return rtrim($base, ' /') . '/' . $relative;
     }
 
     private function fingerprint(?string $path, string $type, string $location): string

@@ -110,6 +110,63 @@ final class AssetControllerTest extends TestCase
         $this->assertNull($locator->locate([]));
     }
 
+    #[DataProvider('provideIssue886VendorServesOnlyFontAwesome')]
+    public function testIssue886VendorServesOnlyFontAwesome(string $vendorPath, bool $served): void
+    {
+        if (! $served) {
+            $this->expectException(PageNotFoundException::class);
+        }
+
+        $this->assertServes(VENDORPATH . $vendorPath, '/assets/other/' . $vendorPath);
+    }
+
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function provideIssue886VendorServesOnlyFontAwesome(): iterable
+    {
+        yield 'font awesome css' => ['components/font-awesome/css/all.css', true];
+
+        yield 'font awesome webfont' => ['components/font-awesome/webfonts/fa-brands-400.woff2', true];
+
+        yield 'composer metadata' => ['composer/installed.json', false];
+
+        yield 'php source' => ['codeigniter4/framework/system/CodeIgniter.php', false];
+
+        yield 'font awesome outside css and webfonts' => ['components/font-awesome/composer.json', false];
+
+        // The router resolves the `..`, so this lands on composer/installed.json.
+        yield 'climbing out of font awesome' => ['components/font-awesome/css/../../../composer/installed.json', false];
+    }
+
+    #[DataProvider('provideAssetUrlForADisallowedVendorFileIsMissing')]
+    public function testAssetUrlForADisallowedVendorFileIsMissing(string $location): void
+    {
+        $this->assertStringContainsString('asset-is-missing', asset($location, 'js'));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideAssetUrlForADisallowedVendorFileIsMissing(): iterable
+    {
+        yield 'outside the allowed paths' => ['other/composer/installed.json'];
+
+        yield 'climbing out of an allowed path' => ['other/components/font-awesome/css/../../../composer/installed.json'];
+    }
+
+    public function testAllowedPathsMatchWholeFolders(): void
+    {
+        $config               = config('Assets');
+        $config->allowedPaths = ['admin' => ['css', '_head']];
+        Factories::injectMock('config', 'Assets', $config);
+
+        $locator = new AssetLocator();
+
+        $this->assertNotNull($locator->locate(['admin', 'css', 'admin.css']));
+        $this->assertNull($locator->locate(['admin', '_header.php']));
+    }
+
     public function testDefaultSeparatorIsUsedWhenNoneIsConfigured(): void
     {
         $config            = config('Assets');

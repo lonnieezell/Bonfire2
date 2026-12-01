@@ -89,4 +89,22 @@ class Assets extends BaseConfig
         'auth'  => __DIR__ . '/../../../themes/Auth',
         'other' => VENDORPATH,
     ];
+
+    /**
+     * --------------------------------------------------------------------------
+     * Allowed Paths
+     * --------------------------------------------------------------------------
+     *
+     * Limits a folder from $folders to the paths that start with one of
+     * these prefixes. Any other file in that folder is not served.
+     * Folders not listed here serve every file in them.
+     *
+     * @var array<string, list<string>>
+     */
+    public $allowedPaths = [
+        'other' => [
+            'components/font-awesome/css/',
+            'components/font-awesome/webfonts/',
+        ],
+    ];
 }
