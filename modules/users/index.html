@@ -885,6 +885,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Delete users">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#turn-off-deleting-users" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Turn off deleting users
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3315,6 +3332,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Delete users">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#turn-off-deleting-users" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Turn off deleting users
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3567,6 +3601,20 @@ and whether they succeeded.</p>
 </ol>
 <p>You can't select yourself, and only users with <code>users.manage-admins</code> can delete users who manage admins.</p>
 <p>Deleted users go to the Recycler under <strong>Tools</strong>, where you can restore them or delete them for good.</p>
+<h3 id="turn-off-deleting-users">Turn off deleting users</h3>
+<p>Some sites must never delete an account, only ban it, so its data and history stay. Set <code>$allowDelete</code> to <code>false</code> in
+<code>app/Config/Users.php</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">public</span> <span class="nv">$allowDelete</span> <span class="o">=</span> <span class="k">false</span><span class="p">;</span>
+</code></pre></div>
+<p>Then:</p>
+<ul>
+<li>the user list has no <strong>Delete</strong> action, and a request to run it gets a 404</li>
+<li>users don't appear in the Recycler, and its restore and purge refuse them, unless your <code>app/Config/Recycler.php</code>
+  adds a <code>users</code> resource with its own <code>model</code></li>
+<li>the dashboard has no <strong>Users in Recycler</strong> stats item</li>
+</ul>
+<p>Banning, activating and <a href="#erase-users-personal-data">erasing users' personal data</a> still work. Users deleted before you
+turned it off stay deleted; turn it back on to restore or purge them.</p>
 <h2 id="export-a-users-data">Export a user's data</h2>
 <p>You need the <code>users.export</code> permission. Click <strong>Export data</strong> at the top of a user's edit screen to download everything
 the site holds about them as a JSON file. Only users with <code>users.manage-admins</code> can export users who manage admins.</p>

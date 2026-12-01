@@ -619,6 +619,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#1-december-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 December 2026
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1-december-2026-breaking-change" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3355,6 +3366,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#1-december-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 December 2026
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1-december-2026-breaking-change" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3782,6 +3804,12 @@
 <h1 id="change-log">Change Log</h1>
 <p>This holds the change history for Bonfire as we lead up to a 1.0 release. It's not exhaustive, but should give you a good idea of the changes that have been made and how it might impact you.</p>
 <p><strong>IMPORTANT!</strong> <em>Breaking changes</em> are marked with words <code>breaking change</code> in parentheses right after the date.</p>
+<h2 id="1-december-2026">1 December 2026</h2>
+<p><strong>Users: turn off deleting users.</strong> Set the new <code>$allowDelete</code> to <code>false</code> in <code>app/Config/Users.php</code> for sites that only
+ban accounts. It removes the Delete action from the user list and keeps users out of the Recycler. Banning and erasing
+still work. See <a href="../../modules/users/#turn-off-deleting-users">Turn off deleting users</a>.</p>
+<p><strong>Recycler: opening it without a resource</strong> shows the first registered one when <code>$defaultResource</code> isn't registered,
+instead of an error.</p>
 <h2 id="1-december-2026-breaking-change">1 December 2026 (breaking change)</h2>
 <p><strong>Assets: vendor files are no longer public.</strong> <code>/assets/other/...</code> used to serve any file under <code>vendor/</code>, such as
 <code>composer/installed.json</code> or PHP source. It now serves only Font Awesome's css and webfonts, and any other vendor file

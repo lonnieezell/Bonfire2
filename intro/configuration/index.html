@@ -3576,6 +3576,11 @@ apply to it.</p>
 <td><code>['blog']</code></td>
 <td>Names of <code>$metaFields</code> fields that the admin search looks in. Older published configs spell it <code>$includeMetaFieldsInSearech</code>, which still works.</td>
 </tr>
+<tr>
+<td><code>$allowDelete</code></td>
+<td><code>true</code></td>
+<td>Set to <code>false</code> to turn off deleting users: the user list has no Delete action and users stay out of the Recycler. Banning and erasing still work. See <a href="../../modules/users/#turn-off-deleting-users">Turn off deleting users</a>.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="consent">Consent</h2>
@@ -3674,7 +3679,7 @@ describes each key in more detail. All keys except the three views can be change
 <tr>
 <td><code>$defaultResource</code></td>
 <td><code>'users'</code></td>
-<td>The alias of the resource the Recycler opens on.</td>
+<td>The alias of the resource the Recycler opens on. If no resource has that alias, it opens on the first registered one.</td>
 </tr>
 <tr>
 <td><code>$resources</code></td>
