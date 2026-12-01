@@ -15,13 +15,24 @@ use Faker\Generator;
  */
 class UserModel extends ShieldUsers implements CustomRecyclerQuery
 {
-    protected $returnType    = User::class;
+    protected $returnType = User::class;
+
+    /**
+     * The name columns are added from Users::$nameFields.
+     */
     protected $allowedFields = [
-        'username', 'status', 'status_message', 'active', 'last_active', 'deleted_at',
-        'avatar', 'first_name', 'last_name',
+        'status', 'status_message', 'active', 'last_active', 'deleted_at', 'avatar',
     ];
+
     protected $allowCallbacks = true;
     protected $beforeDelete   = ['deleteAvatar', 'deleteMeta'];
+
+    protected function initialize(): void
+    {
+        parent::initialize();
+
+        $this->allowedFields = [...$this->allowedFields, ...config('Users')->nameFields];
+    }
 
     /**
      * Performs additional setup when finding objects

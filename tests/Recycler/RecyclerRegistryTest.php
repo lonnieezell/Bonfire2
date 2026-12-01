@@ -5,6 +5,8 @@ namespace Tests\Recycler;
 use Bonfire\Recycler\Libraries\RecyclableResource;
 use Bonfire\Recycler\Libraries\Recycler;
 use Bonfire\Users\Models\UserModel;
+use CodeIgniter\Config\Factories;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\TestCase;
 
 /**
@@ -22,18 +24,38 @@ final class RecyclerRegistryTest extends TestCase
         parent::tearDown();
     }
 
-    public function testUsersModuleRegistersUsers()
+    /**
+     * @param list<string> $nameFields
+     * @param list<string> $columns
+     */
+    #[DataProvider('provideUsersModuleRegistersUsersWithTheirNameFields')]
+    public function testUsersModuleRegistersUsersWithTheirNameFields(array $nameFields, array $columns): void
     {
         $user = $this->createUser();
         $user->addGroup('superadmin');
+        config('Users')->nameFields = $nameFields;
 
-        // Modules register in initAdmin(), which runs while an admin page is served
-        $this->actingAs($user)->get(route_to('recycler'));
+        try {
+            // Modules register in initAdmin(), which runs while an admin page is served
+            $this->actingAs($user)->get(route_to('recycler'));
+        } finally {
+            Factories::reset('config');
+        }
 
         $users = service('recycler')->find('users');
 
         $this->assertNotNull($users);
-        $this->assertSame(['username', 'first_name', 'last_name', 'email'], $users->columns());
+        $this->assertSame($columns, $users->columns());
+    }
+
+    /**
+     * @return iterable<string, array{list<string>, list<string>}>
+     */
+    public static function provideUsersModuleRegistersUsersWithTheirNameFields(): iterable
+    {
+        yield 'default' => [['username', 'first_name', 'last_name'], ['username', 'first_name', 'last_name', 'email']];
+
+        yield 'custom' => [['display_name'], ['display_name', 'email']];
     }
 
     public function testRegisteredResourceCanBeFound()

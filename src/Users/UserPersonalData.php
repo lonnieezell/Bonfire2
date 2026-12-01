@@ -72,10 +72,11 @@ class UserPersonalData implements PersonalDataProvider, PrunesPersonalData
         model(UserIdentityModel::class)->where('user_id', $user->id)->delete();
         model(RememberModel::class)->purgeRememberTokens($user);
 
+        $names = array_fill_keys(['first_name', 'last_name', ...config('Users')->nameFields], null);
+
         model(UserModel::class)->builder()->where('id', $user->id)->update([
+            ...$names,
             'username'   => $anonymous,
-            'first_name' => null,
-            'last_name'  => null,
             'avatar'     => null,
             'active'     => 0,
             'deleted_at' => $now,

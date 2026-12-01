@@ -31,6 +31,13 @@ final class UserEditTest extends TestCase
         setting('AuthGroups.matrix', config('AuthGroups')->matrix);
     }
 
+    protected function tearDown(): void
+    {
+        Factories::reset('config');
+
+        parent::tearDown();
+    }
+
     public function testHeadShowsAvatarNameStatusAndEmail(): void
     {
         $html = $this->page($this->admin);
@@ -82,6 +89,18 @@ final class UserEditTest extends TestCase
         $this->assertStringNotContainsString('bf-tabs', $html);
         $this->assertStringNotContainsString('<h2>Access</h2>', $html);
         $this->assertStringContainsString('<h2>Profile</h2>', $html);
+    }
+
+    public function testTheProfileHasOneInputPerNameFieldInOrder(): void
+    {
+        config('Users')->nameFields                 = ['display_name', 'first_name'];
+        config('Users')->validation['display_name'] = ['label' => 'Shown As', 'rules' => 'required|string'];
+
+        $html = (string) $this->actingAs($this->admin)->get('/admin/users/' . $this->admin->id)->response()->getBody();
+
+        $this->assertMatchesRegularExpression('#<label for="display_name" class="form-label">Shown As</label>\s*<input type="text" name="display_name".*?name="first_name"#s', $html);
+        $this->assertStringNotContainsString('name="username"', $html);
+        $this->assertStringNotContainsString('name="last_name"', $html);
     }
 
     public function testSelfEditorWithoutUsersEditCannotTickGroups(): void

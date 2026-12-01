@@ -32,10 +32,11 @@ class User extends ShieldUser
         if ($this->id) {
             $basis = setting('Users.avatarNameBasis');
 
-            if ($basis === 'name' && $this->first_name) {
-                $idString = $this->first_name[0] . ($this->last_name[0] ?? '');
-            } elseif (in_array($basis, ['name', 'username'], true) && $this->username) {
-                $idString = substr($this->username, 0, 2);
+            if ($basis === 'username' && $this->username) {
+                $idString = mb_substr($this->username, 0, 2);
+            } elseif (in_array($basis, ['name', 'username'], true) && ($name = $this->displayName()) !== '') {
+                $words    = preg_split('/\s+/', $name);
+                $idString = count($words) > 1 ? mb_substr($words[0], 0, 1) . mb_substr($words[1], 0, 1) : mb_substr($name, 0, 2);
             } else {
                 $idString = $this->email[0] . $this->email[1];
             }
@@ -91,11 +92,19 @@ class User extends ShieldUser
     }
 
     /**
-     * The name to show for the user: their full name, or their username when they have none.
+     * The name to show for the user: the first of the Users::$displayName templates that isn't empty.
      */
     public function displayName(): string
     {
-        return $this->name() ?: (string) $this->username;
+        foreach (config('Users')->displayName as $template) {
+            $name = trim(preg_replace_callback('/\{(\w+)\}/', fn (array $match): string => (string) $this->{$match[1]}, $template));
+
+            if ($name !== '') {
+                return $name;
+            }
+        }
+
+        return '';
     }
 
     /**
