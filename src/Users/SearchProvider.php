@@ -39,10 +39,12 @@ class SearchProvider extends UserModel implements SearchProviderInterface
             $query->joinMetaInfo(User::class, 'users');
         }
 
-        $query->like('first_name', $term, 'right', true, true)
-            ->orlike('last_name', $term, 'right', true, true)
-            ->orLike('username', $term, 'right', true, true)
-            ->orLike('secret', $term, 'both', true, true);
+        $nameFields = config('Users')->nameFields;
+
+        foreach ($nameFields as $field) {
+            $query->orLike($field, $term, 'right', true, true);
+        }
+        $query->orLike('secret', $term, 'both', true, true);
 
         if (! empty($searchInMeta)) {
             foreach ($searchInMeta as $metaField) {
@@ -50,7 +52,7 @@ class SearchProvider extends UserModel implements SearchProviderInterface
             }
         }
 
-        $query->orderBy('first_name', 'asc');
+        $query->orderBy($nameFields[0], 'asc');
 
         return $query->findAll($limit);
     }
