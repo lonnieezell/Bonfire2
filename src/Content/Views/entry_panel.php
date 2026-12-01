@@ -1,8 +1,10 @@
 <?php // The current collection's entries, beside its list and forms. On narrow screens it folds away above the page. ?>
 <style>
-    /* Below the admin header, and under its menus, like the settings nav. */
     @media (min-width: 992px) {
+        /* Below the admin header, and under its menus, like the settings nav. */
         .bf-entry-panel { position: sticky; top: 76px; }
+        /* The save bar centres on the whole row, as without the panel, so the toasts at the bottom right don't cover it. */
+        .bf-entry-main .bf-floating-bar { margin-left: calc(-100% / 3); }
     }
 </style>
 <div class="bf-entry-panel mb-3" data-entry-panel x-data="{

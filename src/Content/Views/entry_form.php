@@ -5,7 +5,7 @@
 <?php $this->section('main') ?>
 <div class="row">
 <aside class="col-lg-3"><?= view('Bonfire\Content\Views\entry_panel', $panel, ['saveData' => false]) ?></aside>
-<div class="col-lg-9">
+<div class="col-lg-9 bf-entry-main">
 <?php $action = $entry === null ? url_to('content-new', $collection->handle) : url_to('content-edit', $collection->handle, $entry->id) ?>
 <x-page-head back="<?= url_to('content-list', $collection->handle) ?>" backLabel="<?= esc($collection->title, 'attr') ?>" title="<?= esc(lang($entry === null ? 'Content.newEntry' : 'Content.editEntry'), 'attr') ?>">
     <?php if ($canPreview) : ?>

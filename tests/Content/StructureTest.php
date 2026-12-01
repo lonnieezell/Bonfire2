@@ -488,7 +488,7 @@ final class StructureTest extends ContentTestCase
         $this->assertSame([self::TEAM, self::HISTORY], $this->ids($xpath, "{$root}/li[2]/ul/li"));
         $this->assertSame([self::JOBS], $this->ids($xpath, "{$root}/li[2]/ul/li[1]/ul/li"));
         $this->assertSame([self::TEAM], $this->ids($xpath, "{$root}//li[@data-current]"));
-        $this->assertSame(url_to('content-edit', 'pages', self::JOBS), $xpath->query("{$root}//li[@data-id='" . self::JOBS . "']/div/a")->item(0)?->getAttribute('href'));
+        $this->assertSame(url_to('content-edit', 'pages', self::JOBS), $xpath->query("{$root}//li[@data-id='" . self::JOBS . "']/div//a")->item(0)?->getAttribute('href'));
     }
 
     #[DataProvider('provideThePanelListsACollectionWithoutAStructureFlatInItsSortOrder')]
@@ -535,8 +535,9 @@ final class StructureTest extends ContentTestCase
             $line = $xpath->query('div', $row)->item(0);
             $this->assertTrue($line->hasAttribute('x-cloak'));
             $this->assertSame('showTrashed', $line->getAttribute('x-show'));
+            $this->assertDoesNotMatchRegularExpression('/\bd-(flex|block|inline)/', $line->getAttribute('class'), "Bootstrap's !important display would beat x-show");
             $this->assertStringNotContainsString('showTrashed', (string) $row->getAttribute('x-show'));
-            $this->assertSame(0, $xpath->query('a', $line)->length, 'a trashed page has no form to link to');
+            $this->assertSame(0, $xpath->query('.//a', $line)->length, 'a trashed page has no form to link to');
         }
 
         $this->assertSame(1, $xpath->query("{$panel}//button[@data-toggle-trashed]")->length);
