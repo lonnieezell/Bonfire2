@@ -432,7 +432,7 @@ class Install extends BaseCommand
         $username  = CLI::prompt('Username?');
         // Apps that sign in without passwords still need an email identity,
         // so it gets a random password nobody is shown.
-        $password = config(Users::class)->managePasswords
+        $password = config('Users')->managePasswords
             ? CLI::prompt('Password?')
             : bin2hex(random_bytes(32));
 

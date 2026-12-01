@@ -118,7 +118,7 @@ public $managePasswords = false;
 Then:
 
 - the **Security** tab has no password form, but still shows **Recent Logins**
-- a request to change a user's password gets a 404
+- a request to change a user's password gets a 404, and saving a user ignores any password sent with it
 - `php spark bf:install --continue` doesn't ask for the superadmin's password. The superadmin still gets an email
   identity, with a long random password nobody is shown, so your sign-in method can find them.
 

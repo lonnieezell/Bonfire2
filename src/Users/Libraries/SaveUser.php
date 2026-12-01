@@ -40,6 +40,10 @@ final readonly class SaveUser
     {
         $isNew = $user->id === null;
 
+        if (! config('Users')->managePasswords) {
+            unset($post['password']);
+        }
+
         $user->fill($post);
 
         // Mark the user active if it is created by admin, or if it is marked active by admin
