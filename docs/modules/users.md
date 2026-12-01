@@ -180,6 +180,9 @@ Bonfire fires an event after an admin saves the user form, once the user, avatar
 fails validation or the admin isn't allowed to save, nor for users created outside the admin, such as by registration,
 `bf:install` or seeders.
 
+The user is already saved when the event fires. An exception your listener doesn't catch, such as a failed mail send,
+shows the admin an error page, so catch and log errors you can recover from.
+
 Listen in your app's or module's `Config/Events.php`. For example, to welcome users an admin adds to the `beta` group:
 
 ```php

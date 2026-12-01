@@ -82,6 +82,7 @@ final readonly class SaveUser
 
             if ($filename !== null) {
                 $this->users->update($user->id, ['avatar' => $filename]);
+                $user->avatar = $filename;
             }
         }
 
