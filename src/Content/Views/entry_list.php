@@ -1,6 +1,9 @@
 <?php $this->extend('master') ?>
 
 <?php $this->section('main') ?>
+<div class="row">
+<aside class="col-lg-3"><?= view('Bonfire\Content\Views\entry_panel', $panel, ['saveData' => false]) ?></aside>
+<div class="col-lg-9">
 <x-page-head title="<?= esc($collection->title, 'attr') ?>" count="<?= $pager->getTotal() ?>">
     <?php if ($canArrange) : ?>
         <a href="<?= url_to('content-structure', $collection->handle) ?>" class="btn btn-outline-secondary" data-structure><i class="fas fa-sitemap" aria-hidden="true"></i> <?= lang('Content.editStructure') ?></a>
@@ -56,4 +59,6 @@
         </div>
     <?php endif ?>
 </x-admin-box>
+</div>
+</div>
 <?php $this->endSection() ?>

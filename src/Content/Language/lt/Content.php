@@ -54,6 +54,10 @@ return [
     'inTrash'            => 'Šiukšliadėžėje',
     'showTrashed'        => 'Rodyti ištrintus ({0})',
 
+    // Collection panel
+    'panelFilter' => 'Filtruoti pagal pavadinimą',
+    'panelEmpty'  => 'Kol kas įrašų nėra.',
+
     // Structure
     'structure'         => 'puslapių medis',
     'editStructure'     => 'Redaguoti struktūrą',

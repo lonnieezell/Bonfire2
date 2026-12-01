@@ -476,7 +476,37 @@ final class StructureTest extends ContentTestCase
         $this->assertSame([self::ABOUT, 0, '/about/team'], $this->placement(self::TEAM));
     }
 
+    // The collection panel
+
+    public function testThePanelNestsAStructuredCollectionAndMarksTheEntryBeingEdited(): void
+    {
+        $xpath = $this->xpath($this->actingAs($this->admin)->get(route_to('content-edit', 'pages', self::TEAM))->getBody());
+        $root  = '//*[@data-entry-panel]//ul[@data-panel-tree]';
+
+        $this->assertSame([self::HOME, self::ABOUT], $this->ids($xpath, "{$root}/li"));
+        $this->assertSame([self::TEAM, self::HISTORY], $this->ids($xpath, "{$root}/li[2]/ul/li"));
+        $this->assertSame([self::JOBS], $this->ids($xpath, "{$root}/li[2]/ul/li[1]/ul/li"));
+        $this->assertSame([self::TEAM], $this->ids($xpath, "{$root}//li[@data-current]"));
+        $this->assertSame(url_to('content-edit', 'pages', self::JOBS), $xpath->query("{$root}//li[@data-id='" . self::JOBS . "']/div/a")->item(0)?->getAttribute('href'));
+    }
+
     // Helpers
+
+    /**
+     * The `data-id` of each element the query finds.
+     *
+     * @return list<string>
+     */
+    private function ids(DOMXPath $xpath, string $query): array
+    {
+        $ids = [];
+
+        foreach ($xpath->query($query) as $node) {
+            $ids[] = $node->getAttribute('data-id');
+        }
+
+        return $ids;
+    }
 
     /**
      * @param list<array<string, mixed>> $tree

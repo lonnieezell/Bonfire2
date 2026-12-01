@@ -74,6 +74,7 @@ class EntryAdminController extends AdminController
             'canDelete'  => $canDelete,
             'below'      => $canDelete ? $this->entryStore()->descendantCounts($collection, array_map(static fn (Entry $entry): string => $entry->id, $entries)) : [],
             'canArrange' => $collection->structure && auth()->user()->can('content.structure'),
+            'panel'      => $this->panel($collection, null),
         ]);
     }
 
@@ -481,6 +482,37 @@ class EntryAdminController extends AdminController
     }
 
     /**
+     * What the entry_panel view, beside the collection's list and forms, shows: the tree of a structured collection, with
+     * its trashed pages, or else every live entry in the collection's order. Only the index columns it shows are loaded.
+     *
+     * @return array<string, mixed>
+     */
+    private function panel(Collection $collection, ?string $current): array
+    {
+        $model = new ContentEntryModel();
+
+        if ($collection->structure) {
+            $model->withDeleted();
+        }
+
+        $entries = array_column($model->select('id, slug, title, status, deleted_at')->where('collection', $collection->handle)
+            ->orderBy($collection->sortField, $collection->sortDirection)->orderBy('id')->findAll(), null, 'id');
+
+        $nodes = $collection->structure
+            ? $this->readTree($collection)[0]->arrange(array_column($entries, 'slug', 'id'))->nodes
+            : array_map(static fn (string $id): array => ['id' => $id, 'children' => []], array_keys($entries));
+
+        return [
+            'collection' => $collection,
+            'nodes'      => $nodes,
+            'entries'    => $entries,
+            'current'    => $current,
+            'trashed'    => count(array_filter(array_column($entries, 'deleted_at'))),
+            'canEdit'    => auth()->user()->can('content.edit'),
+        ];
+    }
+
+    /**
      * @throws PageNotFoundException
      */
     private function collection(string $handle): Collection
@@ -654,6 +686,7 @@ class EntryAdminController extends AdminController
             'canPreview'  => $live && $collection->previewable(),
             'canDelete'   => $canDelete,
             'below'       => $canDelete ? $this->entryStore()->descendantCounts($collection, [$entry->id])[$entry->id] : 0,
+            'panel'       => $this->panel($collection, $entry?->id),
         ]);
     }
 }

@@ -3,6 +3,9 @@
 <?php $this->section('crumb') ?><?= $entry === null ? lang('Content.newEntry') : esc($entry->title) ?><?php $this->endSection() ?>
 
 <?php $this->section('main') ?>
+<div class="row">
+<aside class="col-lg-3"><?= view('Bonfire\Content\Views\entry_panel', $panel, ['saveData' => false]) ?></aside>
+<div class="col-lg-9">
 <?php $action = $entry === null ? url_to('content-new', $collection->handle) : url_to('content-edit', $collection->handle, $entry->id) ?>
 <x-page-head back="<?= url_to('content-list', $collection->handle) ?>" backLabel="<?= esc($collection->title, 'attr') ?>" title="<?= esc(lang($entry === null ? 'Content.newEntry' : 'Content.editEntry'), 'attr') ?>">
     <?php if ($canPreview) : ?>
@@ -56,4 +59,6 @@
 
     <x-save-bar save="<?= esc(lang('Content.saveEntry'), 'attr') ?>" />
 </form>
+</div>
+</div>
 <?php $this->endSection() ?>

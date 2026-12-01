@@ -1,0 +1,31 @@
+<?php // The current collection's entries, beside its list and forms. On narrow screens it folds away above the page. ?>
+<div class="sticky-lg-top mb-3" data-entry-panel x-data="{
+    filter: '',
+    showTrashed: false,
+    // A row shows when its title, or one below it that is shown, has the filter in it.
+    matches(row) {
+        const term = this.filter.trim().toLowerCase();
+
+        return term === '' || [...row.querySelectorAll('[data-title]')].some((title) =>
+            (this.showTrashed || ! title.closest('li').hasAttribute('data-trashed')) && title.textContent.toLowerCase().includes(term));
+    },
+}">
+    <button type="button" class="btn btn-outline-secondary w-100 d-lg-none mb-2" data-bs-toggle="collapse" data-bs-target="#entry-panel" aria-expanded="false" aria-controls="entry-panel">
+        <i class="fas fa-sitemap" aria-hidden="true"></i> <?= esc($collection->title) ?>
+    </button>
+    <div class="collapse d-lg-block" id="entry-panel">
+        <input type="search" class="form-control form-control-sm mb-2" x-model="filter" placeholder="<?= esc(lang('Content.panelFilter'), 'attr') ?>" aria-label="<?= esc(lang('Content.panelFilter'), 'attr') ?>" data-panel-filter>
+        <?php if ($trashed > 0) : ?>
+            <button type="button" class="btn btn-sm btn-outline-secondary mb-2" data-toggle-trashed @click="showTrashed = ! showTrashed" :aria-pressed="showTrashed"><?= lang('Content.showTrashed', [$trashed]) ?></button>
+        <?php endif ?>
+        <nav class="overflow-auto" style="max-height: calc(100vh - 10rem)" aria-label="<?= esc($collection->title, 'attr') ?>">
+            <?php if ($nodes === []) : ?>
+                <p class="text-muted small mb-0"><?= lang('Content.panelEmpty') ?></p>
+            <?php else : ?>
+                <ul class="list-unstyled mb-0" data-panel-tree>
+                    <?= view('Bonfire\Content\Views\entry_panel_nodes', ['collection' => $collection, 'nodes' => $nodes, 'entries' => $entries, 'current' => $current, 'canEdit' => $canEdit], ['saveData' => false]) ?>
+                </ul>
+            <?php endif ?>
+        </nav>
+    </div>
+</div>
