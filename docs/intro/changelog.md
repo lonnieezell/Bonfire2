@@ -6,6 +6,11 @@ This holds the change history for Bonfire as we lead up to a 1.0 release. It's n
 
 ## 1 December 2026
 
+**Users: events when an admin adds or saves a user.** Saving the user form fires `user.created` with the new user, or
+`user.saved` with the user and the groups it had before, so an app can send an invite or welcome email from its
+`Config/Events.php` without overriding the controller. See
+[React when an admin adds or saves a user](../modules/users.md#react-when-an-admin-adds-or-saves-a-user).
+
 **Users: turn off deleting users.** Set the new `$allowDelete` to `false` in `app/Config/Users.php` for sites that only
 ban accounts. It removes the Delete action from the user list and keeps users out of the Recycler. Banning and erasing
 still work. See [Turn off deleting users](../modules/users.md#turn-off-deleting-users).
