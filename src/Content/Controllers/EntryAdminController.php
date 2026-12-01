@@ -489,12 +489,14 @@ class EntryAdminController extends AdminController
      */
     private function panel(Collection $collection, ?string $current): array
     {
-        $entries = array_column($this->titles($collection, $collection->structure)
-            ->orderBy($collection->sortField, $collection->sortDirection)->orderBy('id')->findAll(), null, 'id');
-
-        $nodes = $collection->structure
-            ? $this->readTree($collection)[0]->arrange(array_column($entries, 'slug', 'id'))->nodes
-            : array_map(static fn (string $id): array => ['id' => $id, 'children' => []], array_keys($entries));
+        if ($collection->structure) {
+            // In id order, so that pages the tree file doesn't name go last in the order the tree editor and the index give them.
+            $entries = array_column($this->titles($collection, true)->orderBy('id')->findAll(), null, 'id');
+            $nodes   = $this->readTree($collection)[0]->arrange(array_column($entries, 'slug', 'id'))->nodes;
+        } else {
+            $entries = array_column($this->titles($collection, false)->orderBy($collection->sortField, $collection->sortDirection)->orderBy('id')->findAll(), null, 'id');
+            $nodes   = array_map(static fn (string $id): array => ['id' => $id, 'children' => []], array_keys($entries));
+        }
 
         return [
             'collection' => $collection,

@@ -1,5 +1,11 @@
 <?php // The current collection's entries, beside its list and forms. On narrow screens it folds away above the page. ?>
-<div class="sticky-lg-top mb-3" data-entry-panel x-data="{
+<style>
+    /* Below the admin header, and under its menus, like the settings nav. */
+    @media (min-width: 992px) {
+        .bf-entry-panel { position: sticky; top: 76px; }
+    }
+</style>
+<div class="bf-entry-panel mb-3" data-entry-panel x-data="{
     filter: '',
     showTrashed: false,
     // A row shows when its title, or one below it that is shown, has the filter in it.

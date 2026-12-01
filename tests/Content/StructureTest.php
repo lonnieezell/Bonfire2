@@ -531,12 +531,28 @@ final class StructureTest extends ContentTestCase
         $this->assertSame([self::TEAM, self::JOBS], $this->ids($xpath, "{$panel}//li[@data-trashed]"));
 
         foreach ($xpath->query("{$panel}//li[@data-trashed]") as $row) {
-            $this->assertTrue($row->hasAttribute('x-cloak'));
-            $this->assertStringStartsWith('showTrashed && ', $row->getAttribute('x-show'));
-            $this->assertSame(0, $xpath->query('div/a', $row)->length, 'a trashed page has no form to link to');
+            // Only the page's own line hides, so a live page below it, as a restore can leave one, stays in view.
+            $line = $xpath->query('div', $row)->item(0);
+            $this->assertTrue($line->hasAttribute('x-cloak'));
+            $this->assertSame('showTrashed', $line->getAttribute('x-show'));
+            $this->assertStringNotContainsString('showTrashed', (string) $row->getAttribute('x-show'));
+            $this->assertSame(0, $xpath->query('a', $line)->length, 'a trashed page has no form to link to');
         }
 
         $this->assertSame(1, $xpath->query("{$panel}//button[@data-toggle-trashed]")->length);
+    }
+
+    public function testThePanelPutsPagesTheTreeDoesntNameLastInTheOrderTheTreeEditorGivesThem(): void
+    {
+        $this->writeTree([['id' => self::ABOUT]]);
+        $this->reindex();
+
+        $panel  = $this->ids($this->xpath($this->actingAs($this->admin)->get(route_to('content-list', 'pages'))->getBody()), '//*[@data-entry-panel]//ul[@data-panel-tree]/li');
+        $editor = $this->ids($this->xpath($this->actingAs($this->admin)->get(route_to('content-structure', 'pages'))->getBody()), '//ul[@data-tree]/li');
+
+        // Not the collection's title order (History, Home, Jobs, Team).
+        $this->assertSame([self::ABOUT, self::HOME, self::TEAM, self::HISTORY, self::JOBS], $panel);
+        $this->assertSame($editor, $panel);
     }
 
     public function testWithoutContentEditThePanelShowsTheEntriesButLinksToNone(): void
