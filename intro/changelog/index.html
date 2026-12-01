@@ -3810,6 +3810,10 @@ of the collection in a panel beside the page. A structured collection shows its 
 list in its sort order. The entry you're editing is highlighted, and a filter box narrows the rows by title. The panel
 is part of Content's own views, so a published copy of the Admin theme needs no change. See
 <a href="../../content/admin/#the-collection-panel">The collection panel</a>.</p>
+<p><strong>Content: add and delete entries from the collection panel.</strong> The panel has a <strong>New entry</strong> button, a <strong>+</strong> on each
+page of a structured collection that opens the new-entry form under that page, and a trash icon on each row that asks
+before moving the entry to the trash. <strong>New entry</strong> and <strong>+</strong> need <code>content.edit</code>, and deleting needs <code>content.delete</code>.
+See <a href="../../content/admin/#the-collection-panel">The collection panel</a>.</p>
 <p><strong>Content: create a page under a chosen parent.</strong> Open the new-entry form of a structured collection with
 <code>?parent=&lt;id&gt;</code>, such as <code>/admin/content/pages/new?parent=&lt;id of About&gt;</code>, and the new entry goes last among that
 entry's children, with the URI that follows from it. A parent from another collection, in the trash, or too deep for

@@ -3519,9 +3519,18 @@ entry is one click away:</p>
 </ul>
 <p>Each row shows the entry's title and a <strong>Draft</strong> marker if it isn't published. The entry you're editing is highlighted.
 Type in the filter box at the top to narrow the rows by title. In a tree, the pages above a match stay in view, apart from trashed ones while they're hidden.</p>
+<p>You can add and delete entries from the panel too:</p>
+<ul>
+<li><strong>New entry</strong> at the top opens the new-entry form. In a structured collection the entry goes at the root of the tree.</li>
+<li>In a structured collection, the <strong>+</strong> on a page opens the new-entry form with <code>?parent=&lt;id&gt;</code>, so the new entry goes
+  last among that page's children (see <a href="../structure/#new-entries">New entries</a>). A page in the trash has none.</li>
+<li>The trash icon on a row moves that entry to the trash, after the same confirmation as the list's <strong>Delete</strong>, which
+  says how many pages below it go too.</li>
+</ul>
 <p>The panel scrolls on its own, apart from the page. On a narrow screen it folds into a button above the page; tap it to
-open the panel. Anyone with <code>content.access</code> sees it. The titles link to the edit forms only for users with
-<code>content.edit</code>. The panel only shows entries. To move pages around, use the tree editor.</p>
+open the panel. Anyone with <code>content.access</code> sees it. The titles link to the edit forms, and <strong>New entry</strong> and <strong>+</strong>
+show, only for users with <code>content.edit</code>. The trash icons show only for users with <code>content.delete</code>. To move pages
+around, use the tree editor.</p>
 <p>The panel reads only the title, status and slug of each entry from the index, the same as <a href="#the-list">the list</a>.</p>
 <h2 id="search">Search</h2>
 <p>Entries show up in the admin's search box, under <strong>Content</strong>. The search matches the term anywhere in an entry's title,
