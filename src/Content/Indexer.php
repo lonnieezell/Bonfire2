@@ -175,7 +175,7 @@ final class Indexer
 
             foreach ($this->filesIn("collections/{$collection->handle}", '.md') as $path) {
                 try {
-                    $record = $this->readEntry($collection, $path, $records);
+                    $record = $this->readEntry($collection, $path, $records, true);
 
                     // A structured collection's URIs come from the tree, which needs all its entries.
                     if (! $collection->structure) {
@@ -223,7 +223,7 @@ final class Indexer
 
         foreach ($this->filesIn(".trash/{$collection->handle}", '.md') as $path) {
             try {
-                $record = $this->readEntry($collection, $path, $records);
+                $record = $this->readEntry($collection, $path, $records, false);
 
                 $records[$record['id']]     = ['path' => ContentFiles::livePath($path), 'deleted_at' => date('Y-m-d H:i:s', (int) $record['mtime'])] + $record;
                 $collections[$record['id']] = $collection;
@@ -383,21 +383,22 @@ final class Indexer
 
     /**
      * @param array<string, array<string, int|string|null>> $records the entries read so far, by id
+     * @param bool                                          $live    false for a file in the trash. The admin writes the id of
+     *                                                               every file it trashes, so one without is the author's to fix.
      *
      * @return array<string, int|string|null> the entry's index columns
      *
      * @throws ContentException when the file can't be indexed
      */
-    private function readEntry(Collection $collection, string $path, array $records): array
+    private function readEntry(Collection $collection, string $path, array $records, bool $live): array
     {
         if (strlen($path) > 255) {
             throw new ContentException('The path is longer than 255 characters.');
         }
 
-        // The admin writes the id of every file it trashes, so one without is the author's to fix.
-        $raw = str_starts_with($path, '.trash/')
-            ? (string) file_get_contents($this->root . $path)
-            : $this->readWithId($path, $collection->handle, ContentFiles::withId(...));
+        $raw = $live
+            ? $this->readWithId($path, $collection->handle, ContentFiles::withId(...))
+            : (string) file_get_contents($this->root . $path);
 
         $record = EntryParser::parse($collection, $raw, basename($path));
 

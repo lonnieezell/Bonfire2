@@ -221,6 +221,11 @@ final readonly class ContentFiles
      */
     private static function lacksId(string $yaml): bool
     {
+        // Nearly every file has an id, so this spares them a parse the parser repeats.
+        if (preg_match('/^id[ \t]*:/m', $yaml) === 1) {
+            return false;
+        }
+
         try {
             $data = Yaml::parse($yaml);
         } catch (ParseException) {
