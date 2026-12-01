@@ -77,7 +77,7 @@ final readonly class ContentFiles
         }
 
         // After the opening line, with that line's own line ending.
-        $at = $matches[1][1];
+        $at  = $matches[1][1];
         $eol = substr($raw, $at - 2, 2) === "\r\n" ? "\r\n" : "\n";
 
         return substr_replace($raw, 'id: ' . self::uuid() . $eol, $at, 0);
