@@ -1140,6 +1140,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#allowedpaths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        $allowedPaths
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3241,6 +3252,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#allowedpaths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        $allowedPaths
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3391,6 +3413,16 @@ Currently, it only supports <code>css</code> and <code>js</code> files.</p>
     <span class="s1">'other'</span> <span class="o">=&gt;</span> <span class="nx">ROOTPATH</span><span class="o">.</span><span class="s1">'vendor'</span><span class="p">,</span>
 <span class="p">];</span>
 </code></pre></div>
+<h3 id="allowedpaths">$allowedPaths</h3>
+<p>Limits a folder to the files inside the listed sub-folders. Each entry matches a whole folder, so <code>twbs/bootstrap</code> doesn't also allow <code>twbs/bootstrap-icons</code>. Any other file in that folder returns a 404. Folders that aren't listed serve every file in them. By default the vendor folder (<code>other</code>) serves only Font Awesome's css and webfonts, which the themes use:</p>
+<div class="highlight"><pre><span></span><code><span class="k">public</span> <span class="nv">$allowedPaths</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'other'</span> <span class="o">=&gt;</span> <span class="p">[</span>
+        <span class="s1">'components/font-awesome/css/'</span><span class="p">,</span>
+        <span class="s1">'components/font-awesome/webfonts/'</span><span class="p">,</span>
+    <span class="p">],</span>
+<span class="p">];</span>
+</code></pre></div>
+<p>To serve another file from <code>vendor/</code>, add its folder to the <code>other</code> list.</p>
 
 
 
