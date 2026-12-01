@@ -53,7 +53,8 @@ Any other keys are yours, and you read them with [`field()`](query_api.md#entrie
 Leave out the `id` when you write an entry by hand. The next reindex outside production, by `php spark content:reindex`
 or the [automatic reindex](the_index.md#in-development), makes one and writes it into the file as the first line of the
 front matter. The rest of the file stays as you wrote it, and a Markdown file with no front matter gets a block holding
-only the id. Commit the file once it has its id. In production a file with no id isn't indexed, and the reindex says to
+only the id. An entry that was indexed before and lost its `id` line gets the same id back, unless another file has it
+now. Commit the file once it has its id. In production a file with no id isn't indexed, and the reindex says to
 give it one in development. An `id` that's blank or isn't a UUID is an error everywhere, and is left for you to fix.
 
 ## Filenames

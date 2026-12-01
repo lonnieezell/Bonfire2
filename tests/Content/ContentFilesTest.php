@@ -45,6 +45,8 @@ final class ContentFilesTest extends TestCase
 
         yield 'adds front matter to a plain Markdown file' => [false, "# Hello\n\nJust Markdown.\n", "---\nid: {id}\n---\n# Hello\n\nJust Markdown.\n"];
 
+        yield 'matches the opening line of front matter whose body has other line endings' => [false, "---\ntitle: Hello\n---\nBody\r\n", "---\nid: {id}\ntitle: Hello\n---\nBody\r\n"];
+
         yield 'adds front matter with Windows line endings' => [false, "# Hello\r\n", "---\r\nid: {id}\r\n---\r\n# Hello\r\n"];
 
         yield 'adds an id to empty front matter' => [false, "---\n---\nBody\n", "---\nid: {id}\n---\nBody\n"];

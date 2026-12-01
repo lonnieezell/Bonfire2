@@ -72,6 +72,20 @@ final class IndexerIdsTest extends ContentTestCase
         $this->assertSame([0, 0], [$result->added, $result->removed]);
     }
 
+    public function testANewFileAtARenamedEntrysOldPathGetsANewId(): void
+    {
+        $path = 'collections/blog/2026-01-10.first-post.md';
+        $this->reindex();
+        rename($this->site . $path, $this->site . 'collections/blog/2026-01-10.better.md');
+        $this->writeFile($path, "---\ntitle: In its place\n---\n");
+
+        $result = $this->reindex();
+
+        $this->assertSame([], $result->errors);
+        $this->assertStringNotContainsString('11111111-1111-4111-8111-111111111111', (string) file_get_contents($this->site . $path));
+        $this->seeInDatabase('content_entries', ['id' => '11111111-1111-4111-8111-111111111111', 'path' => 'collections/blog/2026-01-10.better.md']);
+    }
+
     public function testGivesATermWithNoIdAUuid(): void
     {
         $this->useTags();

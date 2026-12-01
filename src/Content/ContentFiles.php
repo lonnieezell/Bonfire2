@@ -239,11 +239,13 @@ final readonly class ContentFiles
     }
 
     /**
-     * The file's line ending, so the id's line matches the rest.
+     * The first line's ending, so the id's line matches the one it goes before or after.
      */
     private static function eol(string $raw): string
     {
-        return str_contains($raw, "\r\n") ? "\r\n" : "\n";
+        $break = strpos($raw, "\n");
+
+        return $break > 0 && $raw[$break - 1] === "\r" ? "\r\n" : "\n";
     }
 
     /**
