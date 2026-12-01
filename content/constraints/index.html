@@ -3222,7 +3222,7 @@ isn't among them. See <a href="#git-isnt-automated">Git isn't automated</a>.</p>
 <h2 id="saving-in-the-admin-drops-yaml-comments">Saving in the admin drops YAML comments</h2>
 <p>The admin writes an entry's front matter afresh from its values, so comments in it are lost on save. Keys keep their
 order, and keys the blueprint doesn't know keep their values. The same goes for a <a href="../taxonomies/#editing-terms-in-the-admin">term</a>
-saved in the admin and for a collection's <a href="../structure/#the-tree-editor">tree file</a>. The body of an entry is kept as it
+saved in the admin and for a collection's <a href="../structure/#moving-pages">tree file</a>. The body of an entry is kept as it
 was unless the blueprint has a <code>body</code> field.</p>
 <p>A collection's config file, <code>content/collections/&lt;handle&gt;.yaml</code>, is never written by Bonfire, so its comments are safe.
 If you keep notes for your team in the front matter of entries, put them in the Markdown body, or in a field of the
@@ -3256,8 +3256,8 @@ blog but not the pages. The same goes for <code>content.structure</code>, which 
   <a href="../taxonomies/#editing-terms-in-the-admin">Editing terms in the admin</a>.</li>
 <li><strong>The index doesn't follow your files by itself outside <code>development</code>.</strong> Reindex when you deploy.
   See <a href="../the_index/">The index and deploys</a>.</li>
-<li><strong>The tree editor loads SortableJS from a CDN</strong>, so it needs the browser to reach it. See
-  <a href="../structure/#the-tree-editor">The tree editor</a>.</li>
+<li><strong>Moving pages in the collection panel loads SortableJS from a CDN</strong>, so it needs the browser to reach it. See
+  <a href="../structure/#moving-pages">Moving pages</a>.</li>
 </ul>
 
 

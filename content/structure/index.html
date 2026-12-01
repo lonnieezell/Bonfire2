@@ -1382,15 +1382,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-tree-editor" class="md-nav__link">
+  <a href="#moving-pages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The tree editor
+        Moving pages
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The tree editor">
+    <nav class="md-nav" aria-label="Moving pages">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3144,15 +3144,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-tree-editor" class="md-nav__link">
+  <a href="#moving-pages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The tree editor
+        Moving pages
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The tree editor">
+    <nav class="md-nav" aria-label="Moving pages">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3347,27 +3347,41 @@ reindex reads the file and writes three columns for each entry:</p>
 every entry below it.</p>
 <p>The old URI of the entry, and those of every entry below it, are kept in <code>content/redirects.yaml</code>, and with
 <a href="../routing/#redirects"><code>$autoRoute</code></a> on they answer with a <code>301</code> to the current ones. Commit that file with your content.</p>
-<h2 id="the-tree-editor">The tree editor</h2>
-<p>A user with <code>content.structure</code> sees <strong>Edit structure</strong> on the collection's list, which opens the editor at
-<code>/admin/content/&lt;collection&gt;/structure</code>. It shows the entries as a nested list. Drag the handle of a page to reorder it,
-or onto another page's list to nest it, then save. The editor uses SortableJS, which it loads from a CDN.</p>
-<p>Saving posts the whole tree. Bonfire then:</p>
+<h2 id="moving-pages">Moving pages</h2>
+<p>Move pages in the <a href="../admin/#the-collection-panel">collection panel</a> beside the collection's list and forms. A user with
+<code>content.structure</code> sees a handle on each page there. Drag a page by its handle to reorder it, or into the space below
+another page to nest it there. The pages below it move with it. Each move is saved as soon as you drop the page; there
+is no Save button. The panel uses SortableJS, which it loads from a CDN.</p>
+<p>Each drop posts that one move to <code>POST /admin/content/&lt;collection&gt;/structure/move</code>, with the page's <code>id</code>, its new
+<code>parent</code> (empty for the root), its <code>position</code> among its new siblings from 0, and the <code>hash</code> of the tree file the panel
+shows. Trashed pages count toward the position, even while they're hidden, so a restore still returns a page to its
+exact spot. Bonfire then:</p>
 <ul>
-<li>refuses a tree deeper than <code>max_depth</code>, one that names an entry the collection doesn't have, one that puts a live page
-  under a page in the trash, or one that would give two entries the same URI, such as with an entry of another collection,</li>
-<li>refuses it if the tree file changed on disk since the editor was opened, the same hash check as <a href="../admin/#when-the-file-changed">entry
-  forms</a>. Reload the structure and make your changes again,</li>
-<li>writes the tree file in one step, through a temporary file that is renamed into place, and</li>
-<li>updates <code>parent_id</code>, <code>sort</code> and <code>uri</code> of every entry that moved.</li>
+<li>refuses a move that would make the tree deeper than <code>max_depth</code>, put a live page under a page in the trash, put a
+  page under itself or a page below it, or give two entries the same URI, such as with an entry of another collection.
+  The page snaps back, and the panel says why,</li>
+<li>refuses it if the tree file changed on disk since the panel was opened, the same hash check as <a href="../admin/#when-the-file-changed">entry
+  forms</a>. On the list, the page reloads to show the tree as it is now, with a message.
+  On an entry form, which could have unsaved changes, the panel says so with a link to reload, and pages can't be
+  dragged until you do. Then make your move again,</li>
+<li>writes the tree file in one step, through a temporary file that is renamed into place,</li>
+<li>updates <code>parent_id</code>, <code>sort</code> and <code>uri</code> of the page and every page below it, and</li>
+<li>answers with the hash of the new tree file, which the panel sends with the next move.</li>
 </ul>
-<p>A refused save changes nothing. The depth limit is checked when you save in the editor. A tree file you edit by hand
-isn't checked, so a deeper one is indexed as written. Comments in the tree file don't survive a save in the editor.</p>
-<p>The editor and the tree file are checked against the index, not the entry files. If you add entry files or edit the tree
-file by hand, run <code>php spark content:reindex</code> before you use the editor, or a save can leave out what the index doesn't
+<p>A refused move changes nothing. If the tree file was written but the index or the redirects file couldn't be updated,
+the move stays and the panel shows the error. Dragging waits while a move is being saved.</p>
+<p>The depth limit is checked for the whole tree on every move. A tree file you edit by hand isn't checked, so a deeper
+one is indexed as written, but then every move is refused until the tree fits <code>max_depth</code> again. Comments in the tree
+file don't survive a move. A tree file that can't be read shows as a flat list in the panel, with the reason, and the
+first move replaces it.</p>
+<p>The panel and the tree file are checked against the index, not the entry files. If you add entry files or edit the tree
+file by hand, run <code>php spark content:reindex</code> before you move pages, or a move can leave out what the index doesn't
 know yet.</p>
+<p>The old tree editor at <code>/admin/content/&lt;collection&gt;/structure</code> is gone. That address now redirects to the collection's
+list.</p>
 <h3 id="new-entries">New entries</h3>
 <p>A new entry made in the admin goes last at the root. The tree file is rewritten to include it, along with any entries it
-didn't name yet. Open the editor to put it elsewhere. Editing an entry keeps its place.</p>
+didn't name yet. Drag it in the panel to put it elsewhere. Editing an entry keeps its place.</p>
 <p>To create it under another entry instead, open the new-entry form with <code>?parent=</code> and that entry's id, such as
 <code>/admin/content/pages/new?parent=&lt;id of About&gt;</code>. The new entry goes last among the parent's children, and its URI
 follows from them, such as <code>/about/team</code>. The form refuses a parent that:</p>
@@ -3393,9 +3407,9 @@ page ever gets a temporary URI.</p>
 <p>Trashed ids stay in the tree file, so a restored page returns to its exact spot. Deleting doesn't rewrite the file, and
 the admin's other tree writes keep the ids. URIs and sort positions are worked out from live pages only, except that a
 trashed page holds the URI it would come back to, even after <code>content:reindex --fresh</code>.</p>
-<p>The tree editor shows trashed pages as muted rows marked "In trash". They're hidden until you press <strong>Show trashed</strong>,
-which appears when the collection has some. Hidden rows are still saved with the tree, so hiding them can't lose their
-position, and they count toward <code>max_depth</code>.</p>
+<p>The collection panel shows trashed pages as muted rows marked "In trash". They're hidden until you press <strong>Show
+trashed</strong>, which appears when the collection has some. Hidden rows keep their place in the tree when you move other
+pages, so hiding them can't lose their position, and they count toward <code>max_depth</code>.</p>
 
 
 

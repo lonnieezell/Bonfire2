@@ -3494,7 +3494,7 @@ screens are at <code>/admin/content/&lt;collection&gt;</code>.</p>
 </tr>
 <tr>
 <td><code>content.structure</code></td>
-<td>Arranging the entries of a structured collection in its tree editor (see <a href="../structure/">Pages and structures</a>), and listing, creating and editing the terms of a <a href="../taxonomies/#editing-terms-in-the-admin">taxonomy</a>. Neither needs <code>content.access</code>.</td>
+<td>Moving the pages of a structured collection in <a href="#the-collection-panel">the collection panel</a>, which also needs <code>content.access</code> to show the panel (see <a href="../structure/#moving-pages">Moving pages</a>), and listing, creating and editing the terms of a <a href="../taxonomies/#editing-terms-in-the-admin">taxonomy</a>, which doesn't need <code>content.access</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -3512,7 +3512,7 @@ back to the dashboard with a "not authorized" message.</p>
 <p>The list, the new-entry form and the edit form all have a panel beside them with every entry in the collection, so any
 entry is one click away:</p>
 <ul>
-<li>A <a href="../structure/">structured collection</a> shows its tree, nested as the tree editor has it. Pages in the trash keep their
+<li>A <a href="../structure/">structured collection</a> shows its tree, nested as the tree file has it. Pages in the trash keep their
   place but stay hidden until you click <strong>Show trashed</strong>. A live page under a hidden one still shows, moved out to the
   hidden page's level.</li>
 <li>Any other collection shows its entries in the collection's sort order, one per line. Trashed entries are left out.</li>
@@ -3529,8 +3529,12 @@ Type in the filter box at the top to narrow the rows by title. In a tree, the pa
 </ul>
 <p>The panel scrolls on its own, apart from the page. On a narrow screen it folds into a button above the page; tap it to
 open the panel. Anyone with <code>content.access</code> sees it. The titles link to the edit forms, and <strong>New entry</strong> and <strong>+</strong>
-show, only for users with <code>content.edit</code>. The trash icons show only for users with <code>content.delete</code>. To move pages
-around, use the tree editor.</p>
+show, only for users with <code>content.edit</code>. The trash icons show only for users with <code>content.delete</code>.</p>
+<p>In a structured collection, users with <code>content.structure</code> also see a handle on each page. Drag a page by it to reorder
+it, or into the space below another page to nest it there. Each move is saved when you drop the page. A move that's
+refused, such as one deeper than <code>max_depth</code>, puts the page back and says why. If the pages were rearranged somewhere
+else since you opened the page, the list reloads to show them as they are. On an entry form the panel offers a link to
+reload instead, so you don't lose unsaved changes. See <a href="../structure/#moving-pages">Moving pages</a>.</p>
 <p>The panel reads only the title, status and slug of each entry from the index, the same as <a href="#the-list">the list</a>.</p>
 <h2 id="search">Search</h2>
 <p>Entries show up in the admin's search box, under <strong>Content</strong>. The search matches the term anywhere in an entry's title,
