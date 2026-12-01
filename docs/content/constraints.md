@@ -21,7 +21,7 @@ isn't among them. See [Git isn't automated](#git-isnt-automated).
 
 The admin writes an entry's front matter afresh from its values, so comments in it are lost on save. Keys keep their
 order, and keys the blueprint doesn't know keep their values. The same goes for a [term](taxonomies.md#editing-terms-in-the-admin)
-saved in the admin and for a collection's [tree file](structure.md#the-tree-editor). The body of an entry is kept as it
+saved in the admin and for a collection's [tree file](structure.md#moving-pages). The body of an entry is kept as it
 was unless the blueprint has a `body` field.
 
 A collection's config file, `content/collections/<handle>.yaml`, is never written by Bonfire, so its comments are safe.
@@ -65,5 +65,5 @@ These are covered where they apply, and are listed here so you can find them:
   [Editing terms in the admin](taxonomies.md#editing-terms-in-the-admin).
 - **The index doesn't follow your files by itself outside `development`.** Reindex when you deploy.
   See [The index and deploys](the_index.md).
-- **The tree editor loads SortableJS from a CDN**, so it needs the browser to reach it. See
-  [The tree editor](structure.md#the-tree-editor).
+- **Moving pages in the collection panel loads SortableJS from a CDN**, so it needs the browser to reach it. See
+  [Moving pages](structure.md#moving-pages).

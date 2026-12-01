@@ -15,7 +15,7 @@ screens are at `/admin/content/<collection>`.
 | `content.edit` | Creating and editing entries, using the Markdown preview and making [draft preview links](#previewing-a-draft). Also editing [globals](globals.md#editing-in-the-admin), which needs `content.access` too. |
 | `content.publish` | Publishing an entry, and setting or changing when it goes live. |
 | `content.delete` | Moving an entry to the trash. See [Deleting and restoring](#deleting-and-restoring). Restoring and purging need `recycler.view` instead. |
-| `content.structure` | Arranging the entries of a structured collection in its tree editor (see [Pages and structures](structure.md)), and listing, creating and editing the terms of a [taxonomy](taxonomies.md#editing-terms-in-the-admin). Neither needs `content.access`. |
+| `content.structure` | Moving the pages of a structured collection in [the collection panel](#the-collection-panel), which also needs `content.access` to show the panel (see [Moving pages](structure.md#moving-pages)), and listing, creating and editing the terms of a [taxonomy](taxonomies.md#editing-terms-in-the-admin), which doesn't need `content.access`. |
 
 `superadmin` and `admin` have all of them. A user without `content.access` doesn't see the menu, and the routes send them
 back to the dashboard with a "not authorized" message.
@@ -36,7 +36,7 @@ The list shows each entry's title, status and date, a page at a time. It reads t
 The list, the new-entry form and the edit form all have a panel beside them with every entry in the collection, so any
 entry is one click away:
 
-- A [structured collection](structure.md) shows its tree, nested as the tree editor has it. Pages in the trash keep their
+- A [structured collection](structure.md) shows its tree, nested as the tree file has it. Pages in the trash keep their
   place but stay hidden until you click **Show trashed**. A live page under a hidden one still shows, moved out to the
   hidden page's level.
 - Any other collection shows its entries in the collection's sort order, one per line. Trashed entries are left out.
@@ -54,8 +54,12 @@ You can add and delete entries from the panel too:
 
 The panel scrolls on its own, apart from the page. On a narrow screen it folds into a button above the page; tap it to
 open the panel. Anyone with `content.access` sees it. The titles link to the edit forms, and **New entry** and **+**
-show, only for users with `content.edit`. The trash icons show only for users with `content.delete`. To move pages
-around, use the tree editor.
+show, only for users with `content.edit`. The trash icons show only for users with `content.delete`.
+
+In a structured collection, users with `content.structure` also see a handle on each page. Drag a page by it to reorder
+it, or into the space below another page to nest it there. Each move is saved when you drop the page. A move that's
+refused, such as one deeper than `max_depth`, puts the page back and says why. If the pages were rearranged somewhere
+else since you opened the page, it reloads to show them as they are. See [Moving pages](structure.md#moving-pages).
 
 The panel reads only the title, status and slug of each entry from the index, the same as [the list](#the-list).
 

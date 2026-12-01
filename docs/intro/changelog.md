@@ -4,6 +4,14 @@ This holds the change history for Bonfire as we lead up to a 1.0 release. It's n
 
 **IMPORTANT!** *Breaking changes* are marked with words `breaking change` in parentheses right after the date.
 
+## 2 December 2026
+
+**Content: move pages in the collection panel.** Users with `content.structure` now reorder and nest the pages of a
+structured collection by dragging them in the collection panel, and each move is saved as you drop it. A refused move,
+such as one deeper than `max_depth`, puts the page back and says why. This replaces the separate structure editor and
+its **Save structure** button: **Edit structure** is gone from the list, and `/admin/content/<collection>/structure`
+redirects to the collection's list. See [Moving pages](../content/structure.md#moving-pages).
+
 ## 1 December 2026
 
 **Content: a panel of the collection's entries.** A collection's list, new-entry and edit screens now show every entry
