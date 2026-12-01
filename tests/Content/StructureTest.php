@@ -374,7 +374,7 @@ final class StructureTest extends ContentTestCase
         $response = $this->move(...$move);
 
         $response->assertStatus(422);
-        $this->assertStringContainsString($error, json_decode($response->getJSON(), true)['error']);
+        $this->assertStringContainsString($error, (string) json_decode($response->getJSON(), true)['error']);
         $this->assertSame($before, $this->treeFile());
         $this->assertSame($rows, (new ContentEntryModel())->withDeleted()->orderBy('id')->findAll());
     }

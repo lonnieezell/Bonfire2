@@ -73,8 +73,8 @@ class EntryAdminController extends AdminController
             'canEdit'    => $panel['canEdit'],
             'canDelete'  => $panel['canDelete'],
             // The panel counts every live entry, and those are all the list shows.
-            'below'      => $panel['below'],
-            'panel'      => $panel,
+            'below' => $panel['below'],
+            'panel' => $panel,
         ]);
     }
 

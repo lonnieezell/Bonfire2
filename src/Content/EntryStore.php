@@ -174,9 +174,9 @@ final readonly class EntryStore
      *
      * @param string $expectedHash the hash of the tree file the editor was opened on
      *
-     * @throws ContentException      when the tree is deeper than `max_depth` or names an entry the collection doesn't have
      * @return string the hash of the tree file it wrote
      *
+     * @throws ContentException      when the tree is deeper than `max_depth` or names an entry the collection doesn't have
      * @throws SaveConflictException when the tree file has changed since the editor was opened
      */
     public function saveTree(Collection $collection, Structure $tree, string $expectedHash): string
