@@ -46,6 +46,11 @@ class Recycler
             // An app's entry only needs the keys it changes
             $definition = array_replace($this->registered[$alias] ?? [], $definition);
 
+            // Such as a relabelled module resource the module didn't register
+            if (! isset($definition['model'])) {
+                continue;
+            }
+
             $resources[$alias] = new RecyclableResource(
                 (string) $alias,
                 $definition['label'],
@@ -58,12 +63,16 @@ class Recycler
     }
 
     /**
-     * @param string|null $alias The default resource when empty
+     * @param string|null $alias The default resource when empty, or the first one if the default isn't registered
      */
     public function find(?string $alias): ?RecyclableResource
     {
-        $alias = $alias ?: setting('Recycler.defaultResource');
+        $resources = $this->resources();
 
-        return $this->resources()[$alias] ?? null;
+        if ($alias) {
+            return $resources[$alias] ?? null;
+        }
+
+        return $resources[setting('Recycler.defaultResource')] ?? (reset($resources) ?: null);
     }
 }

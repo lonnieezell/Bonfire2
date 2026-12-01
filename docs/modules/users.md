@@ -129,7 +129,8 @@ public $allowDelete = false;
 Then:
 
 - the user list has no **Delete** action, and a request to run it gets a 404
-- users don't appear in the Recycler, and its restore and purge refuse them
+- users don't appear in the Recycler, and its restore and purge refuse them, unless your `app/Config/Recycler.php`
+  adds a `users` resource with its own `model`
 - the dashboard has no **Users in Recycler** stats item
 
 Banning, activating and [erasing users' personal data](#erase-users-personal-data) still work. Users deleted before you

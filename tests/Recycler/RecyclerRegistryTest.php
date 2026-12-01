@@ -63,6 +63,28 @@ final class RecyclerRegistryTest extends TestCase
         $this->assertSame('users', $recycler->find('')->alias());
     }
 
+    public function testNoAliasFindsTheFirstResourceWhenTheDefaultIsNotRegistered()
+    {
+        $recycler = new Recycler();
+        $this->assertNull($recycler->find(null));
+
+        $recycler->register('pages', 'Pages', UserModel::class, ['username']);
+        setting('Recycler.defaultResource', 'users');
+
+        $this->assertSame('pages', $recycler->find(null)->alias());
+        $this->assertNull($recycler->find('users'));
+    }
+
+    public function testAppConfigChangingAResourceNobodyRegisteredIsSkipped()
+    {
+        $recycler = new Recycler();
+        $recycler->register('pages', 'Pages', UserModel::class, ['username']);
+
+        setting('Recycler.resources', ['users' => ['label' => 'People']]);
+
+        $this->assertSame(['pages'], array_keys($recycler->resources()));
+    }
+
     public function testAppConfigCanChangeOnlyPartOfAResource()
     {
         $recycler = new Recycler();

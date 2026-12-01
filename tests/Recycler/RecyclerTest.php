@@ -197,6 +197,9 @@ final class RecyclerTest extends TestCase
             $this->assertNotNull($this->users->withDeleted()->find($deleted->id));
 
             $this->assertNull(service('dashboard')->widget('stats:usersInRecycler693'));
+
+            // The default resource is users, so the Recycler opens on another one
+            $this->actingAs($this->admin)->get(route_to('recycler'))->assertStatus(200);
         } finally {
             setting()->forget('Users.allowDelete');
             Services::resetSingle('recycler');
