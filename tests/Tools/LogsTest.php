@@ -243,6 +243,39 @@ final class LogsTest extends TestCase
         $this->assertStringNotContainsString('confirming', $html);
     }
 
+    public function testViewPageTwoShowsTheNextEntriesAndTheFileTotal(): void
+    {
+        $lines = [];
+
+        for ($i = 1; $i <= 25; $i++) {
+            $lines[] = sprintf('ERROR - 2000-01-01 10:00:%02d --> entry number %d.', $i, $i);
+        }
+        file_put_contents($this->logFile, implode("\n", $lines));
+
+        $html = $this->actingAs($this->userWith('superadmin'))->get(route_to('view-log', self::LOG_NAME) . '?page=2')->getBody();
+
+        $this->assertStringContainsString(self::LOG_NAME . '.log &middot; 25 entries', $html);
+        $this->assertStringContainsString('entry number 21.', $html);
+        $this->assertStringContainsString('entry number 25.', $html);
+        $this->assertStringNotContainsString('entry number 20.', $html);
+    }
+
+    public function testPaginatingStreamedEntriesKeepsOnlyThePage(): void
+    {
+        file_put_contents($this->logFile, str_repeat("INFO - 2000-01-01 10:00:00 --> a line of log text\n", 20000));
+
+        $logs = new Logs();
+
+        memory_reset_peak_usage();
+        $before = memory_get_peak_usage();
+
+        $result = $logs->paginateLogs($logs->entries($this->logFile), 20, 2);
+
+        $this->assertLessThan(1024 * 1024, memory_get_peak_usage() - $before);
+        $this->assertSame(20000, $result['total']);
+        $this->assertCount(20, $result['logs']);
+    }
+
     public function testDownloadSendsTheLogFile(): void
     {
         $response = $this->actingAs($this->userWith('admin'))->get(route_to('log-download', self::LOG_NAME));

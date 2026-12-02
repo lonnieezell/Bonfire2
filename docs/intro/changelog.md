@@ -12,6 +12,10 @@ such as one deeper than `max_depth`, puts the page back and says why. This repla
 its **Save structure** button: **Edit structure** is gone from the list, and `/admin/content/<collection>/structure`
 redirects to the collection's list. See [Moving pages](../content/structure.md#moving-pages).
 
+**Tools: logs are read line by line.** The logs list, the log view and the Log activity and Recent errors widgets now
+stream log files instead of loading each one whole, so their memory use no longer grows with the size of the file.
+Log files over 50MB, which used to show no entries, now list them like any other log.
+
 ## 1 December 2026
 
 **Content: ids for hand-written files.** An entry or term file you write by hand no longer needs an `id`. The next

@@ -54,6 +54,23 @@ final class RecentErrorsWidgetTest extends TestCase
         $this->assertSame(['log-2024-01-03', 'log-2024-01-03'], array_column($this->widget->entries(2, 'errors'), 'log'));
     }
 
+    public function testListsTheNewestErrorsWhenOneFileHasMoreThanTheCount(): void
+    {
+        file_put_contents($this->dir . 'log-2024-01-04.log', implode("\n", [
+            'ERROR - 2024-01-04 01:00:00 --> first',
+            'ERROR - 2024-01-04 02:00:00 --> second',
+            'INFO - 2024-01-04 02:30:00 --> info',
+            'ERROR - 2024-01-04 03:00:00 --> third',
+            'ERROR - 2024-01-04 04:00:00 --> fourth',
+            '#0 a stack trace line',
+        ]));
+
+        $this->assertSame(
+            ['2024-01-04 04:00:00', '2024-01-04 03:00:00', '2024-01-04 02:00:00'],
+            array_column($this->widget->entries(3, 'errors'), 'date'),
+        );
+    }
+
     public function testIncludesWarningsWhenAsked(): void
     {
         $this->assertSame(

@@ -69,14 +69,13 @@ class LogsController extends AdminController
             return redirect()->to(ADMIN_AREA . '/tools/logs')->with('danger', lang('Tools.empty'));
         }
 
-        $entries = $this->store->entries($file);
-        $result  = $this->paginate($entries);
+        $result = $this->paginate($this->store->entries($file));
 
         return $this->render($this->viewPrefix . 'view_log', [
             'logFile'       => $file,
             'canDelete'     => auth()->user()->can('logs.manage'),
             'logContent'    => $result['logs'],
-            'entryCount'    => count($entries),
+            'entryCount'    => $result['total'],
             'pager'         => $result['pager'],
             'filesPager'    => view($this->viewPrefix . '_pager', $this->store->neighbours($file)),
             'logFilePretty' => app_date(str_replace('log-', '', $file)),
@@ -146,9 +145,9 @@ class LogsController extends AdminController
     }
 
     /**
-     * @return array{pager: mixed, logs: array}
+     * @return array{pager: mixed, logs: array, total: int}
      */
-    private function paginate(array $items): array
+    private function paginate(iterable $items): array
     {
         $page = max(1, (int) $this->request->getGet('page'));
 

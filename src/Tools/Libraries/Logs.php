@@ -11,6 +11,8 @@
 
 namespace Bonfire\Tools\Libraries;
 
+use Generator;
+
 /**
  * Provides view cells for Users
  */
@@ -44,56 +46,90 @@ class Logs
     ];
 
     /**
-     * This function will process the logs. Extract the log level, icon class and other information
-     * from each line of log and then arrange them in another array that is returned to the view for processing
+     * All parsed entries of a log file as one array. Prefer entries(), which
+     * doesn't hold the whole file in memory.
      *
-     * @params logs. The raw logs as read from the log file
+     * @param mixed $file The complete file name
      *
-     * @param mixed $file
-     *
-     * @return array. An [[], [], [] ...] where each element is a processed log line
+     * @return array. An [[], [], [] ...] where each element is a processed log entry
      * */
     public function processFileLogs($file)
     {
-        $logs = $this->getLogs($file);
+        return iterator_to_array($this->entries($file), false);
+    }
 
-        $superLog = [];
+    /**
+     * The parsed entries of a log file, read one line at a time.
+     * Lines that don't start an entry are added to the previous entry's `extra`.
+     *
+     * @return Generator<int, array>
+     */
+    public function entries(string $file): Generator
+    {
+        $entry = null;
 
-        foreach ($logs as $log) {
-            // get the logLine Start
-            $logLineStart = $this->getLogLineStart($log);
+        foreach ($this->lines($file) as $line) {
+            $logLineStart = $this->getLogLineStart($line);
 
-            if (! empty($logLineStart)) {
+            if ($logLineStart !== '') {
                 // this is actually the start of a new log and not just another line from previous log
+                if ($entry !== null) {
+                    yield $entry;
+                }
+
                 $level = $this->getLogLevel($logLineStart);
-                $data  = [
+                $entry = [
                     'level' => $level,
                     'date'  => $this->getLogDate($logLineStart),
                     'icon'  => self::$levelsIcon[$level],
                     'class' => self::$levelClasses[$level],
                 ];
 
-                $logMessage = preg_replace(self::LOG_LINE_START_PATTERN, '', (string) $log);
+                $logMessage = preg_replace(self::LOG_LINE_START_PATTERN, '', $line);
 
                 if (strlen((string) $logMessage) > self::MAX_STRING_LENGTH) {
-                    $data['content'] = substr((string) $logMessage, 0, self::MAX_STRING_LENGTH);
-                    $data['extra']   = substr((string) $logMessage, (self::MAX_STRING_LENGTH + 1));
+                    $entry['content'] = substr((string) $logMessage, 0, self::MAX_STRING_LENGTH);
+                    $entry['extra']   = substr((string) $logMessage, (self::MAX_STRING_LENGTH + 1));
                 } else {
-                    $data['content'] = $logMessage;
+                    $entry['content'] = $logMessage;
                 }
-
-                $superLog[] = $data;
-            } elseif ($superLog !== []) {
+            } elseif ($entry !== null) {
                 // this log line is a continuation of previous logline
                 // so let's add them as extra
-                $prevLog                        = $superLog[count($superLog) - 1];
-                $extra                          = (array_key_exists('extra', $prevLog)) ? $prevLog['extra'] : '';
-                $prevLog['extra']               = $extra . "\n" . $log;
-                $superLog[count($superLog) - 1] = $prevLog;
+                $entry['extra'] ??= '';
+                $entry['extra'] .= "\n" . $line;
             }
         }
 
-        return $superLog;
+        if ($entry !== null) {
+            yield $entry;
+        }
+    }
+
+    /**
+     * The non-empty lines of a file, without their line endings, read one at a time.
+     *
+     * @return Generator<int, string>
+     */
+    public function lines(string $file): Generator
+    {
+        $handle = fopen($file, 'rb');
+
+        if ($handle === false) {
+            return;
+        }
+
+        try {
+            while (($line = fgets($handle)) !== false) {
+                $line = rtrim($line, "\r\n");
+
+                if ($line !== '') {
+                    yield $line;
+                }
+            }
+        } finally {
+            fclose($handle);
+        }
     }
 
     /**
@@ -108,7 +144,7 @@ class Logs
         $counts = array_fill_keys(array_keys(self::$levelClasses), 0);
 
         // Count each entry once, by the level that starts it
-        foreach ($this->getLogs($filePath) as $line) {
+        foreach ($this->lines($filePath) as $line) {
             $logLineStart = $this->getLogLineStart($line);
 
             if ($logLineStart !== '') {
@@ -165,20 +201,31 @@ class Logs
     /**
      * This function will paginate logs files lines or logs files.
      *
-     * @param array $logs.  The raw logs as read from the log file or log files.
-     * @param int   $limit. Number of results per page.
-     * @param int   $page.  The page to return, starting at 1.
+     * Reads $logs once, keeping only the requested page.
      *
-     * @return array with pager object and filtered array.
+     * @param iterable $logs.  The log entries or log files.
+     * @param int      $limit. Number of results per page.
+     * @param int      $page.  The page to return, starting at 1.
+     *
+     * @return array with pager object, the page's items and the total number of items.
      */
-    public function paginateLogs(array $logs, int $limit, int $page = 1)
+    public function paginateLogs(iterable $logs, int $limit, int $page = 1)
     {
         $pager  = service('pager');
         $offset = ($page > 1) ? ($page - 1) * $limit : 0;
+        $total  = 0;
+        $slice  = [];
 
-        $pager->makeLinks($page, $limit, count($logs));
+        foreach ($logs as $log) {
+            if ($total >= $offset && $total < $offset + $limit) {
+                $slice[] = $log;
+            }
+            $total++;
+        }
 
-        return ['pager' => $pager, 'logs' => array_slice($logs, $offset, $limit)];
+        $pager->makeLinks($page, $limit, $total);
+
+        return ['pager' => $pager, 'logs' => $slice, 'total' => $total];
     }
 
     /**

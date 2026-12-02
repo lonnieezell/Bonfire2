@@ -95,14 +95,24 @@ class RecentErrorsWidget implements DashboardWidget
         $entries = [];
 
         foreach ($this->store->names() as $name) {
-            foreach (array_reverse($this->store->entries($name)) as $entry) {
-                if (in_array($entry['level'], $levels, true)) {
-                    $entries[] = ['level' => $entry['level'], 'date' => $entry['date'], 'content' => $entry['content'], 'log' => $name];
+            // Read the file forward, keeping only as many of its newest matches as are still needed
+            $remaining = $count - count($entries);
+            $newest    = [];
 
-                    if (count($entries) === $count) {
-                        return $entries;
+            foreach ($this->store->entries($name) as $entry) {
+                if (in_array($entry['level'], $levels, true)) {
+                    $newest[] = ['level' => $entry['level'], 'date' => $entry['date'], 'content' => $entry['content'], 'log' => $name];
+
+                    if (count($newest) > $remaining) {
+                        array_shift($newest);
                     }
                 }
+            }
+
+            array_push($entries, ...array_reverse($newest));
+
+            if (count($entries) === $count) {
+                return $entries;
             }
         }
 
