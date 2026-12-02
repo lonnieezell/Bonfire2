@@ -120,7 +120,9 @@ final class LogStoreTest extends TestCase
 
         $this->assertGreaterThan(Logs::MAX_LOG_SIZE, filesize($this->dir . 'log-2024-01-01.log'));
         $this->assertSame(['ERROR' => 1, 'INFO' => 51 * 128], $this->store->levelCounts('log-2024-01-01'));
-        $this->assertSame(51 * 128 + 1, iterator_count($this->store->entries('log-2024-01-01')));
+        // Counting the generator reads every entry without keeping them
+        $entries = iterator_count($this->store->entries('log-2024-01-01'));
+        $this->assertSame(51 * 128 + 1, $entries);
     }
 
     public function testCountingLevelsOfALargeLogKeepsMemoryFlat()
