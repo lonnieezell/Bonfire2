@@ -46,14 +46,12 @@ class Logs
     ];
 
     /**
-     * This function will process the logs. Extract the log level, icon class and other information
-     * from each line of log and then arrange them in another array that is returned to the view for processing
+     * All parsed entries of a log file as one array. Prefer entries(), which
+     * doesn't hold the whole file in memory.
      *
-     * @params logs. The raw logs as read from the log file
+     * @param mixed $file The complete file name
      *
-     * @param mixed $file
-     *
-     * @return array. An [[], [], [] ...] where each element is a processed log line
+     * @return array. An [[], [], [] ...] where each element is a processed log entry
      * */
     public function processFileLogs($file)
     {
@@ -98,7 +96,8 @@ class Logs
             } elseif ($entry !== null) {
                 // this log line is a continuation of previous logline
                 // so let's add them as extra
-                $entry['extra'] = ($entry['extra'] ?? '') . "\n" . $line;
+                $entry['extra'] ??= '';
+                $entry['extra'] .= "\n" . $line;
             }
         }
 
