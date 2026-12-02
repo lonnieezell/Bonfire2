@@ -2,6 +2,7 @@
 
 namespace Tests\Tools;
 
+use Bonfire\Tools\Libraries\Logs;
 use Bonfire\Tools\Libraries\LogStore;
 use Tests\Support\TestCase;
 
@@ -102,6 +103,38 @@ final class LogStoreTest extends TestCase
         $this->writeLog('log-2024-01-01.log');
 
         $this->assertSame([], $this->store->entries('log-2024-01-01'));
+    }
+
+    public function testIssue910ReadsLogFilesLargerThanTheOldSizeCap()
+    {
+        // ~51MB of long INFO entries, one ERROR at the end
+        $handle = fopen($this->dir . 'log-2024-01-01.log', 'wb');
+        $entry  = 'INFO - 2024-01-01 10:00:00 --> ' . str_repeat('x', 8160) . "\n";
+        $chunk  = str_repeat($entry, 128);
+
+        for ($i = 0; $i < 51; $i++) {
+            fwrite($handle, $chunk);
+        }
+        fwrite($handle, "ERROR - 2024-01-01 10:00:01 --> Last one\n#0 stack trace line\n");
+        fclose($handle);
+
+        $this->assertGreaterThan(Logs::MAX_LOG_SIZE, filesize($this->dir . 'log-2024-01-01.log'));
+        $this->assertSame(['ERROR' => 1, 'INFO' => 51 * 128], $this->store->levelCounts('log-2024-01-01'));
+        $this->assertSame(51 * 128 + 1, iterator_count($this->store->entries('log-2024-01-01')));
+    }
+
+    public function testCountingLevelsOfALargeLogKeepsMemoryFlat()
+    {
+        $content = str_repeat("INFO - 2024-01-01 10:00:00 --> a line of log text\n#0 a stack trace line\n", 70000);
+        $this->writeLog('log-2024-01-01.log', $content);
+        unset($content);
+
+        memory_reset_peak_usage();
+        $before = memory_get_peak_usage();
+
+        $this->store->levelCounts('log-2024-01-01');
+
+        $this->assertLessThan(1024 * 1024, memory_get_peak_usage() - $before);
     }
 
     public function testNeighboursPointToTheAdjacentFiles()
