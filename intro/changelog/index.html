@@ -3832,6 +3832,9 @@ structured collection by dragging them in the collection panel, and each move is
 such as one deeper than <code>max_depth</code>, puts the page back and says why. This replaces the separate structure editor and
 its <strong>Save structure</strong> button: <strong>Edit structure</strong> is gone from the list, and <code>/admin/content/&lt;collection&gt;/structure</code>
 redirects to the collection's list. See <a href="../../content/structure/#moving-pages">Moving pages</a>.</p>
+<p><strong>Tools: logs are read line by line.</strong> The logs list, the log view and the Log activity and Recent errors widgets now
+stream log files instead of loading each one whole, so their memory use no longer grows with the size of the file.
+Log files over 50MB, which used to show no entries, now list them like any other log.</p>
 <h2 id="1-december-2026">1 December 2026</h2>
 <p><strong>Content: ids for hand-written files.</strong> An entry or term file you write by hand no longer needs an <code>id</code>. The next
 reindex outside production, by <code>php spark content:reindex</code> or the automatic one in development, makes a UUID and writes
