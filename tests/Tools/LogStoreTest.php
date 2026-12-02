@@ -90,7 +90,7 @@ final class LogStoreTest extends TestCase
             'INFO - 2024-01-01 10:00:02 --> All fine',
         ]));
 
-        $entries = $this->store->entries('log-2024-01-01');
+        $entries = iterator_to_array($this->store->entries('log-2024-01-01'), false);
 
         $this->assertCount(2, $entries);
         $this->assertSame('ERROR', $entries[0]['level']);
@@ -102,7 +102,7 @@ final class LogStoreTest extends TestCase
     {
         $this->writeLog('log-2024-01-01.log');
 
-        $this->assertSame([], $this->store->entries('log-2024-01-01'));
+        $this->assertSame([], iterator_to_array($this->store->entries('log-2024-01-01'), false));
     }
 
     public function testIssue910ReadsLogFilesLargerThanTheOldSizeCap()

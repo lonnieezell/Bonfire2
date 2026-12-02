@@ -202,20 +202,31 @@ class Logs
     /**
      * This function will paginate logs files lines or logs files.
      *
-     * @param array $logs.  The raw logs as read from the log file or log files.
-     * @param int   $limit. Number of results per page.
-     * @param int   $page.  The page to return, starting at 1.
+     * Reads $logs once, keeping only the requested page.
      *
-     * @return array with pager object and filtered array.
+     * @param iterable $logs.  The log entries or log files.
+     * @param int      $limit. Number of results per page.
+     * @param int      $page.  The page to return, starting at 1.
+     *
+     * @return array with pager object, the page's items and the total number of items.
      */
-    public function paginateLogs(array $logs, int $limit, int $page = 1)
+    public function paginateLogs(iterable $logs, int $limit, int $page = 1)
     {
         $pager  = service('pager');
         $offset = ($page > 1) ? ($page - 1) * $limit : 0;
+        $total  = 0;
+        $slice  = [];
 
-        $pager->makeLinks($page, $limit, count($logs));
+        foreach ($logs as $log) {
+            if ($total >= $offset && $total < $offset + $limit) {
+                $slice[] = $log;
+            }
+            $total++;
+        }
 
-        return ['pager' => $pager, 'logs' => array_slice($logs, $offset, $limit)];
+        $pager->makeLinks($page, $limit, $total);
+
+        return ['pager' => $pager, 'logs' => $slice, 'total' => $total];
     }
 
     /**

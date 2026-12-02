@@ -85,11 +85,11 @@ class LogStore implements RecordSource
     }
 
     /**
-     * The parsed entries of a log file.
+     * The parsed entries of a log file, read as they are iterated.
      */
-    public function entries(string $name): array
+    public function entries(string $name): iterable
     {
-        return $this->parser->processFileLogs($this->fileFor($name));
+        return $this->parser->entries($this->fileFor($name));
     }
 
     /**
