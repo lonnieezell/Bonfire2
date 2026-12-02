@@ -13,8 +13,8 @@ its **Save structure** button: **Edit structure** is gone from the list, and `/a
 redirects to the collection's list. See [Moving pages](../content/structure.md#moving-pages).
 
 **Tools: logs are read line by line.** The logs list, the log view and the Log activity and Recent errors widgets now
-stream log files instead of loading each one whole, so a large log no longer runs PHP out of memory. Log files over
-50MB, which used to show no entries, now list them like any other log.
+stream log files instead of loading each one whole, so their memory use no longer grows with the size of the file.
+Log files over 50MB, which used to show no entries, now list them like any other log.
 
 ## 1 December 2026
 

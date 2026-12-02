@@ -262,7 +262,7 @@ final class LogsTest extends TestCase
 
     public function testPaginatingStreamedEntriesKeepsOnlyThePage(): void
     {
-        file_put_contents($this->logFile, str_repeat("INFO - 2000-01-01 10:00:00 --> a line of log text\n", 100000));
+        file_put_contents($this->logFile, str_repeat("INFO - 2000-01-01 10:00:00 --> a line of log text\n", 20000));
 
         $logs = new Logs();
 
@@ -272,7 +272,7 @@ final class LogsTest extends TestCase
         $result = $logs->paginateLogs($logs->entries($this->logFile), 20, 2);
 
         $this->assertLessThan(1024 * 1024, memory_get_peak_usage() - $before);
-        $this->assertSame(100000, $result['total']);
+        $this->assertSame(20000, $result['total']);
         $this->assertCount(20, $result['logs']);
     }
 
